@@ -1,5 +1,7 @@
 # AIC 2026
 
+> **Cài trên máy mới?** Làm theo [SETUP.md](SETUP.md). File này giữ lại để tham khảo, một số chỗ đã cũ.
+
 Hệ thống tích hợp gồm frontend, backend API, Qdrant visual search và MongoDB Atlas Local cho OCR/ASR. Toàn bộ dịch vụ được khởi chạy từ **một** file: `compose.yaml` tại thư mục gốc.
 
 ## 1. Yêu cầu
