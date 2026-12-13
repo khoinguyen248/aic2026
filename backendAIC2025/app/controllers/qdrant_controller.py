@@ -34,6 +34,18 @@ def _model_from_request(value: object) -> str:
     return model
 
 
+def _scope_filter():
+    """Department-scope pre-filter for the vector query (None when unrestricted)."""
+    from ..auth.scope import qdrant_scope_condition
+
+    condition = qdrant_scope_condition()
+    if condition is None:
+        return None
+    from qdrant_client.http.models import Filter
+
+    return Filter(must=[condition])
+
+
 def _top_k_from_request(data: dict) -> int:
     try:
         top_k = int(data.get("top_k", data.get("k", 100)))
@@ -72,7 +84,10 @@ def qdrant_text_search():
     try:
         model = _model_from_request(data.get("model"))
         top_k = _top_k_from_request(data)
-        results = _get_engine().text_search(query, model=model, top_k=top_k)
+        engine = _get_engine()
+        scope = _scope_filter()
+        results = engine.text_search(query, model=model, top_k=top_k, query_filter=scope)
+
         return jsonify(
             {
                 "ok": True,
@@ -99,7 +114,9 @@ def qdrant_image_search():
         model = _model_from_request(request.form.get("model"))
         top_k = _top_k_from_request(request.form)
         image = Image.open(image_file.stream).convert("RGB")
-        results = _get_engine().image_search(image, model=model, top_k=top_k)
+        results = _get_engine().image_search(
+            image, model=model, top_k=top_k, query_filter=_scope_filter()
+        )
         return jsonify(
             {
                 "ok": True,

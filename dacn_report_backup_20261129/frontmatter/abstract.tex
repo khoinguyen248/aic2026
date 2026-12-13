@@ -1,0 +1,7 @@
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+This project develops a prototype multimodal video retrieval system for a large video collection. The system is based on the 2025 work on adaptive scene-boundary detection, representative keyframe extraction, semantic representations, object and OCR retrieval, large-language-model query expansion, and cross-modal temporal event retrieval. The current project extends that foundation with an ASR pipeline, hybrid semantic--OCR/ASR filtering, detection and segmentation metadata for traffic videos, and ordered event retrieval under temporal constraints.
+
+Users can search descriptions, captions, on-screen text, speech, objects, or combinations of these signals. For a TRAKE query, the system returns keyframes from one video in the requested temporal order. The implementation integrates a React frontend, a Flask backend, Qdrant, MongoDB, and application-level access control. Sections that require measured experiments remain explicit placeholders so that the final report can distinguish implemented behavior from future work.
+
+\noindent\textbf{Keywords:} video retrieval, multimodal retrieval, CLIP, BEiT-3, OCR, ASR, Qdrant, MongoDB, TRAKE, RBAC.

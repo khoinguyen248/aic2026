@@ -1,0 +1,134 @@
+\chapter{Implementation and Testing}
+\label{ch:implementation-testing}
+
+\section{Chapter overview}
+This chapter maps the design to the repository and documents implementation, APIs, deployment, interfaces, and verification. It provides space for implementation and acceptance evidence within the existing report structure.
+
+\section{Implementation stack}
+\thaitask{Record exact versions from package files, Dockerfiles, and model configuration.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Implemented software components}
+\label{tab:implementation-stack}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.25\linewidth}X}
+\toprule
+\textbf{Component} & \textbf{Implementation} & \textbf{Evidence}\\
+\midrule
+Frontend & React/Vite & \placeholder{File, version, screenshot}\\
+Backend & Flask/Python & \placeholder{File, version, test}\\
+Frame server & Express/Node.js & \placeholder{File, version, test}\\
+Vector store & Qdrant & \placeholder{Collection and health check}\\
+Metadata store & MongoDB & \placeholder{Collection and index}\\
+Deployment & Docker Compose & \placeholder{Compose service and log}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{API implementation}
+\subsection{User management}
+\thaitask{Document login, profile, role, department, and administrative endpoints.}
+\subsection{Search and retrieval}
+\khoitask{Document semantic, caption, OCR, ASR, object, hybrid, and image-search endpoints.}
+\subsection{Temporal retrieval}
+\khoitask{Document TRAKE request/response, event parsing, candidate discovery, alignment, and submission.}
+\subsection{Media and metadata}
+\thaitask{Document frame, neighbouring-keyframe, video, timestamp, and inspector endpoints.}
+\subsection{Health and configuration}
+\thaitask{Document health endpoints, readiness checks, configuration, and failure responses.}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{API specification template}
+\label{tab:api-specification}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}P{0.18\linewidth}P{0.18\linewidth}P{0.18\linewidth}X}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Input} & \textbf{Output} & \textbf{Access}\\
+\midrule
+\texttt{POST} & \texttt{/search} & \placeholder{JSON} & \placeholder{Results} & \placeholder{Role/scope}\\
+\texttt{POST} & \texttt{/temporal} & \placeholder{JSON} & \placeholder{Tuples} & \placeholder{Role/scope}\\
+\texttt{GET} & \texttt{/frame} & \placeholder{Path/id} & \placeholder{Image/meta} & \placeholder{Scope}\\
+\texttt{GET} & \texttt{/health} & -- & \placeholder{Status} & Public/internal\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{AI-module implementation}
+\subsection{Preprocessing and keyframes}
+\khoitask{Document scripts, input/output folders, frame naming, timestamp handling, and reproducibility settings.}
+\subsection{Semantic retrieval}
+\khoitask{Document query encoding, Qdrant search, payload normalization, and model fallback.}
+\subsection{OCR, ASR, and object retrieval}
+\khoitask{Document ingestion, MongoDB search, segment-to-frame mapping, and spatial filtering.}
+\subsection{Hybrid and temporal retrieval}
+\khoitask{Document rank-preserving filtering, fusion if any, dynamic programming, and result formatting.}
+\begin{lstlisting}[language=Python,caption={Implementation placeholder for temporal retrieval},label={lst:implementation-temporal}]
+events = parse_query(query)
+candidate_videos = discover_candidates(events)
+for video in candidate_videos:
+    frames = load_indexed_frames(video)
+    scores = score_events(frames, events, visual, ocr, asr)
+    path = monotonic_temporal_alignment(scores, max_gap)
+ranked = rank_paths(candidate_videos, path)
+return filter_by_access_scope(ranked, current_user)
+\end{lstlisting}
+
+\section{Application and deployment implementation}
+\subsection{Authentication and authorization}
+\thaitask{Document middleware, policy checks, denial responses, and security configuration.}
+\subsection{Frontend and video player}
+\thaitask{Document query state, result cards, inspector, pagination, neighbouring frames, and timestamp navigation.}
+\subsection{Docker and runtime configuration}
+\thaitask{Document compose services, volumes, health checks, environment variables, and startup procedure without secrets.}
+
+\section{Testing}
+\subsection{Testing approach}
+\jointtask{Define unit, integration, end-to-end, retrieval, security, performance, and usability test levels. Prioritize acceptance of the core product features.}
+Testing should first verify deterministic software behavior and user workflows, then measure retrieval quality as supporting evidence. Every test should identify its input data, configuration, expected result, observed result, and pass/fail status.
+
+\subsection{Related data tables}
+\khoitask{Add data split, collection statistics, query count, ground truth, and model settings.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Dataset and test-data template}
+\label{tab:test-data}
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}P{0.20\linewidth}P{0.18\linewidth}X}
+\toprule
+\textbf{Subset} & \textbf{Video/frame count} & \textbf{Queries} & \textbf{Ground truth}\\
+\midrule
+Development & \placeholder{Count} & \placeholder{Count} & \placeholder{Available?}\\
+Test & \placeholder{Count} & \placeholder{Count} & \placeholder{Available?}\\
+Security & \placeholder{Resources} & \placeholder{Cases} & \placeholder{Expected deny/allow}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Test scenarios}
+\thaitask{Complete application, API, access-control, and UI test scenarios.}
+\khoitask{Complete retrieval, temporal, metadata, and model test scenarios.}
+\clearpage
+\begingroup
+\reporttableformat
+\begin{longtable}{L{1.4cm}L{3.7cm}L{4.5cm}L{2.2cm}L{2cm}}
+\caption{Test-scenario template}\\
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Observed} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Observed} & \textbf{Status}\\
+\midrule
+\endhead
+T-001 & Valid semantic query & \placeholder{Top-K result} & \placeholder{Observed} & \placeholder{Pass}\\
+T-002 & OCR hybrid query & \placeholder{Filtered result} & \placeholder{Observed} & \placeholder{Pass}\\
+T-003 & ASR segment mapping & \placeholder{Correct frames} & \placeholder{Observed} & \placeholder{Pass}\\
+T-004 & Ordered temporal query & \placeholder{Same video and order} & \placeholder{Observed} & \placeholder{Pass}\\
+T-005 & Unauthorized department & \placeholder{No result or asset} & \placeholder{Observed} & \placeholder{Pass}\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Chapter summary}
+This chapter provides the implementation and testing scaffold. The next chapter reports measured retrieval quality, performance, security, and user-experience results.

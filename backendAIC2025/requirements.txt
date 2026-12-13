@@ -32,4 +32,3 @@ torchinfo==1.8.0
 wget==3.2
 pymongo==4.14.0
 tensorboardX==2.6.4
-google-genai

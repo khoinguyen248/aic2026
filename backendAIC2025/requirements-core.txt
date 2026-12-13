@@ -36,3 +36,5 @@ qdrant-client==1.15.1
 peft
 
 pytest==8.4.1
+PyJWT==2.9.0
+bcrypt==4.2.0

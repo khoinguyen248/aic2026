@@ -1,0 +1,419 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Chapter overview}
+
+This chapter introduces the video-retrieval domain and explains the need for
+an integrated multimodal search product. It presents the project motivation,
+defines the objectives and scope of the proposed system, discusses its
+practical and technical significance, and describes the organization of the
+remaining chapters.
+
+\section{Introduction to the video-retrieval domain}
+
+\subsection{Video data and video-retrieval systems}
+
+Video retrieval is an information-retrieval problem that aims to identify
+relevant videos and the specific moments that contain the evidence described
+by a user query. Unlike a conventional document, a video contains several
+types of information distributed over time. Its visual content may include
+scenes, people, objects, and activities. Individual frames may contain
+captions, signs, or other on-screen text, while the audio track may contain
+spoken language.
+
+A video-retrieval system therefore needs to represent video content in a form
+that can be searched efficiently. A common approach is to divide a video into
+shots or representative keyframes and associate each keyframe with metadata
+such as a video identifier, frame identifier, and timestamp. A natural-
+language query can then be converted into a semantic representation and
+compared with the representations of indexed frames. This embedding-based
+approach allows users to search for visual concepts without knowing the
+original filename or manually assigned label
+\cite{radford2021clip}.
+
+Semantic visual retrieval alone, however, cannot represent every type of
+evidence in a video. A visually similar frame may not contain the exact word
+displayed on the screen, the spoken phrase remembered by the user, or the
+specific object that distinguishes one scene from another. A practical
+system should therefore combine visual, textual, spoken, object, and temporal
+information when these forms of evidence are available.
+
+The 2025 foundation work adopted this multimodal perspective by combining
+representative keyframe extraction, semantic retrieval, object and OCR
+retrieval, query expansion, and cross-modal temporal event retrieval
+\cite{vo2025enhanced}. The present project uses this work as a technical
+foundation while adapting the overall direction to a specialized software
+project. The main goal is to propose an understandable and maintainable
+product that allows users to search an indexed video collection, inspect
+retrieved evidence, and navigate to the relevant moment.
+
+From a software-product perspective, the output of a retrieval operation
+should not be limited to a ranked list of files. A useful result should
+contain an identifiable keyframe, a timestamp, and sufficient metadata for
+the user to verify why the result is relevant. This requirement motivates the
+integration of semantic search with OCR, ASR, object-based search, and
+temporal retrieval in the proposed system.
+
+\subsection{Static and temporal video evidence}
+
+A single-event query asks the system to retrieve one relevant moment from a
+video collection. The query may describe the visual content of a scene or
+specify an available textual or object-based condition. The expected output
+is a ranked list of candidate keyframes, where each result is associated with
+a video identifier and a timestamp that allow the user to inspect the
+original evidence.
+
+An ordered multi-event query has a different structure. Instead of describing
+one isolated moment, the user specifies a sequence of events
+$Q=\langle q_1,q_2,\ldots,q_N\rangle$, where the events must occur in a
+particular temporal order. The proposed system should identify a video and
+select corresponding keyframes
+$\langle f_1,f_2,\ldots,f_N\rangle$ from that video such that
+$f_1 < f_2 < \cdots < f_N$. An optional maximum temporal gap may be used to
+prevent the selected events from being excessively far apart.
+
+This requirement makes temporal retrieval more difficult than independently
+retrieving one frame for each event. Independent retrieval may return frames
+from different videos or select frames in an order that contradicts the
+query. Previous interactive video-retrieval systems have addressed this
+problem by combining multimodal evidence with temporal constraints
+\cite{heller2022temporal,vo2025enhanced}.
+
+For example, a user may describe a traffic-video sequence in which a bus
+appears first, a pedestrian is visible later, and a traffic sign appears
+afterwards. A valid result should select three corresponding moments from the
+same video and preserve their chronological order. In the proposed product,
+each event may be described by a visual sentence, an OCR condition, an ASR
+condition, or a combination of available evidence. The selected keyframes and
+timestamps should then be presented together so that the user can verify the
+complete event sequence.
+
+\section{Project motivation}
+
+\subsection{Limitations of conventional video search}
+
+Conventional video-search workflows often depend on filenames, manually
+assigned labels, or a small number of predefined metadata fields. These
+approaches are insufficient when users remember the content of a scene but do
+not know its filename or label. A user may remember that a person appears
+beside a vehicle, that a particular phrase is spoken, or that a title is
+displayed on the screen, while none of these details is available as a
+directly searchable field.
+
+A video archive may also contain several heterogeneous sources of evidence.
+Visual representations, OCR text, ASR transcripts, captions, and object
+metadata may be generated by different processing modules. If these sources
+are exposed only as completely separate search functions, users must repeat
+similar queries and manually compare the returned video and frame
+identifiers. This increases the effort required to determine whether
+different results refer to the same video or the same moment.
+
+Sequentially watching long videos is another practical limitation. Even when
+the relevant video is known, locating a particular scene by scanning the
+recording from the beginning is time-consuming. A search result should
+therefore provide a representative keyframe together with a timestamp and
+enough context for the user to verify the result. Without this connection
+between retrieval and timestamp navigation, a ranked list of frames does not
+fully solve the inspection problem.
+
+The limitation becomes more significant for queries describing multiple
+events. Searching for each event independently may produce results from
+different videos or select moments in an incorrect order. Recognition errors
+may also reduce the effectiveness of OCR and ASR search when the query
+contains spelling variations, missing diacritics, or imperfectly recognized
+words. These limitations motivate a unified product workflow that combines
+available retrieval signals while preserving the video and temporal context
+of each result.
+
+\subsection{Benefits of multimodal and temporal retrieval}
+
+Semantic retrieval is useful for identifying the general visual meaning of a
+scene. It can match a natural-language description with frames that depict
+similar activities, environments, or objects, even when the exact words in
+the query do not appear in the video metadata. However, semantic similarity
+does not guarantee that a particular word is visible or spoken in the
+selected frame.
+
+Optical Character Recognition (OCR) provides complementary evidence by
+indexing text that appears inside a video frame, such as captions, titles,
+signs, or labels. Automatic Speech Recognition (ASR) provides another type of
+evidence by associating spoken words with the corresponding time interval in
+a video. These modalities are useful when the visual appearance of a scene is
+ambiguous but the user remembers a displayed or spoken phrase.
+
+Object metadata supports queries based on entities detected in a frame. An
+object condition can help distinguish a frame containing a bus, person,
+traffic sign, or other entity from visually similar frames. In a hybrid
+query, object or textual conditions can be used to narrow a set of
+semantically retrieved frames while preserving their video and timestamp
+identifiers. This allows the proposed system to combine broad visual
+similarity with more specific evidence instead of relying on a single signal
+\cite{vo2025enhanced}.
+
+Temporal retrieval is required when a query describes a sequence rather than
+an isolated moment. It connects the evidence for individual events by
+requiring the selected moments to belong to the same video and to appear in
+the requested order. The system must therefore evaluate not only whether each
+event is individually relevant, but also whether the complete sequence is
+temporally consistent. This requirement is important for interactive
+video-retrieval systems that support multi-event queries
+\cite{heller2022temporal}.
+
+From the product perspective, the main benefit of combining these signals is
+that users can search according to the evidence they actually remember. A
+user may describe the visual scene, add an on-screen phrase, specify spoken
+content, or provide an object condition. The proposed system can then return
+inspectable keyframes and timestamps, provided that the corresponding
+metadata has been prepared and indexed.
+
+\section{Project objectives}
+
+The project objectives are defined as product-level targets. They describe
+what the proposed system is intended to provide and will later be assessed
+through implementation evidence, test scenarios, and evaluation results.
+
+\begin{enumerate}[label=\arabic*.]
+  \item Define or adopt a reproducible scene and keyframe indexing pipeline
+  for prepared video collections.
+
+  \item Support semantic retrieval and integrate OCR, ASR, caption, and object
+  retrieval when the corresponding indexed evidence is available.
+
+  \item Combine compatible retrieval signals through hybrid filtering and
+  support ordered temporal-event retrieval.
+
+  \item Provide a consistent application workflow in which a user submits a
+  query, receives candidate results, inspects the associated evidence, and
+  navigates to the relevant video timestamp.
+
+  \item Define authentication, role-based permissions, and
+  department-scoped access as system requirements for protecting search
+  results and media resources.
+
+  \item Evaluate both retrieval quality and software-product quality through
+  functional tests, relevance measures, API tests, timestamp-navigation
+  tests, access-control tests, and usability scenarios.
+\end{enumerate}
+
+The first three objectives concern the retrieval pipeline, while the remaining
+objectives concern the integration of the retrieval functions into a usable
+and maintainable software product. The following table provides a preliminary
+traceability relationship between the proposed objectives and their future
+evaluation evidence.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Traceability of project objectives}
+\label{tab:objective-traceability}
+\begin{tabularx}{\linewidth}{P{0.07\linewidth}P{0.23\linewidth}P{0.30\linewidth}X}
+\toprule
+\textbf{No.} & \textbf{Proposed requirement} &
+\textbf{Main design component} & \textbf{Acceptance evidence}\\
+\midrule
+1 &
+Reproducible scene and keyframe indexing &
+Preprocessing pipeline, keyframe representation, visual index, and metadata
+storage &
+\placeholder{Documented input assumptions, processing steps, sample indexed
+records, and consistency checks}\\
+2 &
+Multimodal retrieval over available evidence &
+Semantic search, OCR search, ASR search, caption metadata, and object
+retrieval &
+\placeholder{Representative queries and modality-specific relevance or
+functional results}\\
+3 &
+Hybrid filtering and ordered temporal retrieval &
+Query orchestration, hybrid constraints, and temporal-event alignment &
+\placeholder{Hybrid-query examples, event-order validation, and temporal
+retrieval results}\\
+4 &
+Consistent query-to-timestamp workflow &
+Frontend, backend API, result viewer, and timestamp navigation &
+\placeholder{End-to-end workflow test and interface evidence}\\
+5 &
+Protected access to accounts, roles, departments, and media &
+Authentication, authorization, and department-scoping mechanisms &
+\placeholder{Positive and negative access-control tests}\\
+6 &
+Evidence-based system evaluation &
+Evaluation dataset, test scenarios, quality measures, and usability review &
+\placeholder{Final metrics, test results, limitations, and user observations}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Retrieval quality shall be reported only for modalities and datasets that have
+verified ground-truth annotations. Precision@K measures the proportion of
+relevant results among the first $K$ returned items. Recall@K measures the
+proportion of relevant items retrieved within the first $K$ results. Mean
+Reciprocal Rank measures the position of the first relevant result.
+
+For ordered event retrieval, the evaluation should additionally consider
+same-video validity, event-order validity, and temporal accuracy. If a
+verified ground-truth set is unavailable, the report shall present functional
+tests and qualitative examples rather than claiming numerical retrieval
+performance. The final evaluation configuration shall be specified as
+\placeholder{dataset, number of queries, annotation protocol, and evaluation
+metrics}.
+
+\section{Project scope}
+
+The proposed system is a prototype for querying prepared or indexed video
+collections. Its intended user-facing workflow is to submit a search request,
+inspect candidate keyframes and available evidence, and open or navigate the
+corresponding video at a relevant timestamp. The proposal does not require an
+end-user upload workflow unless this requirement is explicitly confirmed.
+
+The core product scope includes the following functions:
+
+\begin{itemize}
+  \item indexing or using indexed video keyframes and their metadata;
+  \item semantic retrieval over available visual representations;
+  \item OCR-based retrieval for text visible in video frames;
+  \item object-based retrieval when object metadata is available;
+  \item hybrid filtering that combines visual retrieval with compatible
+  textual or object conditions;
+  \item ordered temporal-event retrieval with video and chronological
+  consistency;
+  \item timestamp navigation and result inspection;
+  \item a frontend and backend workflow connected through documented APIs; and
+  \item authentication, role-based access control, and department-based
+  resource scope as proposed product requirements.
+\end{itemize}
+
+Additional capabilities may be included when their data and processing
+pipelines are stable. These capabilities include ASR retrieval, caption
+search, query expansion, multiple embedding models, spatial relations between
+detected objects, and image-based search. Such capabilities shall be
+presented as additional or optional functions rather than as assumptions that
+apply to every collection.
+
+The proposed system is based on prepared or indexed data. The final scope
+shall specify the supported collections, video and keyframe volume, available
+languages, event-query limits, frame-rate assumptions, hardware requirements,
+and storage configuration as
+\placeholder{verified project parameters}. The report shall distinguish
+requirements defined by the proposal from capabilities that depend on the
+availability of specific metadata.
+
+Competition-specific utilities are not part of the core product definition
+unless they are explicitly required by the final project scope. These
+utilities may include challenge-specific submission formats, batch names,
+collection names, dataset assumptions, or ranking procedures designed only
+for a competition workflow. If they are retained, they should be described
+separately as supporting or appendix material.
+
+The project does not claim to retrain every foundation model or to introduce
+a new state-of-the-art retrieval algorithm. The main contribution of the
+proposed specialized project is the analysis, design, and integration of
+several retrieval capabilities into one software product that users can
+operate and evaluate.
+
+\section{Software-product significance}
+
+\subsection{Practical significance}
+
+The proposed application is intended for organizations that need to search
+and inspect large video archives. Potential users include archive-search
+users, content managers, and system administrators. The exact user roles and
+department structure shall be confirmed from the project proposal and
+requirements analysis.
+
+A search user should be able to enter a natural-language description or an
+available metadata constraint, review candidate keyframes, and open the
+source video near the returned timestamp. This workflow can reduce the need
+to watch long recordings sequentially when the user is searching for a
+particular scene, phrase, object, or event sequence.
+
+A content manager may use the system to inspect and organize material within
+an assigned department if such management functions are included in the
+approved requirements. An administrator may manage accounts, roles, and
+department assignments if the corresponding administrative requirements are
+approved and implemented.
+
+The main practical value of the proposed product is the centralization of
+search and inspection. Users should have one interface for submitting a
+query, examining the evidence associated with a result, and navigating to
+the relevant moment in a video. This value does not require every modality to
+be available in every collection; the interface should clearly communicate
+which evidence is available for each result.
+
+Access decisions should cover both the search response and subsequent
+requests for images or video. Filtering a result list at the frontend is not
+sufficient if a user can request protected media directly. The proposed
+backend and media-serving components should apply the same role and
+department scope before returning restricted material.
+
+\subsection{Technical and software-engineering significance}
+
+The technical significance of the project lies in designing a coherent
+software architecture for heterogeneous retrieval capabilities. The proposed
+system separates query presentation, request validation, query orchestration,
+retrieval modules, metadata storage, access control, and media delivery.
+This separation allows individual modules to be tested and revised without
+changing the complete user workflow.
+
+Stable video identifiers, keyframe identifiers, and timestamps provide a
+common reference for connecting retrieval evidence to the item inspected by
+the user. This common reference is especially important when visual
+embeddings, OCR text, ASR segments, captions, and object metadata are
+generated by different processing components.
+
+The proposed product also treats access control as a backend and
+media-delivery responsibility rather than only as a frontend display option.
+A documented deployment configuration and clearly defined environment
+settings can make the future implementation easier to reproduce. The final
+report shall distinguish the proposed architecture from the components that
+are actually implemented and tested.
+
+The project does not claim scientific novelty merely from combining existing
+models or databases. Its contribution is primarily the analysis, design, and
+integration of a maintainable software product. Any claim about retrieval
+improvement, performance advantage, or superiority over a baseline shall be
+made only after the corresponding experiment has been performed and
+documented.
+
+\section{Report organization}
+
+The report is organized into eight chapters:
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Report structure}
+\label{tab:report-structure}
+\begin{tabularx}{\linewidth}{P{0.13\linewidth}X}
+\toprule
+\textbf{Chapter} & \textbf{Content}\\
+\midrule
+1 & Domain background, motivation, objectives, scope, and significance.\\
+2 & Technical background and software components used or considered for the
+proposed system.\\
+3 & Survey of existing video-retrieval systems and related products.\\
+4 & Proposed system, stakeholders, functional requirements, and
+non-functional requirements.\\
+5 & System analysis and design, including process models, architecture,
+database, APIs, and interface design.\\
+6 & Implementation details and software testing.\\
+7 & Retrieval, performance, security, and usability evaluation.\\
+8 & Project results, limitations, conclusion, and future work.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+This chapter introduced the video-retrieval domain and explained why a
+software product should combine visual, textual, spoken, object, and temporal
+evidence when these signals are available. It distinguished single-event
+retrieval from ordered multi-event retrieval and defined the motivation,
+objectives, scope, and significance of the proposed system.
+
+The project is positioned as a specialized software project that proposes and
+designs an integrated video-retrieval product. Existing source code and
+technical documents may be used later to guide implementation and
+verification, but the proposal and system requirements remain the primary
+basis for the design. The next chapter presents the technical background
+required to understand the proposed architecture and retrieval workflow.

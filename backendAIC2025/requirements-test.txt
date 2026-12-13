@@ -1,1 +1,2 @@
 pytest==8.4.1
+mongomock==4.3.0

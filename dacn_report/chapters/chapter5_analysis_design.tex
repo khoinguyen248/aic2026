@@ -1,0 +1,1420 @@
+\chapter{Analysis and Design}
+\label{ch:analysis-design}
+
+This chapter analyses the requirements of Chapter~\ref{ch:proposed-system}
+and develops the design of the system. Section~\ref{sec:analysis} models the
+business processes and the user interactions with activity, use-case, and
+sequence diagrams. Section~\ref{sec:solutions} presents the technical
+solutions for the three core problems: preparing collections, ranking
+multimodal evidence, and retrieving ordered events. Section~\ref{sec:design}
+then describes the architecture, deployment, database, classes, security, and
+user interface.
+
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Business process modelling}
+
+\subsubsection{Collection preparation and publication}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/02b_activity_collection.png}{\linewidth}{NEW activity
+diagram with swimlanes Offline pipeline / Archive manager / System: process
+videos, build package, import, validate, Failed or Ready, assign department,
+publish.}
+\caption{Activity diagram: collection preparation and publication}
+\label{fig:activity-collection}
+\end{figure}
+
+Figure~\ref{fig:activity-collection} shows how a new set of videos becomes
+searchable.
+
+\begin{itemize}
+  \item \textbf{Offline processing:}
+  \begin{itemize}
+    \item The preprocessing pipeline detects shot boundaries with TransNetV2
+    and the KDE-GMM threshold, and selects keyframes with K-Means on
+    MobileNetV2 features.
+    \item For every keyframe it computes embeddings with each selected model
+    and extracts the OCR text; for every video it produces ASR segments.
+    \item The outputs are written to a \emph{collection package} with a fixed
+    structure (Section~\ref{sec:solution-preprocessing}).
+  \end{itemize}
+  \item \textbf{Import and validation:}
+  \begin{itemize}
+    \item The archive manager imports the package. The collection is created in
+    state \texttt{Preparing}.
+    \item The system loads metadata into MongoDB and vectors into Qdrant and
+    then switches to \texttt{Validating}: it checks references, timestamps,
+    images, and vector dimensions.
+    \item If validation fails, the collection becomes \texttt{Failed} and the
+    archive manager receives a list of invalid records; the previous version
+    of the collection, if any, remains published.
+  \end{itemize}
+  \item \textbf{Publication:}
+  \begin{itemize}
+    \item A valid collection becomes \texttt{Ready}. The archive manager assigns
+    it to a department and publishes it.
+    \item From this moment, users with a grant for that department can search
+    it. Withdrawing the collection hides it again without deleting data.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Search, inspection, and playback}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/02_activity_search.png}{\linewidth}{UPDATE D02: remove
+``DRES submission''; add sign-in, choose collection,
+and access-denied branch.}
+\caption{Activity diagram: search, inspection, and playback}
+\label{fig:activity-search}
+\end{figure}
+
+Figure~\ref{fig:activity-search} shows the main daily workflow of a
+department user.
+
+\begin{itemize}
+  \item The user signs in. The system resolves the user's role and granted
+  departments and shows only the collections in scope.
+  \item The user selects a search mode (visual, OCR, ASR, or ordered
+  events), enters the query, and optionally enables hybrid filters. Modes not available for the selected collections are
+  disabled.
+  \item The backend validates the input, restricts the search to the permitted
+  collections, executes the retrieval, and returns ranked results. If the
+  query is valid but nothing matches, an empty state is shown; if a service
+  fails, an error state is shown and the query is kept.
+  \item The user scans the result grid, opens a result in the inspector, reads
+  its evidence, looks at neighbouring keyframes, and plays the source video at
+  the stored timestamp. Each media request is authorized again.
+  \item The user refines the query or the filters and repeats until the
+  desired moment is found.
+\end{itemize}
+
+\subsubsection{Access administration}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/02c_activity_access_admin.png}{\linewidth}{NEW activity
+diagram: administrator creates or edits user, selects role, selects
+departments, system validates, saves, change applies on next request;
+branches for invalid data and duplicate username.}
+\caption{Activity diagram: access administration}
+\label{fig:activity-admin}
+\end{figure}
+
+When a new employee joins a department, the administrator creates an
+account, assigns the \emph{department user} role, and grants the employee's
+department (Figure~\ref{fig:activity-admin}). The system validates that the
+username is unique and that the role and departments exist, stores the
+password only as a hash, and records who granted access and when. Revoking a
+grant or disabling the account takes effect on the user's next request,
+because every request re-evaluates the policy.
+
+\subsection{Interaction modelling}
+
+\subsubsection{Overall use-case diagram}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/01_use_case.png}{\linewidth}{REDRAW D01: actors Department
+user, Archive manager (generalizes Department user), Administrator; external
+Video host. Packages: Search, Inspection, Collection
+management, Access administration. Remove DRES and Competition operator.}
+\caption{Use-case diagram of the whole system}
+\label{fig:usecase-overall}
+\end{figure}
+
+Figure~\ref{fig:usecase-overall} gives an overview of the use cases. The
+\emph{archive manager} is a specialization of the \emph{department user}: it
+inherits all search and inspection use cases and adds collection management.
+The \emph{administrator} manages accounts and grants. The video host is an
+external system. All use cases except sign-in require an
+authenticated user. Table~\ref{tab:use-case-catalogue} lists the use cases.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Use-case catalogue}
+\label{tab:use-case-catalogue}
+\begin{tabularx}{\linewidth}{P{0.10\linewidth}XP{0.22\linewidth}P{0.14\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Use case} & \textbf{Actor} & \textbf{Req.}\\
+\midrule
+UC-01 & Sign in & All users & FR-14\\
+UC-02 & Sign out & All users & FR-14\\
+UC-03 & Search by visual description & Department user & FR-05, FR-06, FR-16\\
+UC-04 & Search on-screen text & Department user & FR-07, FR-16\\
+UC-05 & Search speech & Department user & FR-08, FR-16\\
+UC-06 & Filter semantic results by evidence & Department user & FR-09, FR-10\\
+UC-07 & Retrieve ordered events & Department user & FR-11, FR-16\\
+UC-08 & Inspect a result and its neighbours & Department user & FR-12, FR-13, FR-17\\
+UC-09 & Play the video at the timestamp & Department user & FR-13, FR-17\\
+UC-10 & Import and validate a collection & Archive manager & FR-01, FR-02\\
+UC-11 & Publish or withdraw a collection & Archive manager & FR-03, FR-04\\
+UC-12 & Manage users, roles, and grants & Administrator & FR-15\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Search use cases}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/01a_uc_search.png}{0.9\linewidth}{NEW use-case diagram
+for the Search module: UC-03 to UC-07; UC-06 includes UC-03.}
+\caption{Use-case diagram: search module}
+\label{fig:usecase-search}
+\end{figure}
+
+\begin{usecasespec}{Use-case specification: UC-03 Search by visual description}{tab:uc03}
+\ucfield{Use case}{Search by visual description}
+\ucfield{Actor}{Department user (and archive manager)}
+\ucfield{Description}{The user describes a scene in natural language, or
+uploads an example image, and receives ranked keyframes from the permitted
+collections.}
+\ucfield{Trigger}{The user selects the \emph{Visual} mode and presses
+\emph{Search}.}
+\ucfield{Preconditions}{The user is signed in; at least one permitted
+collection is published and has an index for the selected model.}
+\ucfield{Postconditions}{Ranked keyframes are displayed with video, frame,
+timestamp, and similarity score; the query is kept for refinement.}
+\ucfield{Main flow}{1. The user enters a description in Vietnamese or
+English.\newline
+2. The user optionally selects the embedding model and the number of
+results $K$.\newline
+3. The user presses \emph{Search}.\newline
+4. The system validates the input and resolves the permitted collections.\newline
+5. The system encodes the query as typed and searches the vector collection
+restricted to the permitted collections.\newline
+6. The system displays the ranked keyframes.}
+\ucfield{Alternative flow}{1a. The user uploads an image instead of text; the
+system encodes the image and continues at step 5.}
+\uclast{Exception flow}{4a. The query is empty or too long: the system shows a
+validation message.\newline
+5a. The vector service is unavailable: the system shows an error and keeps the
+query.\newline
+6a. No keyframe is returned: the system shows an empty state.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-04 Search on-screen text}{tab:uc05}
+\ucfield{Use case}{Search on-screen text}
+\ucfield{Actor}{Department user}
+\ucfield{Description}{The user finds keyframes that display a word or phrase,
+such as a name in a caption or a slogan on a banner.}
+\ucfield{Trigger}{The user selects \emph{OCR only} and presses \emph{Search}.}
+\ucfield{Preconditions}{The user is signed in; a permitted collection has OCR
+data.}
+\ucfield{Postconditions}{Matching keyframes are shown with the recognized text
+and the matched words highlighted.}
+\ucfield{Main flow}{1. The user enters the phrase.\newline
+2. The system searches the OCR index of the permitted collections, first for
+exact matches and then for matches within one edit per term.\newline
+3. The system displays the keyframes, exact matches first.}
+\ucfield{Alternative flow}{1a. The user chooses \emph{OCR Hybrid} instead; the
+phrase is used as a filter in UC-06.}
+\uclast{Exception flow}{2a. No permitted collection has OCR data: the mode is
+shown as unavailable.\newline
+2b. The full-text index is unavailable: the system falls back to a
+pattern-based search and indicates reduced tolerance.\newline
+3a. No match: empty state.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-05 Search speech}{tab:uc06}
+\ucfield{Use case}{Search speech}
+\ucfield{Actor}{Department user}
+\ucfield{Description}{The user finds the moments in which a phrase is
+spoken.}
+\ucfield{Trigger}{The user selects \emph{ASR only} and presses \emph{Search}.}
+\ucfield{Preconditions}{The user is signed in; a permitted collection has ASR
+segments.}
+\ucfield{Postconditions}{Matching speech segments are shown with their
+transcript, time interval, and the keyframes inside the interval.}
+\ucfield{Main flow}{1. The user enters the phrase.\newline
+2. The system searches the ASR segments of the permitted collections.\newline
+3. For every matching segment, the system collects the keyframes whose frame
+number lies in the segment.\newline
+4. The system displays the segments and their keyframes.}
+\ucfield{Alternative flow}{1a. The user chooses \emph{ASR Hybrid}; the phrase
+is used as a filter in UC-06.}
+\uclast{Exception flow}{2a. No ASR data in scope: mode unavailable.\newline
+3a. A segment contains no keyframe: the segment is shown with its time
+interval only.\newline
+4a. No match: empty state.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-06 Filter semantic results by evidence}{tab:uc08}
+\ucfield{Use case}{Filter semantic results by evidence (hybrid search)}
+\ucfield{Actor}{Department user}
+\ucfield{Description}{The user combines a visual description with an
+on-screen text and/or a spoken phrase so that only visually relevant frames
+that also contain the textual evidence remain.}
+\ucfield{Trigger}{The user enables \emph{OCR Hybrid} and/or \emph{ASR Hybrid},
+enters the filter phrases, and searches.}
+\ucfield{Preconditions}{UC-03 can be executed; the selected filters are
+available for the permitted collections.}
+\ucfield{Postconditions}{The displayed results are the semantic results that
+satisfy every selected filter, in their original semantic order; the active
+filters are visible on the mode chips.}
+\ucfield{Main flow}{1. The system executes UC-03 and obtains the top-$K$
+candidates.\newline
+2. For each selected filter, the system determines which candidates satisfy
+it (OCR text match within the frame; frame inside a matching ASR
+segment).\newline
+3. The system keeps the candidates that satisfy all filters.\newline
+4. The system displays them with the matched text highlighted.}
+\ucfield{Alternative flow}{3a. The user selects \emph{fusion} instead of
+filtering: the lists are merged with Reciprocal Rank Fusion.}
+\uclast{Exception flow}{2a. A filter service fails: the system reports which
+filter failed and does not show a partially filtered list.\newline
+3a. No candidate satisfies all filters: empty state with a hint to relax a
+filter.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-07 Retrieve ordered events}{tab:uc09}
+\ucfield{Use case}{Retrieve ordered events}
+\ucfield{Actor}{Department user}
+\ucfield{Description}{The user describes two or more events in chronological
+order; the system returns sequences of keyframes, one per event, from one
+video and in the correct order.}
+\ucfield{Trigger}{The user opens the \emph{Ordered events} panel and presses
+\emph{Search}.}
+\ucfield{Preconditions}{The user is signed in; at least one permitted
+collection is published.}
+\ucfield{Postconditions}{Ranked sequences are displayed; each lists the video
+and the timestamp of every event.}
+\ucfield{Main flow}{1. The user adds events 1 to $N$ ($N\ge2$). For each
+event the user enters a visual description, an OCR phrase, an ASR phrase, or
+a combination.\newline
+2. The user optionally sets the maximum gap $\Delta$ between consecutive
+events and the number of candidate videos.\newline
+3. The system validates the events.\newline
+4. The system finds candidate videos, locates every event inside them, and
+builds valid sequences (Section~\ref{sec:solution-temporal}).\newline
+5. The system displays the sequences grouped by video.\newline
+6. The user inspects a sequence and may move the frame of any event by
+$\pm$1, $\pm$5, or $\pm$10 frames.}
+\ucfield{Alternative flow}{None.}
+\uclast{Exception flow}{3a. Fewer than two events contain any cue: validation
+message.\newline
+4a. No video contains all events in order within $\Delta$: empty state with a
+hint to increase $\Delta$ or remove an event.\newline
+4b. A retrieval service fails: error state; the events are kept.}
+\end{usecasespec}
+
+\subsubsection{Inspection and playback use cases}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/01b_uc_inspection.png}{0.8\linewidth}{NEW use-case
+diagram: UC-08 Inspect result, UC-09 Play video; ``View neighbouring
+keyframes'' extends UC-08; external actor Video host.}
+\caption{Use-case diagram: inspection and playback}
+\label{fig:usecase-inspection}
+\end{figure}
+
+\begin{usecasespec}{Use-case specification: UC-08 Inspect a result and its neighbours}{tab:uc10}
+\ucfield{Use case}{Inspect a result and its neighbours}
+\ucfield{Actor}{Department user}
+\ucfield{Description}{The user verifies a result by reading all evidence
+attached to the keyframe and by looking at the keyframes around it.}
+\ucfield{Trigger}{The user clicks a result card.}
+\ucfield{Preconditions}{A result list is displayed.}
+\ucfield{Postconditions}{The inspector shows the keyframe, timestamp, score,
+and the available OCR text and transcript.}
+\ucfield{Main flow}{1. The user clicks a result.\newline
+2. The system checks that the keyframe belongs to a permitted
+collection.\newline
+3. The system collects the evidence of the keyframe from all metadata
+sources by its key $(\mathit{video\_id},\mathit{frame\_id})$.\newline
+4. The inspector displays the keyframe and its evidence.\newline
+5. The user selects \emph{View $\pm$10 keyframes}; the system displays the
+neighbouring keyframes of the same video.}
+\ucfield{Alternative flow}{5a. The user selects \emph{View all keyframes} of
+the video.}
+\uclast{Exception flow}{2a. The keyframe is outside the user's scope: access
+denied.\newline
+3a. A metadata source has no record for the keyframe: the section stays and
+states that no on-screen text or speech is recorded for the frame.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-09 Play the video at the timestamp}{tab:uc11}
+\ucfield{Use case}{Play the video at the timestamp}
+\ucfield{Actor}{Department user; external system: video host}
+\ucfield{Description}{The user watches the source video starting at the
+moment of the result.}
+\ucfield{Trigger}{The user clicks \emph{Open video} on a card or in the
+inspector.}
+\ucfield{Preconditions}{The result belongs to a permitted collection and the
+video has a playback reference.}
+\ucfield{Postconditions}{The player starts at the stored timestamp of the
+keyframe.}
+\ucfield{Main flow}{1. The user clicks \emph{Open video}.\newline
+2. The system authorizes the request and resolves the playback
+reference.\newline
+3. The player opens and seeks to the stored timestamp.}
+\ucfield{Alternative flow}{None.}
+\uclast{Exception flow}{2a. Access denied: an explanatory message is
+shown.\newline
+2b. The video is unavailable: the keyframe remains visible and the
+interface states that the video cannot be played.}
+\end{usecasespec}
+
+\subsubsection{Collection management use cases}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/01c_uc_collection.png}{0.8\linewidth}{NEW use-case
+diagram: Archive manager -- UC-10 Import and validate collection, UC-11
+Publish or withdraw collection; ``Assign department'' included in UC-11.}
+\caption{Use-case diagram: collection management}
+\label{fig:usecase-collection}
+\end{figure}
+
+\begin{usecasespec}{Use-case specification: UC-10 Import and validate a collection}{tab:uc12}
+\ucfield{Use case}{Import and validate a collection}
+\ucfield{Actor}{Archive manager}
+\ucfield{Description}{The archive manager loads a collection package
+produced by the offline pipeline and has it validated.}
+\ucfield{Trigger}{The archive manager selects \emph{Import collection}.}
+\ucfield{Preconditions}{The archive manager is signed in; the package is
+available on the server storage.}
+\ucfield{Postconditions}{The collection exists in state \texttt{Ready} or
+\texttt{Failed} with a validation report.}
+\ucfield{Main flow}{1. The archive manager enters the collection identifier
+and the package location.\newline
+2. The system creates the collection in state \texttt{Preparing} and imports
+metadata and vectors.\newline
+3. The system validates references, timestamps, images, and vector
+dimensions (\texttt{Validating}).\newline
+4. The system sets the state to \texttt{Ready}, records the available search
+modes, and shows a summary.}
+\ucfield{Alternative flow}{1a. A collection with the same identifier exists:
+the import creates a new version; the old version stays published until the
+new one is published.}
+\uclast{Exception flow}{2a. The package structure is invalid: the import is
+rejected.\newline
+3a. Validation errors: state \texttt{Failed}; the report lists the invalid
+records.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-11 Publish or withdraw a collection}{tab:uc13}
+\ucfield{Use case}{Publish or withdraw a collection}
+\ucfield{Actor}{Archive manager}
+\ucfield{Description}{The archive manager makes a validated collection
+searchable for a department, or hides it.}
+\ucfield{Trigger}{The archive manager selects \emph{Publish} or
+\emph{Withdraw} on a collection.}
+\ucfield{Preconditions}{The collection is \texttt{Ready} (for publish) or
+published (for withdraw); the archive manager holds a grant for the target
+department.}
+\ucfield{Postconditions}{The collection is visible only to users of the
+assigned department, or hidden from everyone.}
+\ucfield{Main flow}{1. The archive manager selects a collection.\newline
+2. The archive manager selects the department.\newline
+3. The archive manager confirms \emph{Publish}.\newline
+4. The system records the department and the publication time.}
+\ucfield{Alternative flow}{3a. \emph{Withdraw}: the system marks the
+collection as unpublished.}
+\uclast{Exception flow}{2a. The archive manager has no grant for the
+department: access denied.\newline
+3a. The collection is not \texttt{Ready}: publication is refused.}
+\end{usecasespec}
+
+\subsubsection{Access use cases}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/01d_uc_access.png}{0.8\linewidth}{NEW use-case diagram:
+all users -- UC-01 Sign in, UC-02 Sign out; Administrator -- UC-12 Manage
+users, roles, grants (includes Manage departments).}
+\caption{Use-case diagram: access and administration}
+\label{fig:usecase-access}
+\end{figure}
+
+\begin{usecasespec}{Use-case specification: UC-01 Sign in}{tab:uc01}
+\ucfield{Use case}{Sign in}
+\ucfield{Actor}{Department user, archive manager, administrator}
+\ucfield{Description}{A user proves their identity to obtain a session.}
+\ucfield{Trigger}{The user opens the application without a valid session.}
+\ucfield{Preconditions}{The user has an account.}
+\ucfield{Postconditions}{The user holds a session token containing their
+identity and roles; the main screen shows the permitted collections.}
+\ucfield{Main flow}{1. The user enters username and password.\newline
+2. The system verifies the password hash and the account status.\newline
+3. The system issues a signed token with an expiry time.\newline
+4. The interface opens the search screen.}
+\ucfield{Alternative flow}{None.}
+\uclast{Exception flow}{2a. Wrong credentials or disabled account: a generic
+``invalid username or password'' message; the attempt is logged.}
+\end{usecasespec}
+
+\begin{usecasespec}{Use-case specification: UC-12 Manage users, roles, and grants}{tab:uc14}
+\ucfield{Use case}{Manage users, roles, and grants}
+\ucfield{Actor}{Administrator}
+\ucfield{Description}{The administrator maintains accounts and decides who
+may access which departments.}
+\ucfield{Trigger}{The administrator opens the \emph{Administration} screen.}
+\ucfield{Preconditions}{The administrator is signed in with the
+\texttt{user.manage} permission.}
+\ucfield{Postconditions}{Accounts, roles, and grants are updated; the changes
+apply from the affected user's next request.}
+\ucfield{Main flow}{1. The system lists the users with their roles and
+departments.\newline
+2. The administrator creates a user or selects an existing one.\newline
+3. The administrator sets the role, the status, and the granted
+departments.\newline
+4. The system validates and saves the changes and records who made them.}
+\ucfield{Alternative flow}{2a. The administrator disables a user: the user's
+next request is rejected.\newline
+2b. The administrator creates or renames a department.}
+\uclast{Exception flow}{4a. Duplicate username, unknown role, or unknown
+department: validation message; nothing is saved.\newline
+4b. The administrator tries to remove their own administrator role: the
+change is refused.}
+\end{usecasespec}
+
+UC-02 (sign out) invalidates the session token and returns the user to the
+sign-in screen; it has no alternative flow and is therefore not tabulated.
+
+\subsubsection{Sequence diagrams}
+
+The sequence diagrams show how the components cooperate for the main use
+cases. All of them share two invariants: every request first passes the
+authorization check (Section~\ref{sec:security-design}), and every result
+carries the key $(\mathit{video\_id}, \mathit{frame\_id})$ and a timestamp so
+that later steps can join evidence and open the video.
+
+\paragraph{Semantic search (UC-03).}
+The interface sends the query, model, and $K$ to the search endpoint. The
+search controller asks the policy evaluator for the permitted collections,
+encodes the query with the selected model, and queries the corresponding
+Qdrant collection with a payload filter on the permitted collections. The
+ranked points are returned with their payload (Figure~\ref{fig:sequence-visual}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/03_sequence_visual.png}{\linewidth}{UPDATE D03: add the
+``resolve permitted collections'' call to the policy evaluator before the
+Qdrant query.}
+\caption{Sequence diagram: semantic search}
+\label{fig:sequence-visual}
+\end{figure}
+
+\paragraph{Evidence search (UC-04, UC-05).}
+OCR searches query the MongoDB Atlas Search index of the
+\texttt{ocr\_metadata} collection; ASR searches query
+\texttt{asr\_metadata} and map each matching segment to the keyframes inside
+it (Figure~\ref{fig:sequence-metadata}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/04_sequence_metadata.png}{\linewidth}{Existing D04;
+check that it shows the exact-then-fuzzy search and the ASR segment to
+keyframe mapping.}
+\caption{Sequence diagram: OCR and ASR search}
+\label{fig:sequence-metadata}
+\end{figure}
+
+\paragraph{Hybrid filtering (UC-06).}
+The interface first obtains the semantic top-$K$ list and then sends the
+candidate keys with the filter phrase to the OCR or ASR filter
+endpoint. Each filter returns the subset of keys that satisfy it; the
+interface intersects them, preserving the semantic order
+(Figure~\ref{fig:sequence-hybrid}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/05_sequence_hybrid.png}{\linewidth}{Existing D05.}
+\caption{Sequence diagram: hybrid filtering}
+\label{fig:sequence-hybrid}
+\end{figure}
+
+\paragraph{Ordered-event retrieval (UC-07).}
+The ordered-event controller validates the events, encodes the visual
+descriptions, selects candidate videos by dynamic programming over Qdrant
+results and by OCR/ASR matches, locates each event within each candidate
+video with filtered vector queries, applies the OCR/ASR evidence, and builds
+the valid sequences (Figure~\ref{fig:sequence-temporal}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/06_sequence_ordered_events.png}{\linewidth}{UPDATE D06: rename
+title to ``Ordered-event retrieval''; rename TrakePanel to OrderedEventPanel
+and remove ``submissions'' from the response.}
+\caption{Sequence diagram: ordered-event retrieval}
+\label{fig:sequence-temporal}
+\end{figure}
+
+\paragraph{Inspection and playback (UC-08, UC-09).}
+When a result is opened, the interface requests the frame details; the
+backend joins the OCR and ASR records by key. Keyframe
+images are requested from the frame server and neighbouring keyframes from the
+frame-range endpoint (Figure~\ref{fig:sequence-inspection}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/07_sequence_inspection.png}{\linewidth}{Existing D07; add
+the authorization check on the frame server.}
+\caption{Sequence diagram: result inspection and playback}
+\label{fig:sequence-inspection}
+\end{figure}
+
+\section{Technical solutions}
+\label{sec:solutions}
+
+\subsection{Collection preparation and packaging}
+\label{sec:solution-preprocessing}
+
+\subsubsection{Two-tier ingestion}
+
+Processing one hour of video requires running a shot detector on every frame
+and several large neural networks on every keyframe. For the evaluation
+archive (about 131 hours and 317\,961 keyframes, three embedding models) this
+amounts to many GPU-hours. Running such work inside the web application
+would block the server and would require GPU hardware on the application
+host. The system therefore separates ingestion into two tiers
+(Figure~\ref{fig:preprocessing-pipeline}):
+
+\begin{itemize}
+  \item \textbf{Tier A -- offline preprocessing.} A batch pipeline on GPU
+  hardware performs shot detection (TransNetV2 with the KDE-GMM threshold),
+  keyframe selection (K-Means on MobileNetV2 features), embedding with each
+  model, OCR, and ASR. Its only output is a collection package.
+  \item \textbf{Tier B -- online import and publication.} The web
+  application imports a package, validates it, assigns it to a department,
+  and publishes it (UC-10, UC-11). This step is fast and requires no GPU.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/15_preprocessing_pipeline.png}{\linewidth}{NEW figure:
+Video $\rightarrow$ TransNetV2 + KDE-GMM $\rightarrow$ shots $\rightarrow$
+MobileNetV2 + K-Means $\rightarrow$ keyframes $\rightarrow$ (encoders, OCR,
+ASR) $\rightarrow$ collection package $\rightarrow$ import
+$\rightarrow$ MongoDB / Qdrant / keyframe storage.}
+\caption{Two-tier ingestion: offline preprocessing and online publication}
+\label{fig:preprocessing-pipeline}
+\end{figure}
+
+The package is the contract between the two tiers. Any pipeline that
+produces a valid package, including a future pipeline with different
+models, can feed the system without changing the application.
+
+\subsubsection{Collection package contract}
+
+Table~\ref{tab:package-contract} defines the package. Field names follow the
+records already used by the system.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Collection package contract}
+\label{tab:package-contract}
+\begin{tabularx}{\linewidth}{P{0.25\linewidth}XP{0.21\linewidth}}
+\toprule
+\textbf{File} & \textbf{Main fields} & \textbf{Destination}\\
+\midrule
+\texttt{collection.json} & \texttt{collection\_id}, \texttt{version},
+\texttt{models}, \texttt{modes} & \texttt{collections}\\
+\texttt{keyframes/<video>/}\newline\texttt{<frame>.webp} & Image named by the six-digit frame
+number & Keyframe storage\\
+\texttt{ocr/<video>.json} & \texttt{video\_id}, \texttt{frame\_id},
+\texttt{keyframe\_order}, \texttt{fps}, \texttt{frame\_stamp}, \texttt{path},
+\texttt{video\_url}, \texttt{ocr\_text} &
+\texttt{ocr\_metadata}\\
+\texttt{asr/<video>.json} & \texttt{video\_id}, \texttt{t\_start},
+\texttt{t\_end}, \texttt{frame\_start}, \texttt{frame\_end}, \texttt{text} &
+\texttt{asr\_metadata}\\
+\texttt{vectors/<model>.*} & Keyframe key and normalized vector & Qdrant
+collection \texttt{<model>}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Validation rules}
+
+During validation the system checks that: (1) every keyframe key is unique;
+(2) every OCR and vector record references an existing
+keyframe; (3) \texttt{frame\_stamp} is non-negative and increases with
+\texttt{frame\_id} within a video; (4) for every ASR segment
+$t_{\text{start}}<t_{\text{end}}$ and the frame range lies within the video;
+(5) every keyframe image exists; and (6) the vector dimension matches the
+target model. Modes whose data are missing are recorded as unavailable rather
+than treated as errors.
+
+\subsection{Multimodal ranking}
+\label{sec:solution-ranking}
+
+\subsubsection{Rank-preserving hybrid filtering}
+
+Let $C=\langle f_1,\ldots,f_K\rangle$ be the ranked semantic candidates and
+$M_j$ the set of candidates satisfying filter $j$ (OCR or ASR). For a
+set $J$ of selected filters the result is the ordered subsequence
+\[
+  R=\Big\langle f\in C \;\Big|\; f\in\bigcap_{j\in J}M_j \Big\rangle .
+\]
+For OCR, $f\in M_{\text{OCR}}$ if the keyframe's recognized text matches the
+phrase (exact or within one edit per term). For ASR, $f\in M_{\text{ASR}}$ if
+$f$ lies in a matching segment:
+$\mathit{frame\_start}\le\mathit{frame\_id}(f)\le\mathit{frame\_end}$.
+
+\subsubsection{Reciprocal Rank Fusion}
+
+When the user prefers ranking over filtering, the lists of the query
+components are merged with RRF (Section~\ref{sec:bg-fusion}) with $k=60$.
+Table~\ref{tab:filter-vs-rrf} compares the two strategies.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Hybrid filtering compared with Reciprocal Rank Fusion}
+\label{tab:filter-vs-rrf}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}XX}
+\toprule
+\textbf{Aspect} & \textbf{Hybrid filtering} & \textbf{RRF}\\
+\midrule
+Semantics & Every result satisfies all conditions & Results satisfying more
+lists rank higher\\
+Order & Semantic order preserved & New fused order\\
+Recall & Lower: an OCR error removes a relevant frame & Higher: a frame can
+rank well from one list\\
+Explainability & High: highlight the matched text & Medium\\
+Best use & User is sure about the text & Text is uncertain or
+partially remembered\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cross-modal ordered-event retrieval}
+\label{sec:solution-temporal}
+
+This section describes the main technical contribution of the project:
+retrieving a sequence of events from one video when each event may be
+described by a different modality.
+
+\subsubsection{Problem statement}
+
+The input is an ordered list of events $Q=\langle e_1,\ldots,e_N\rangle$,
+$N\ge2$. Each event $e_i$ may carry a visual description $v_i$, an OCR phrase
+$o_i$, and an ASR phrase $a_i$; at least one is present. An optional maximum
+gap $\Delta$ is given in seconds. The output is a ranked list of sequences
+$(V,\langle f_1,\ldots,f_N\rangle)$ where all $f_i$ belong to video $V$ and
+\[
+  t(f_1)<t(f_2)<\cdots<t(f_N),\qquad t(f_{i+1})-t(f_i)\le\Delta .
+\]
+
+\subsubsection{Baseline: pivot and window}
+
+The 2025 system \cite{vo2025enhanced} retrieved a top-$K$ list per event and
+scored each frame $f_1$ of the first list (the pivot) by
+\[
+  R(f_1)=\max_{(f_1,f_2,f_3)}\Big[\tfrac{1}{100+r_1}+\tfrac{1}{100+r_2}\mathbb 1[0<f_2-f_1<w]
+  +\tfrac{1}{100+r_3}\mathbb 1[0<f_2-f_1,\,f_3-f_2<w]\Big],
+\]
+where $r_i$ is the rank in list $i$ and $w$ a window measured in keyframes.
+This method lets each scene use a different modality, but it has three
+limitations: it depends on all events being retrieved globally in each top-$K$
+list, the fixed window $w$ does not correspond to a time limit chosen by the
+user, and the pivot must be found by the first event.
+
+\subsubsection{Proposed method}
+
+The system replaces the baseline with a three-stage method
+(Figure~\ref{fig:temporal-pipeline}).
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/16_temporal_pipeline.png}{\linewidth}{NEW figure: Events
+$\rightarrow$ Stage 1 candidate videos (visual DP + OCR/ASR videos)
+$\rightarrow$ Stage 2 per-video localization (filtered vector search, OCR/ASR
+boost and injection) $\rightarrow$ Stage 3 sequence construction (NMS, order
+and gap check, ranking) $\rightarrow$ sequences.}
+\caption{Cross-modal ordered-event retrieval pipeline}
+\label{fig:temporal-pipeline}
+\end{figure}
+
+\paragraph{Stage 1 -- candidate videos.}
+For every event with a visual description, the system retrieves the top-$M$
+keyframes from the whole permitted archive and groups them by video. A video
+is kept only if it has candidates for every visual event. For each kept video
+$V$, dynamic programming computes the best ordered path through the candidate
+lists of the visual events $i_1<\cdots<i_m$:
+\[
+  D_1(f)=s_{i_1}(f),\qquad
+  D_k(f)=s_{i_k}(f)+\max_{g\in C_{i_{k-1}}(V),\;\mathit{frame}(g)<\mathit{frame}(f)}D_{k-1}(g),
+\]
+and the video score is $\max_f D_m(f)$. A state without a valid predecessor is
+discarded. The top videos by this score are selected.
+
+Every OCR and ASR phrase is also searched in the metadata store, and
+the videos containing matches are added as candidates. This allows a video to
+be found when one event is described only by text or speech, or when its
+visual description is weak. Candidate videos supported by textual evidence
+are always given a share of the results instead of being dominated by the top
+visual video.
+
+\paragraph{Stage 2 -- event localization within a video.}
+For each candidate video and each event, the system runs a vector query
+restricted to that video by a payload filter. Candidates of event $i$ are
+taken after the selected frame of event $i-1$, which guides the search in
+chronological order. Textual evidence is then applied:
+
+\begin{itemize}
+  \item A candidate frame whose number lies within $W$ frames of an OCR match
+  of the event, or inside an ASR segment matching the event, has its score
+  multiplied by $(1+\beta)$.
+  \item OCR-matching frames that are not near any candidate are injected as
+  new candidates with the boosted maximum score, so that an event described
+  only by on-screen text can still be located.
+\end{itemize}
+
+\paragraph{Stage 3 -- sequence construction and ranking.}
+For each event, near-duplicate candidates closer than $g_{\min}$ frames are
+suppressed (non-maximum suppression), and the remaining scores are turned
+into weights with a softmax over the event's candidates:
+\[
+  p_i(f)=\frac{\exp(s_i(f))}{\sum_{g\in C_i(V)}\exp(s_i(g))}.
+\]
+The system enumerates the combinations of one candidate per event, keeps only
+those with strictly increasing frame numbers and gaps not larger than
+$\Delta$ (converted to frames with the video frame rate), and ranks them by
+\[
+  S(F\mid V)=\prod_{i=1}^{N}p_i(f_i).
+\]
+To keep enumeration bounded, the number of candidates per event depends on
+$N$ so that the product of list sizes stays near the result limit (for example
+10 candidates for 2 events, 4 for 3 events, and 3 for 4 events). The weights
+rank sequences relative to each other; they are not calibrated
+probabilities.
+
+\subsubsection{Parameters}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Parameters of ordered-event retrieval (default values)}
+\label{tab:temporal-parameters}
+\begin{tabularx}{\linewidth}{P{0.36\linewidth}XP{0.16\linewidth}}
+\toprule
+\textbf{Parameter} & \textbf{Meaning} & \textbf{Default}\\
+\midrule
+$M$ & Candidates per visual event in stage 1 & 150\\
+Top videos & Videos selected in stage 1 & 2\\
+Result limit & Maximum sequences returned & 100\\
+$\beta$ & OCR/ASR score boost & 0.3\\
+$W$ & OCR match window (frames) & 250\\
+$g_{\min}$ & Non-maximum suppression distance (frames) & 15\\
+Video confidence threshold & Softmax probability above which all results go
+to the top video & 0.8\\
+$\Delta$ & Maximum gap between consecutive events & none\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Comparison with the baseline}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Baseline and proposed ordered-event retrieval}
+\label{tab:temporal-comparison}
+\begin{tabularx}{\linewidth}{P{0.24\linewidth}XX}
+\toprule
+\textbf{Aspect} & \textbf{Baseline (2025)} & \textbf{Proposed}\\
+\midrule
+Number of events & Fixed at three & Any $N\ge2$\\
+Video selection & Implicit, from the pivot list & Explicit, DP over all visual
+events plus text-based candidates\\
+Event localization & Global top-$K$ lists only & Search restricted to the
+candidate video and to frames after the previous event\\
+Text-only events & Through a metadata list & OCR injection and ASR intervals
+inside the video\\
+Time constraint & Window in keyframes & Maximum gap in seconds chosen by the
+user\\
+Output & Ranked pivot frames & Ranked complete sequences per video\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Limitations}
+
+If no candidate video contains a relevant frame for a visual event within the
+top $M$, stage 1 cannot select the right video; textual evidence mitigates but
+does not remove this problem. OCR and ASR errors can cause both missed and
+false boosts. These effects are measured in Chapter~\ref{ch:evaluation}.
+
+\section{Design}
+\label{sec:design}
+
+\subsection{System architecture}
+\label{sec:architecture}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/09_component_architecture.png}{\linewidth}{UPDATE D09:
+remove DRES; add Auth service / Policy evaluator between API and services;
+add Collection service.}
+\caption{System architecture}
+\label{fig:component-architecture}
+\end{figure}
+
+The system follows a layered architecture (Figure~\ref{fig:component-architecture}).
+
+\begin{enumerate}
+  \item \textbf{Presentation layer.} A React single-page application provides
+  the sign-in screen, the search screen with mode chips, the result grid, the
+  inspector, the ordered-event panel, and the administration screens. It
+  communicates with the backend over a JSON REST API and receives keyframe
+  images from the frame server.
+  \item \textbf{API and access layer.} The Flask backend exposes the REST
+  endpoints grouped in blueprints (authentication, administration,
+  collections, search, ordered events, media). An authentication middleware
+  verifies the token on every request, and a policy evaluator computes the
+  set of permitted collections and checks permissions.
+  \item \textbf{Retrieval services.} The semantic search service (model
+  registry, encoders, Qdrant client), the evidence search service (MongoDB
+  Atlas Search), the hybrid ranker, and the ordered-event service implement the retrieval logic.
+  \item \textbf{Data layer.} Qdrant stores one vector collection per model;
+  MongoDB stores metadata, collections, and access-policy records; the file
+  storage holds keyframe images and model checkpoints.
+  \item \textbf{Media layer.} The Express frame server serves keyframe
+  images after verifying that the requesting user may access the keyframe's
+  collection. Video playback uses the playback reference of the video.
+\end{enumerate}
+
+\subsection{Deployment design}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/10_deployment.png}{\linewidth}{Existing D10; rename
+image names that contain ``aic'' if desired.}
+\caption{Deployment diagram}
+\label{fig:deployment}
+\end{figure}
+
+All services run as Docker containers orchestrated by Docker Compose
+(Figure~\ref{fig:deployment}). Only the frontend gateway is exposed to the
+browser; the backend, frame server, MongoDB, and Qdrant communicate on an
+internal network. Model checkpoints, keyframes, and metadata are mounted
+read-only; MongoDB and Qdrant use persistent volumes. Each service has a
+health check, and the backend starts only after MongoDB reports healthy.
+Secrets such as database passwords and the token-signing key are passed as environment variables and are not stored in the repository.
+
+\subsection{Database design}
+\label{sec:database-design}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/11_data_model.png}{\linewidth}{REDRAW D11: add Department,
+Collection, User, Role, DepartmentGrant; Collection 1--N Video 1--N Keyframe;
+Keyframe 1--1 OCR, 0..N vectors; Video 1--N ASR segment;
+Department 1--N Collection; User N--M Department via DepartmentGrant; User N--1
+Role.}
+\caption{Logical data model}
+\label{fig:erd}
+\end{figure}
+
+The data model (Figure~\ref{fig:erd}) has two parts: retrieval data, shared by
+MongoDB and Qdrant through the keyframe key, and access-policy data.
+
+\subsubsection{Retrieval data}
+
+\begin{itemize}
+  \item \textbf{Collection} groups the videos imported from one package and
+  belongs to exactly one department. It stores its version, state, available
+  modes, and indexed models.
+  \item \textbf{Video} belongs to one collection and stores its frame rate and
+  playback reference.
+  \item \textbf{Keyframe} is identified by $(\mathit{video\_id},
+  \mathit{frame\_id})$ and stores its order, timestamp, and image path. In
+  the current implementation the keyframe attributes are stored in the OCR
+  document of the keyframe; there is no separate keyframe table.
+  \item \textbf{OCR record} describes one keyframe.
+  \item \textbf{ASR segment} belongs to a video and covers a frame interval.
+  \item \textbf{Vector point} stores the embedding of one keyframe for one
+  model in the Qdrant collection of that model.
+\end{itemize}
+
+Tables~\ref{tab:db-ocr} to~\ref{tab:db-qdrant} describe the stores.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{MongoDB collection \texttt{ocr\_metadata} (one document per keyframe)}
+\label{tab:db-ocr}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.14\linewidth}X}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{Description}\\
+\midrule
+\texttt{video\_id} & String & Video identifier, e.g.\ \texttt{L21\_V001}\\
+\texttt{frame\_id} & Integer & Frame number in the source video\\
+\texttt{keyframe\_order} & Integer & Position of the keyframe in the video\\
+\texttt{fps} & Double & Frame rate of the video\\
+\texttt{frame\_stamp} & Double & Timestamp in seconds\\
+\texttt{path} & String & Relative path of the keyframe image\\
+\texttt{video\_url} & String & Playback reference\\
+\texttt{ocr\_text} & String & Recognized on-screen text\\
+\texttt{collection\_id} & String & Owning collection (added for access control)\\
+\midrule
+\multicolumn{3}{p{0.95\linewidth}}{Indexes: $(\mathit{video\_id},\mathit{frame\_id})$ unique;
+Atlas Search \texttt{ocr\_search} on \texttt{ocr\_text}.}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{MongoDB collection \texttt{asr\_metadata} (one document per speech segment)}
+\label{tab:db-asr}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.14\linewidth}X}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{Description}\\
+\midrule
+\texttt{id} & Long & Segment identifier\\
+\texttt{video\_id} & String & Video identifier\\
+\texttt{t\_start}, \texttt{t\_end} & Double & Start and end time in seconds\\
+\texttt{frame\_start}, \texttt{frame\_end} & Integer & Corresponding frame range\\
+\texttt{text} & String & Transcript of the segment\\
+\texttt{collection\_id} & String & Owning collection\\
+\midrule
+\multicolumn{3}{p{0.95\linewidth}}{Indexes: $(\mathit{video\_id},\mathit{frame\_start})$;
+Atlas Search \texttt{asr\_search} on \texttt{text}.}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Qdrant collections (one per embedding model)}
+\label{tab:db-qdrant}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}X}
+\toprule
+\textbf{Element} & \textbf{Description}\\
+\midrule
+Collections & \texttt{beit3}, \texttt{jina}, \texttt{pe}\\
+Point identifier & Global keyframe index (not shared with MongoDB)\\
+Vector & Normalized embedding; cosine distance; HNSW index\\
+Payload & \texttt{video\_id}, \texttt{frame\_id}, \texttt{fps},
+\texttt{path}, \texttt{video\_url}, \texttt{collection\_id}\\
+Payload indexes & \texttt{video\_id}, \texttt{frame\_id},
+\texttt{collection\_id} (for filtered search)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Access-policy data}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Access-policy collections}
+\label{tab:db-policy}
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}X}
+\toprule
+\textbf{Collection} & \textbf{Fields}\\
+\midrule
+\texttt{users} & \texttt{\_id}, \texttt{username} (unique),
+\texttt{password\_hash}, \texttt{display\_name}, \texttt{role},
+\texttt{status}, \texttt{created\_at}, \texttt{last\_login\_at}\\
+\texttt{roles} & \texttt{\_id} (\texttt{department\_user},
+\texttt{archive\_manager}, \texttt{administrator}), \texttt{permissions}
+(array)\\
+\texttt{departments} & \texttt{\_id} (e.g.\ \texttt{news}), \texttt{name},
+\texttt{description}\\
+\texttt{grants} & \texttt{user\_id}, \texttt{department\_id},
+\texttt{granted\_by}, \texttt{granted\_at}; unique on
+$(\mathit{user\_id},\mathit{department\_id})$\\
+\texttt{collections} & \texttt{\_id}, \texttt{department\_id},
+\texttt{version}, \texttt{state}, \texttt{modes}, \texttt{models},
+\texttt{published\_at}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Storing \texttt{collection\_id} on every retrieval record allows the
+department scope to be enforced inside the database query itself, rather than
+by filtering results afterwards.
+
+\subsection{Detailed class design}
+\label{sec:class-design}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/14_class_diagram.png}{\linewidth}{class diagram (domain)}
+\caption{Class diagram: domain and access-control classes}
+\label{fig:class-diagram}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/14b_class_services.png}{\linewidth}{class diagram (services)}
+\caption{Class diagram: services and their dependencies}
+\label{fig:class-services}
+\end{figure}
+
+Figure~\ref{fig:class-diagram} shows the domain and access-control classes,
+and Figure~\ref{fig:class-services} the services that operate on them.
+Domain classes hold data; service classes implement behaviour.
+
+\begingroup\RaggedRight
+\begin{enumerate}
+  \item \textbf{User}
+  \begin{itemize}
+    \item Attributes: \texttt{userId: String}, \texttt{username: String},
+    \texttt{passwordHash: String} (private), \texttt{displayName: String},
+    \texttt{role: Role}, \texttt{status: AccountStatus},
+    \texttt{lastLoginAt: DateTime}.
+    \item Methods: \texttt{checkPassword(plain: String): Boolean},
+    \texttt{isActive(): Boolean}.
+    \item Relationships: association with one \texttt{Role}; association with
+    many \texttt{Department} through \texttt{DepartmentGrant}.
+  \end{itemize}
+  \item \textbf{Role}
+  \begin{itemize}
+    \item Attributes: \texttt{name: String}, \texttt{permissions: Set<Permission>}.
+    \item Methods: \texttt{allows(action: Permission): Boolean}.
+  \end{itemize}
+  \item \textbf{Department} and \textbf{DepartmentGrant}
+  \begin{itemize}
+    \item \texttt{Department}: \texttt{departmentId: String}, \texttt{name: String}.
+    \item \texttt{DepartmentGrant}: \texttt{user: User}, \texttt{department:
+    Department}, \texttt{grantedBy: User}, \texttt{grantedAt: DateTime}.
+  \end{itemize}
+  \item \textbf{Collection}
+  \begin{itemize}
+    \item Attributes: \texttt{collectionId: String}, \texttt{department:
+    Department}, \texttt{version: Integer}, \texttt{state: CollectionState},
+    \texttt{modes: Set<SearchMode>}, \texttt{models: Set<String>}.
+    \item Methods: \texttt{validate(): ValidationReport},
+    \texttt{publish(dept: Department)}, \texttt{withdraw()},
+    \texttt{supports(mode: SearchMode): Boolean}.
+    \item Relationships: composition of many \texttt{Video}.
+  \end{itemize}
+  \item \textbf{Video}, \textbf{Keyframe}, and evidence classes
+  \begin{itemize}
+    \item \texttt{Video}: \texttt{videoId}, \texttt{fps}, \texttt{videoUrl};
+    composition of many \texttt{Keyframe} and many \texttt{AsrSegment}.
+    \item \texttt{Keyframe}: \texttt{frameId}, \texttt{order},
+    \texttt{timestamp}, \texttt{imagePath}; method \texttt{key():
+    KeyframeKey}; association with at most one \texttt{OcrRecord}.
+    \item \texttt{AsrSegment}: \texttt{tStart}, \texttt{tEnd},
+    \texttt{frameStart}, \texttt{frameEnd}, \texttt{text}; method
+    \texttt{contains(frameId): Boolean}.
+  \end{itemize}
+  \item \textbf{SearchQuery} and \textbf{EventQuery}
+  \begin{itemize}
+    \item \texttt{SearchQuery}: \texttt{text}, \texttt{image}, \texttt{model},
+    \texttt{topK}, \texttt{filters:
+    List<EvidenceFilter>}.
+    \item \texttt{EventQuery}: \texttt{events: List<EventCue>},
+    \texttt{maxGapSeconds}; \texttt{EventCue}: \texttt{visual}, \texttt{ocr},
+    \texttt{asr}.
+  \end{itemize}
+  \item \textbf{SearchResult} and \textbf{EventSequence}
+  \begin{itemize}
+    \item \texttt{SearchResult}: \texttt{keyframe: Keyframe}, \texttt{score},
+    \texttt{matchedModes: Set<SearchMode>}.
+    \item \texttt{EventSequence}: \texttt{video: Video}, \texttt{frames:
+    List<Keyframe>}, \texttt{score}; method \texttt{isValid(maxGap): Boolean}.
+  \end{itemize}
+  \item \textbf{PolicyEvaluator} (service)
+  \begin{itemize}
+    \item Methods: \texttt{permittedCollections(user): Set<String>},
+    \texttt{authorize(user, action, resource): Decision}.
+    \item Depends on \texttt{User}, \texttt{Role}, \texttt{DepartmentGrant},
+    \texttt{Collection}.
+  \end{itemize}
+  \item \textbf{SemanticSearchService}, \textbf{EvidenceSearchService},
+  \textbf{HybridRanker}
+  \begin{itemize}
+    \item \texttt{SemanticSearchService}: method \texttt{search(query, scope)}
+    returns a list of \texttt{SearchResult}; it uses a \texttt{ModelRegistry}
+    to obtain the encoder and the Qdrant collection of the selected model.
+    \item \texttt{EvidenceSearchService}: methods \texttt{searchOcr} and
+    \texttt{searchAsr}, each taking a query and a scope.
+    \item \texttt{HybridRanker}: methods \texttt{filter(candidates, filters)}
+    and \texttt{fuse(lists, k)}.
+  \end{itemize}
+  \item \textbf{OrderedEventService}
+  \begin{itemize}
+    \item Methods: \texttt{selectVideos}, which finds candidate videos for an
+    event query within a scope; \texttt{localizeEvents}, which locates each
+    event inside one video; and \texttt{buildSequences}, which applies the
+    order and gap constraints and returns a list of \texttt{EventSequence}.
+    \item Uses \texttt{SemanticSearchService} and \texttt{EvidenceSearchService}.
+  \end{itemize}
+  \item \textbf{CollectionService} and \textbf{MediaResolver}
+  \begin{itemize}
+    \item \texttt{CollectionService.import(package)},
+    \texttt{validate(collection)}, \texttt{publish(collection, department)}.
+    \item \texttt{MediaResolver.keyframeImage(key, user)},
+    \texttt{neighbours(key, radius, user)}, \texttt{playback(key, user)}.
+  \end{itemize}
+\end{enumerate}
+\endgroup
+
+\subsection{Security design}
+\label{sec:security-design}
+
+\subsubsection{Authentication and session lifecycle}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/12_sequence_authentication.png}{\linewidth}{Existing
+D12; rename title to ``Authentication and session lifecycle'' (remove
+``proposed'').}
+\caption{Sequence diagram: authentication and session lifecycle}
+\label{fig:sequence-internal-auth}
+\end{figure}
+
+At sign-in the backend loads the user by username, verifies the bcrypt hash,
+and checks that the account is active. It then issues a JWT signed with a
+server secret that contains the user identifier, the role, and an expiry time
+of at most eight hours. The token is returned to the client and also set as an
+\texttt{HttpOnly}, \texttt{SameSite=Strict} cookie, so the browser never
+exposes it to JavaScript and keyframe images can be authorized; API clients
+may instead send it in the \texttt{Authorization} header. On every request the middleware verifies
+the signature and expiry and reloads the account status and grants, so that a
+disabled account or a revoked grant takes effect immediately
+(Figure~\ref{fig:sequence-internal-auth}).
+
+\subsubsection{Authorization policy}
+
+Table~\ref{tab:permission-matrix} defines the permissions of each role.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Permission matrix}
+\label{tab:permission-matrix}
+\begin{tabularx}{\linewidth}{X*{3}{>{\centering\arraybackslash}p{0.17\linewidth}}}
+\toprule
+\textbf{Permission} & \textbf{Department}\newline\textbf{user} & \textbf{Archive}\newline\textbf{manager} &
+\textbf{Adminis\-trator}\\
+\midrule
+\texttt{search} (all modes) & \checkmark & \checkmark & grant needed\\
+\texttt{media.view} & \checkmark & \checkmark & grant needed\\
+\texttt{collection.import} & -- & \checkmark & --\\
+\texttt{collection.publish} & -- & \checkmark & --\\
+\texttt{user.manage}, \texttt{grant.manage} & -- & -- & \checkmark\\
+\texttt{department.manage} & -- & -- & \checkmark\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A request is allowed if and only if
+\[
+  \mathit{active}(u)\;\wedge\;\mathit{permits}(\mathit{role}(u), a)\;\wedge\;
+  \mathit{dept}(r)\in\mathit{grants}(u),
+\]
+where $u$ is the user, $a$ the action, and $r$ the resource. The last
+condition is omitted for actions that do not concern a resource of a
+department, such as managing users. If any term cannot be evaluated, the
+request is denied.
+
+\subsubsection{Enforcement points}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/13_sequence_authorization.png}{\linewidth}{Existing
+D13; rename title to ``Resource authorization'' (remove ``proposed'').}
+\caption{Sequence diagram: resource authorization}
+\label{fig:sequence-authorization}
+\end{figure}
+
+The policy is enforced at three points (Figure~\ref{fig:sequence-authorization}):
+
+\begin{enumerate}
+  \item \textbf{Search scope.} Before any retrieval, the policy evaluator
+  computes the permitted collections. Qdrant queries receive a payload filter
+  \texttt{collection\_id} $\in$ permitted; MongoDB queries receive the
+  corresponding match condition. Out-of-scope records are therefore never
+  read, which also prevents leaking result counts.
+  \item \textbf{Resource requests.} Frame details, neighbouring keyframes,
+  and playback references are looked up by key; the backend checks the
+  collection of the key before responding.
+  \item \textbf{Media gateway.} Keyframe images are requested by
+  \texttt{<img>} elements, which cannot add an \texttt{Authorization} header.
+  At sign-in the backend therefore also sets the session token as an
+  \texttt{HttpOnly}, \texttt{SameSite=Strict} cookie. Before forwarding a
+  \texttt{/frames/...} request to the frame server, the Nginx gateway issues an
+  \texttt{auth\_request} sub-request to the backend endpoint
+  \texttt{/auth/media}, which reads the cookie, extracts the video identifier
+  from the requested path, and answers \texttt{204} (allowed) or \texttt{403}.
+  The frame server and the backend are bound to the internal network, so the
+  check cannot be bypassed from the browser.
+\end{enumerate}
+
+\subsection{Interface design}
+\label{sec:ui-design}
+
+The interface follows three principles: \emph{one search page for all modes},
+so the user does not switch between pages; \emph{cards to scan, a drawer to
+inspect}, so the grid stays compact while the inspector shows all evidence;
+and \emph{transparent evidence}, so every result shows why it was returned,
+for example by highlighting the matched OCR or ASR text. A header shared by
+all pages shows the signed-in user, a pop-over with the user's departments and
+searchable collections, navigation to the pages the user's role permits, and
+sign-out.
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_01_login.png}{0.8\linewidth}{SCREENSHOT: sign-in page,
+ideally after a failed attempt so the error message is visible.}
+\caption{Sign-in screen}
+\label{fig:ui-login}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_02_search_home.png}{\linewidth}{SCREENSHOT: main search
+screen before a query: header, query bar with image and Advanced buttons,
+mode chips (Visual, ASR, OCR, Ordered events), mode guide.}
+\caption{Main search screen}
+\label{fig:ui-home}
+\end{figure}
+
+Figure~\ref{fig:ui-home} shows the main screen. The user types a query in the
+central bar and selects the mode with the chips below it. The
+\emph{Advanced} popover holds the embedding model and the number of results.
+The image button inside the bar switches it to search by example image.
+Translation of Vietnamese descriptions sits in the ordered-event panel, beside
+the maximum gap, the number of candidate videos, and the model.
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_03_results_grid.png}{\linewidth}{SCREENSHOT: result grid
+after a visual query: cards with keyframe, score badge, time, video and frame;
+toolbar with count and summary, sort, collection, video and exclude filters;
+pagination.}
+\caption{Result grid}
+\label{fig:ui-results}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_04_inspector.png}{\linewidth}{SCREENSHOT: inspector
+drawer open on a result: large frame, metadata, similarity bar, Matched by,
+matched OCR and ASR text, actions.}
+\caption{Result inspector}
+\label{fig:ui-inspector}
+\end{figure}
+
+The result grid (Figure~\ref{fig:ui-results}) shows each keyframe with its
+score, timestamp, video, and frame number; hovering a card, or giving it
+keyboard focus, reveals quick actions for the $\pm$10 keyframes and video
+playback. Clicking a card opens the inspector (Figure~\ref{fig:ui-inspector}),
+which shows the frame with its timestamp, the score (a cosine-similarity bar
+for visual and image results, a text-match score for OCR results), the
+evidence that selected the frame under \emph{Matched by}, and the on-screen
+text and speech transcript of the frame.
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_05_hybrid_ocr.png}{\linewidth}{SCREENSHOT: chip
+labelled ``OCR · filter'', the active filter as a tag under the chips, the
+filtered result, and the OCR popover reopened on Hybrid filter.}
+\caption{Hybrid search with an OCR filter}
+\label{fig:ui-hybrid}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_07_ordered_events.png}{\linewidth}{SCREENSHOT: ordered
+event panel with 3--4 events (one with an OCR cue), max gap, and the returned
+sequences.}
+\caption{Ordered-event retrieval panel}
+\label{fig:ui-ordered}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_08_neighbours_player.png}{\linewidth}{SCREENSHOT: the
+$\pm$10 keyframe strip and the video player opened at the timestamp.}
+\caption{Neighbouring keyframes and video playback at the timestamp}
+\label{fig:ui-player}
+\end{figure}
+
+Figures~\ref{fig:ui-hybrid} to~\ref{fig:ui-player} show the hybrid filter,
+the ordered-event panel, and playback. In the ordered-event panel
+the user adds events, chooses for each event whether to give a visual, OCR,
+or ASR cue, and sets the maximum gap; the returned sequences are grouped by
+video and every event can be nudged by $\pm$1, $\pm$5, or $\pm$10 frames.
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_09_collections.png}{\linewidth}{SCREENSHOT: Collections
+page (signed in as archive.manager): the collection table, with Reassign and
+Withdraw disabled on collections of departments the manager holds no grant
+for.}
+\caption{Collection management screen}
+\label{fig:ui-collections}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/ui_10_admin_users.png}{\linewidth}{SCREENSHOT:
+Administration page (signed in as admin) with the edit-user dialog open.}
+\caption{User and grant administration screen}
+\label{fig:ui-admin}
+\end{figure}
+
+Figures~\ref{fig:ui-collections} and~\ref{fig:ui-admin} show the
+collection-management and administration screens. Both are tables with a
+detail dialog. The department of a collection and the departments of a user
+are chosen from the same list, which keeps the policy easy to read. On the
+Collections page, Reassign and Withdraw are disabled on collections owned by
+departments the archive manager holds no grant for.
+
+Every screen implements the same feedback states: a loading indicator while
+a request is running; an empty state that suggests relaxing the query when a
+valid search returns nothing; an unavailable state for modes without data; an
+access-denied message that does not reveal protected details; and an error
+state that keeps the query for retry.
+
+\section{Design traceability}
+
+Table~\ref{tab:design-traceability} links the functional requirements to
+the use cases and design elements that realize them.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Traceability from requirements to design}
+\label{tab:design-traceability}
+\begin{tabularx}{\linewidth}{P{0.17\linewidth}P{0.17\linewidth}X}
+\toprule
+\textbf{Req.} & \textbf{Use cases} & \textbf{Design elements}\\
+\midrule
+FR-01--FR-04 & UC-10, UC-11 & Collection package, validation rules,
+\texttt{CollectionService}, Figure~\ref{fig:activity-collection}\\
+FR-05, FR-06 & UC-03 & \texttt{SemanticSearchService}, Qdrant collections,
+Figure~\ref{fig:sequence-visual}\\
+FR-07, FR-08 & UC-04, UC-05 & \texttt{EvidenceSearchService}, MongoDB
+collections, Figure~\ref{fig:sequence-metadata}\\
+FR-09, FR-10 & UC-06 & \texttt{HybridRanker}, Table~\ref{tab:filter-vs-rrf}\\
+FR-11 & UC-07 & \texttt{OrderedEventService},
+Section~\ref{sec:solution-temporal}\\
+FR-12, FR-13 & UC-08, UC-09 & \texttt{MediaResolver}, inspector,
+Figure~\ref{fig:sequence-inspection}\\
+FR-14--FR-17 & UC-01, UC-02, UC-12 & \texttt{PolicyEvaluator}, JWT,
+permission matrix, Section~\ref{sec:security-design}\\
+FR-18 & all & Feedback states of the interface\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+This chapter modelled the collection, search, and administration processes,
+specified twelve use cases, and described the main interactions with
+sequence diagrams. It presented the technical solutions for two-tier
+ingestion, multimodal ranking, and cross-modal
+ordered-event retrieval. Finally, it designed the layered architecture, the
+deployment, the database, the classes, the security mechanisms, and the user
+interface. The next chapter describes how the design is implemented and
+tested.

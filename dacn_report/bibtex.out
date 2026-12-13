@@ -1,0 +1,13 @@
+﻿This is BibTeX, Version 0.99e (MiKTeX 25.12)
+The top-level auxiliary file: main.aux
+The style file: plain.bst
+Database file #1: references.bib
+bibtex.exe : bibtex: major issue: So far, you have not checked for MiKTeX updates.
+At 
+C:\Users\nguye\AppData\Local\Temp\claude\6d703bb54abd8206\644abf69-ea73-45ea-980d-15f28945bc78\scratchpad\build.ps1:10 
+char:5
++     & "$bin\bibtex.exe" main *> bibtex.out
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (bibtex: major i...MiKTeX updates.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

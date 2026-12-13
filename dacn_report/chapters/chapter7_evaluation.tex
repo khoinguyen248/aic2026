@@ -1,0 +1,338 @@
+\chapter{System Evaluation}
+\label{ch:evaluation}
+
+This chapter evaluates the system against the requirements of
+Chapter~\ref{ch:proposed-system}. It covers three aspects: access control,
+both in the automated suite and on the deployed stack; ordered-event retrieval
+on the annotated queries; and performance. A full evaluation of retrieval
+quality on larger annotated query sets is planned for the capstone phase
+(Table~\ref{tab:capstone-plan}).
+
+\section{Evaluation setup}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Evaluation configuration}
+\label{tab:evaluation-setup}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}X}
+\toprule
+\textbf{Item} & \textbf{Configuration}\\
+\midrule
+Hardware & Laptop with an Intel Core i5-11400H (6 cores, 12 threads) and
+24\,GB RAM; Docker Desktop limited to 12 logical CPUs and 11.6\,GB. All
+inference runs on the CPU; the laptop GPU (RTX 3050) is not used\\
+Software & Versions of Table~\ref{tab:implementation-stack}; Docker Compose
+deployment of Table~\ref{tab:compose-services}\\
+Archive & 873 videos, 317\,961 keyframes, about 131 hours
+(Table~\ref{tab:dataset})\\
+Embedding models & BEiT-3 Large, Jina v5 omni small, PE-Core-bigG; the
+ordered-event run uses Jina\\
+Ordered-event parameters & Defaults of Table~\ref{tab:temporal-parameters}\\
+Relevance tolerance & A result is correct if it comes from the ground-truth
+video and lies within $\pm 25$ frames (1\,s at 25 fps) of a
+ground-truth frame\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Annotated queries}
+
+Four ordered-event queries are annotated with ground-truth frames, checked by
+both team members: cooking (L26\_V069), Tet decorations (L22\_V010),
+Vietnamese nature (L27\_V016), and a cycling race (L23\_V007), with three or
+four events each. The query file follows
+\texttt{app/\allowbreak{}eval/\allowbreak{}queries\_\allowbreak{}gt.\allowbreak{}template.\allowbreak{}json}; the scripts
+\texttt{app/\allowbreak{}eval/\allowbreak{}eval\_\allowbreak{}trake.\allowbreak{}py} and
+\texttt{scripts/\allowbreak{}benchmark\_\allowbreak{}http.\allowbreak{}py} compute the metrics of this chapter.
+
+\section{Functional and access-control evaluation}
+\label{sec:eval-security}
+
+The access-control requirements are verified by the automated suite
+(Table~\ref{tab:test-suite}), which runs the real Flask
+application with the real middleware and policy code against an in-memory
+database. Table~\ref{tab:security-results} summarizes the decisions observed.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Access-control evaluation (automated suite: 35 passed, 1 skipped, 0 failed)}
+\label{tab:security-results}
+\begin{tabularx}{\linewidth}{XP{0.16\linewidth}P{0.18\linewidth}P{0.10\linewidth}}
+\toprule
+\textbf{Case} & \textbf{Expected} & \textbf{Observed} & \textbf{Status}\\
+\midrule
+News user searches; results from News, Sports, Documentary & Only News &
+Only News; count updated & Pass\\
+User holding every department & Unfiltered & Unfiltered & Pass\\
+Request naming a video of another department & 403 & 403
+\texttt{out\_of\_scope} & Pass\\
+Keyframe of own department / other department & 204 / 403 & 204 / 403 &
+Pass\\
+Keyframe without session & 401 & 401 & Pass\\
+Administrator without grants searches & No footage & Empty result & Pass\\
+Grant revoked during a session & Next request filtered & Filtered & Pass\\
+Account disabled during a session & Next request rejected & 401 & Pass\\
+Collection withdrawn & Its results disappear & Removed & Pass\\
+Department user calls administration & 403 & 403 & Pass\\
+Archive manager publishes to a department not granted & 403 & 403 & Pass\\
+Administrator removes own administrator role & Refused & 409 & Pass\\
+Forged or expired token & 401 & 401 & Pass\\
+Sign-in failures (wrong password, unknown user, disabled) & One generic
+message & Same message, 401 & Pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These results satisfy NFR-SEC1 (all out-of-scope requests in the suite are
+denied), NFR-SEC2 (passwords are stored only as bcrypt hashes), and NFR-SEC4
+(requests are denied when identity, role, or grant is missing; a policy-store
+failure returns 503). The main cases are re-run on the deployed stack through
+the Nginx gateway with \texttt{scripts/\allowbreak{}benchmark\_\allowbreak{}http.\allowbreak{}py}, signed in with
+the seeded demo accounts. Table~\ref{tab:security-deployed} shows that the
+deployed system gives the same decisions, including for keyframe images
+requested directly by URL.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Access control on the deployed stack, through the gateway}
+\label{tab:security-deployed}
+\begin{tabularx}{\linewidth}{XP{0.16\linewidth}P{0.16\linewidth}P{0.10\linewidth}}
+\toprule
+\textbf{Case} & \textbf{Expected} & \textbf{Observed} & \textbf{Status}\\
+\midrule
+News user searches (top 200) & Only News collections & Only News & Pass\\
+News user opens a News keyframe & 200 & 200 & Pass\\
+News user opens a Sports keyframe & 403 & 403 & Pass\\
+Keyframe request without session & 401 & 401 & Pass\\
+News user requests frame detail of a Sports video & 403 & 403 & Pass\\
+News user calls administration & 403 & 403 & Pass\\
+Administrator lists users & 200 & 200 & Pass\\
+Administrator without grants searches & No footage & Empty result & Pass\\
+Archive manager lists collections & 200 & 200 & Pass\\
+Search without session & 401 & 401 & Pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ordered-event retrieval}
+
+\subsection{Protocol}
+
+The ordered-event set is evaluated with \texttt{eval\_trake.py}. Besides
+Recall@K and MRR over complete sequences (a sequence is correct when it comes
+from the right video and every event is within the tolerance), the evaluation
+reports the mean absolute timing error of the events (MATE), the largest frame
+offset, and the latency of each stage. Three variants form an ablation:
+\emph{greedy} (best frame per event, then ordering), \emph{DP} (the
+visual-only dynamic programme of stages 1--3), and \emph{DP + OCR/ASR} (the
+complete cross-modal method).
+
+\subsection{Results}
+
+The pipeline was run inside the deployed backend container on the four
+annotated queries (15 events in total), with the Jina encoder on CPU and a
+tolerance of $\pm 25$ frames. Four queries are too few for conclusions about
+accuracy, but the run verifies the complete pipeline and shows where it fails.
+Table~\ref{tab:temporal-prelim} reports the sequence-level results and
+Table~\ref{tab:event-recall} the recall of the first stage.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Ordered-event results on the annotated queries (4 queries, 15 events)}
+\label{tab:temporal-prelim}
+\begin{tabularx}{\linewidth}{P{0.26\linewidth}XXXXX}
+\toprule
+\textbf{Variant} & \textbf{R@1} & \textbf{R@100} & \textbf{MRR} &
+\textbf{Right video} & \textbf{Kendall $\tau$}\\
+\midrule
+Greedy & 0.25 & 0.25 & 0.25 & 0.75 & 0.33\\
+DP (visual only) & 0.25 & 0.25 & 0.25 & 0.75 & 1.00\\
+DP + OCR/ASR & 0.25 & 0.25 & 0.25 & 0.75 & 1.00\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Stage-1 recall: share of events with a correct frame among the top-$K$ candidates}
+\label{tab:event-recall}
+\begin{tabularx}{\linewidth}{P{0.36\linewidth}XXXXX}
+\toprule
+\textbf{Measure} & \textbf{@10} & \textbf{@50} & \textbf{@100} &
+\textbf{@500} & \textbf{@1000}\\
+\midrule
+Events with a correct candidate (of 15) & 0.27 & 0.40 & 0.47 & 0.60 & 0.60\\
+Queries with a correct candidate for every event (of 4) & 0.00 & 0.25 &
+0.25 & 0.25 & 0.25\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The right video is usually found, the right frames less
+  often.} Three of the four queries returned a sequence from the correct video,
+  but only the documentary query placed every event within the tolerance. In
+  that query three events fell on the exact ground-truth frame and the fourth
+  14 frames away (about 0.6\,s).
+  \item \textbf{The bottleneck is stage-1 recall.} Even among the top 1000
+  candidates, 40\,\% of the events have no correct frame, and only one query
+  has a correct candidate for every event. No later stage can recover an event
+  that the first stage misses, which is why all three variants reach the same
+  recall. Textual evidence targets this failure mode: a speech or on-screen cue
+  can propose a frame that the visual encoder missed.
+  \item \textbf{Dynamic programming enforces the order.} The greedy variant
+  picks the best frame for each event independently, and its sequences are
+  often out of order (Kendall $\tau = 0.33$). Both DP variants return
+  sequences in the queried order by construction ($\tau = 1$).
+  \item \textbf{OCR evidence is active.} With OCR cues the method considered
+  more candidate sequences (49.3 against 37.0 per query) by injecting
+  OCR-matching frames. Only one of the 15 events carries an OCR cue, so this set
+  cannot show whether the extra candidates improve accuracy.
+\end{itemize}
+
+\section{Performance}
+
+\subsection{Ordered-event latency}
+
+Table~\ref{tab:latency-trake} breaks down the mean time per query of the run
+above (CPU, Jina, four queries of three or four events).
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Ordered-event latency per query, CPU (seconds)}
+\label{tab:latency-trake}
+\begin{tabularx}{\linewidth}{P{0.26\linewidth}XXXX}
+\toprule
+\textbf{Variant} & \textbf{Encoding} & \textbf{Stage 1} & \textbf{Stage 2} &
+\textbf{Total}\\
+\midrule
+Greedy & 1.53 & 0.03 & -- & 1.55\\
+DP (visual only) & 1.51 & 0.48 & 1.26 & 3.26\\
+DP + OCR/ASR & 1.55 & 0.24 & 1.82 & 3.73\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Encoding the event descriptions takes about 1.5\,s per query, roughly 0.4\,s
+per event. The candidate search and the dynamic programme add about 1.7\,s, and
+the OCR/ASR evidence another 0.5\,s. The complete cross-modal method takes
+3.7\,s per query on average, within the 10\,s target of NFR-P4.
+
+\subsection{End-to-end latency}
+
+Table~\ref{tab:performance-results} reports the latency measured from the
+client through the Nginx gateway, signed in as a News user, so it includes
+authentication, department scoping, and JSON encoding. Each operation was
+called once to warm up and then 30 times; the hybrid filters run over the top
+100 results of a semantic query, and keyframe delivery fetches 60 different
+keyframes.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{End-to-end latency through the gateway (CPU, after warm-up)}
+\label{tab:performance-results}
+\begin{tabularx}{\linewidth}{P{0.36\linewidth}XXXP{0.14\linewidth}}
+\toprule
+\textbf{Operation} & \textbf{p50 (s)} & \textbf{p95 (s)} & \textbf{Failures}
+& \textbf{Target (p95)}\\
+\midrule
+Semantic search, BEiT-3, top 100 & 0.28 & 0.41 & 0\,\% & $\le$ 3\,s\\
+Semantic search, Jina, top 100 & 0.29 & 0.43 & 0\,\% & $\le$ 3\,s\\
+OCR search & 0.07 & 0.08 & 0\,\% & $\le$ 1\,s\\
+ASR search & 0.08 & 0.12 & 0\,\% & $\le$ 1\,s\\
+OCR filter on 100 results & 0.54 & 0.67 & 0\,\% & +$\le$ 1\,s\\
+ASR filter on 100 results & 0.65 & 0.71 & 0\,\% & +$\le$ 1\,s\\
+Keyframe image & 0.018 & 0.021 & 0\,\% & $\le$ 0.3\,s\\
+Ordered events, 3 events & 2.01 & 2.09 & 0\,\% & $\le$ 10\,s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The benchmark repeats
+one query per operation. A spot check with six different
+queries gave 0.35--0.49\,s for BEiT-3, 0.30--0.36\,s for Jina, and
+0.76--1.09\,s for PE-Core, all within the target. The figures assume the model
+is already in memory. The deployment keeps one model loaded at a time, and the
+first query after a switch had to load the new model: 12.9\,s for Jina and
+52.5\,s for PE-Core.
+
+\section{Compliance with the non-functional requirements}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Status of the non-functional requirements}
+\label{tab:nfr-status}
+\begin{tabularx}{\linewidth}{P{0.13\linewidth}P{0.18\linewidth}X}
+\toprule
+\textbf{NFR} & \textbf{Status} & \textbf{Evidence}\\
+\midrule
+NFR-P1 & Met (warm model) & p95 0.41--0.43\,s on CPU
+(Table~\ref{tab:performance-results}); a model switch costs 13--53\,s\\
+NFR-P2 & Met & OCR p95 0.08\,s, ASR p95 0.12\,s\\
+NFR-P3 & Met & Hybrid filter adds p95 0.67--0.71\,s\\
+NFR-P4 & Met & 3.7\,s per query on CPU (Table~\ref{tab:latency-trake});
+p95 2.1\,s for three events through the gateway\\
+NFR-P5 & Met & Keyframe p95 21\,ms\\
+NFR-S1 & Met & The full archive (873 videos, 3 models) is served by one
+deployment\\
+NFR-S2 & Met & Collections are added by import and publication without code
+changes (tests C01, C02)\\
+NFR-R1 & Met & Every Compose service has a health check\\
+NFR-R3 & Met & A translation failure keeps the original text (ordered-event
+controller)\\
+NFR-SEC1, 2, 4 & Met & Section~\ref{sec:eval-security}\\
+NFR-SEC3 & Met & Tokens expire after 8 hours (configuration)\\
+NFR-SEC5 & Met & Secrets only in the git-ignored \texttt{.env}\\
+NFR-U1, U2 & Met by design & Playback from a card in one click; every
+result shows its timestamp and matched evidence\\
+NFR-M1, M3 & Met & One \texttt{docker compose} command; tests in the Jenkins
+pipeline\\
+NFR-M2 & Met & One Qdrant collection and one registry entry per model\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion and observed limitations}
+
+\begin{itemize}
+  \item \textbf{Stage-1 recall limits ordered-event retrieval.} A single
+  visual event missed by the encoder can eliminate the correct video. Textual
+  evidence is the lever the system offers; measuring how much it helps needs a
+  larger annotated query set.
+  \item \textbf{Recognition errors propagate.} ASR transcripts contain
+  missing diacritics and hallucinated sentences during music; OCR misreads
+  stylized captions. Fuzzy matching tolerates one edit per term but cannot
+  recover heavily corrupted text, and hybrid filtering removes a relevant frame
+  whose text was misrecognized.
+  \item \textbf{Model switches are slow.} With one model kept in memory
+  (\texttt{SEARCH\_MODEL\_CACHE\_SIZE=1}), the first query after a user changes
+  the model waits 13\,s for Jina and 53\,s for PE-Core while the model loads.
+  Keeping more models loaded removes this wait at the cost of memory. Warm
+  queries are fast on CPU; GPU inference has not been measured.
+  \item \textbf{Post-filtered metadata results.} Vector queries are scoped
+  inside Qdrant, but some metadata endpoints are filtered after the query, so a
+  user with few departments may receive fewer than $K$ results; adding the
+  collection identifier to the metadata queries removes this effect.
+\end{itemize}
+
+\section{Chapter summary}
+
+The access-control behaviour required by the organizational setting passes
+the automated tests and gives the same decisions on the deployed stack,
+including for keyframe images. On a laptop CPU every measured operation meets
+its latency target once the model is loaded: semantic search answers in under
+0.5\,s, text search in about 0.1\,s, and an ordered-event query in 3.7\,s. On
+the four annotated ordered-event queries the method finds the right video for
+three and the exact sequence for one; the first stage, which misses 40\,\% of
+the events even among 1000 candidates, is the main weakness. Evaluating
+retrieval quality on larger annotated query sets, including single-moment
+queries, and a usability study with archive staff are planned for the capstone
+phase.

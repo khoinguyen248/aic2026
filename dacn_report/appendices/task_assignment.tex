@@ -1,0 +1,46 @@
+\chapter{Task Assignment}
+\label{app:assignment}
+
+\section{Assignment principles}
+
+Nguyen Minh Khoi, a co-author of the 2025 foundation work, led the retrieval
+side: preprocessing, encoders, evidence search, ranking, and ordered-event
+retrieval, and their evaluation. Bui Quoc Thai led the application side:
+requirements and stakeholders, interface, API, database, access control,
+deployment, and system testing. Every chapter was reviewed by the other member
+before inclusion.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Assignment by work package}
+\label{tab:assignment}
+\begin{tabularx}{\linewidth}{P{0.26\linewidth}XX}
+\toprule
+\textbf{Work package} & \textbf{Nguyen Minh Khoi} & \textbf{Bui Quoc Thai}\\
+\midrule
+Analysis (Ch.~1--3) & Problem, foundation work, technical background of
+retrieval & Context, survey of products, comparison\\
+Requirements (Ch.~4) & Retrieval requirements, dataset and departments &
+Stakeholders, roles, modules, non-functional requirements\\
+Design (Ch.~5) & Ingestion, ranking, ordered-event method, data model &
+Use cases, sequences, architecture, security, interface\\
+Implementation (Ch.~6) & Semantic search, evidence search,
+ordered events, collection validation & Access layer, administration,
+collection pages, gateway, deployment\\
+Testing and evaluation (Ch.~7) & Ordered-event query annotation and metrics &
+Automated tests, access-control and latency checks\\
+Report & Chapters 2, 5 (solutions), 7 & Chapters 3, 4, 6\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cross-review checklist}
+\begin{itemize}
+  \item Khoi reviews every formula, model name, collection, frame and
+  timestamp mapping, and retrieval result.
+  \item Thai reviews every endpoint, role, department, interface state, error
+  outcome, and deployment command.
+  \item Both check citations, figures, tables, and the consistency between the
+  report and the source code.
+\end{itemize}

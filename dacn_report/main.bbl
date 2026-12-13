@@ -1,0 +1,388 @@
+\begin{thebibliography}{10}
+
+\bibitem{amato2024visione}
+Giuseppe Amato, Paolo Bolettieri, Fabio Carrara, Fabrizio Falchi, Claudio
+  Gennaro, Nicola Messina, Lucia Vadicamo, and Claudio Vairo.
+\newblock {VISIONE} 5.0: Enhanced user interface and {AI} models for {VBS2024}.
+\newblock In {\em International Conference on Multimedia Modeling (MMM)}, pages
+  332--339, 2024.
+
+\bibitem{awsRekognitionIAM}
+{Amazon Web Services}.
+\newblock Configuring amazon rekognition video.
+\newblock
+  \url{https://docs.aws.amazon.com/rekognition/latest/dg/api-video-roles.html}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{awsRekognitionLabels}
+{Amazon Web Services}.
+\newblock Detecting labels in a video with amazon rekognition.
+\newblock
+  \url{https://docs.aws.amazon.com/rekognition/latest/dg/labels-detecting-labels-video.html}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{awsRekognitionText}
+{Amazon Web Services}.
+\newblock Detecting text in a stored video with amazon rekognition.
+\newblock
+  \url{https://docs.aws.amazon.com/rekognition/latest/dg/text-detecting-video-procedure.html}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{antdDocs}
+{Ant Group}.
+\newblock Ant design: Components overview.
+\newblock \url{https://ant.design/components/overview}.
+
+\bibitem{baek2019craft}
+Youngmin Baek, Bado Lee, Dongyoon Han, Sangdoo Yun, and Hwalsuk Lee.
+\newblock Character region awareness for text detection.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 9365--9374, 2019.
+
+\bibitem{bolya2025perception}
+Daniel Bolya, Po-Yao Huang, Peize Sun, Jang~Hyun Cho, Andrea Madotto, Chen Wei,
+  Tengyu Ma, Jiale Zhi, Jathushan Rajasegaran, Hanoona Rasheed, et~al.
+\newblock Perception encoder: The best visual embeddings are not at the output
+  of the network.
+\newblock {\em arXiv preprint arXiv:2504.13181}, 2025.
+
+\bibitem{cherti2023openclip}
+Mehdi Cherti, Romain Beaumont, Ross Wightman, Mitchell Wortsman, Gabriel
+  Ilharco, Cade Gordon, Christoph Schuhmann, Ludwig Schmidt, and Jenia Jitsev.
+\newblock Reproducible scaling laws for contrastive language-image learning.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, pages 2818--2829, 2023.
+
+\bibitem{cormack2009rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
+\newblock Reciprocal rank fusion outperforms condorcet and individual rank
+  learning methods.
+\newblock In {\em Proceedings of the 32nd International ACM SIGIR Conference on
+  Research and Development in Information Retrieval}, pages 758--759, 2009.
+
+\bibitem{cui2025paddleocr}
+Cheng Cui, Ting Sun, Manhui Lin, Tingquan Gao, Yubo Zhang, Jiaxuan Liu, Xueqing
+  Wang, Zelun Zhang, Changda Zhou, Hongen Liu, et~al.
+\newblock {PaddleOCR} 3.0 technical report.
+\newblock {\em arXiv preprint arXiv:2507.05595}, 2025.
+
+\bibitem{dempster1977em}
+Arthur~P. Dempster, Nan~M. Laird, and Donald~B. Rubin.
+\newblock Maximum likelihood from incomplete data via the {EM} algorithm.
+\newblock {\em Journal of the Royal Statistical Society: Series B},
+  39(1):1--38, 1977.
+
+\bibitem{dockerComposeModel}
+{Docker}.
+\newblock The compose application model.
+\newblock
+  \url{https://docs.docker.com/compose/intro/compose-application-model/}.
+\newblock Docker documentation; accessed 2026-11-02.
+
+\bibitem{dockerComposeHealthcheck}
+{Docker}.
+\newblock Compose file services: Healthcheck.
+\newblock
+  \url{https://docs.docker.com/reference/compose-file/services/#healthcheck}.
+\newblock Docker documentation; accessed 2026-11-02.
+
+\bibitem{dockerComposeServices}
+{Docker}.
+\newblock Services in compose.
+\newblock \url{https://docs.docker.com/reference/compose-file/services/}.
+\newblock Docker documentation; accessed 2026-11-02.
+
+\bibitem{douze2024faiss}
+Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvasy,
+  Pierre-Emmanuel Mazar{\'e}, Maria Lomeli, Lucas Hosseini, and Herv{\'e}
+  J{\'e}gou.
+\newblock The faiss library.
+\newblock {\em arXiv preprint arXiv:2401.08281}, 2024.
+
+\bibitem{googleVILabelsDoc}
+{Google Cloud}.
+\newblock Analyze videos for labels -- video intelligence api.
+\newblock
+  \url{https://docs.cloud.google.com/video-intelligence/docs/analyze-labels}.
+\newblock Accessed 2026-12-12.
+
+\bibitem{googleVIText}
+{Google Cloud}.
+\newblock Recognize text with video intelligence api.
+\newblock
+  \url{https://docs.cloud.google.com/video-intelligence/docs/text-detection}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{googleVIOverview}
+{Google Cloud}.
+\newblock Video intelligence api documentation.
+\newblock \url{https://docs.cloud.google.com/video-intelligence/docs}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{googleVIFeatures}
+{Google Cloud}.
+\newblock Video intelligence api features.
+\newblock \url{https://docs.cloud.google.com/video-intelligence/docs/features}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{heller2022temporal}
+Silvan Heller, Rahel Arnold, Ralph Gasser, Viktor Gsteiger, Mahnaz
+  Parian-Scherb, Luca Rossetto, Loris Sauter, Florian Spiess, and Heiko
+  Schuldt.
+\newblock Multi-modal interactive video retrieval with temporal queries.
+\newblock In {\em Proceedings of the 28th International Conference on
+  Multimedia Modeling}, pages 493--498, 2022.
+
+\bibitem{aichallenge2026}
+{Ho Chi Minh City AI Challenge}.
+\newblock {Ho Chi Minh City AI Challenge 2026} ({Hội thi Thử thách Trí
+  tuệ Nhân tạo Thành phố Hồ Chí Minh năm 2026}): video corpus,
+  2026.
+
+\bibitem{huang2022layoutlmv3}
+Yupan Huang, Tengchao Lv, Lei Cui, Yutong Lu, and Furu Wei.
+\newblock {LayoutLMv3}: Pre-training for document {AI} with unified text and
+  image masking.
+\newblock In {\em Proceedings of the 30th ACM International Conference on
+  Multimedia}, pages 4083--4091, 2022.
+
+\bibitem{jinaEmbeddingsModel}
+{Jina AI}.
+\newblock jina-embeddings-v5-omni-small: Model card.
+\newblock \url{https://huggingface.co/jinaai/jina-embeddings-v5-omni-small}.
+\newblock [TODO: verify model name and access date].
+
+\bibitem{rfc7519jwt}
+Michael~B. Jones, John Bradley, and Nat Sakimura.
+\newblock {JSON Web Token (JWT)}.
+\newblock RFC 7519, Internet Engineering Task Force,
+  \url{https://www.rfc-editor.org/rfc/rfc7519}, 2015.
+
+\bibitem{le2024phowhisper}
+Thanh-Thien Le, Linh~The Nguyen, and Dat~Quoc Nguyen.
+\newblock {PhoWhisper}: Automatic speech recognition for {Vietnamese}.
+\newblock In {\em Proceedings of the ICLR 2024 Tiny Papers Track}, 2024.
+
+\bibitem{malkov2020hnsw}
+Yu~A. Malkov and Dmitry~A. Yashunin.
+\newblock Efficient and robust approximate nearest neighbor search using
+  hierarchical navigable small world graphs.
+\newblock {\em IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  42(4):824--836, 2020.
+
+\bibitem{azureVIProduct}
+{Microsoft}.
+\newblock Azure ai video indexer.
+\newblock \url{https://azure.microsoft.com/en-us/products/ai-video-indexer}.
+\newblock Accessed 2026-12-12.
+
+\bibitem{azureVIInsights}
+{Microsoft}.
+\newblock Azure ai video indexer insights.
+\newblock
+  \url{https://learn.microsoft.com/en-us/azure/azure-video-indexer/insights-overview}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{azureVIWidgets}
+{Microsoft}.
+\newblock Embed azure ai video indexer widgets in your apps.
+\newblock
+  \url{https://learn.microsoft.com/en-us/azure/azure-video-indexer/video-indexer-embed-widgets}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{azureVIRBAC}
+{Microsoft}.
+\newblock Manage access to an azure ai video indexer account.
+\newblock
+  \url{https://learn.microsoft.com/en-us/azure/azure-video-indexer/restricted-viewer-role}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{azureVISearch}
+{Microsoft}.
+\newblock Search for exact moments in videos with azure ai video indexer.
+\newblock
+  \url{https://learn.microsoft.com/en-us/azure/azure-video-indexer/video-indexer-search}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{mongodbAtlasLocal}
+{MongoDB}.
+\newblock Atlas local.
+\newblock
+  \url{https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-deploy-local/}.
+\newblock MongoDB Atlas CLI documentation; accessed 2026-11-02.
+
+\bibitem{mongodbIndexes}
+{MongoDB}.
+\newblock Indexes.
+\newblock \url{https://www.mongodb.com/docs/manual/indexes/}.
+\newblock MongoDB Manual; accessed 2026-11-02.
+
+\bibitem{mongodbDataModel}
+{MongoDB}.
+\newblock Introduction to data modeling.
+\newblock
+  \url{https://www.mongodb.com/docs/manual/core/data-modeling-introduction/}.
+\newblock MongoDB Manual; accessed 2026-11-02.
+
+\bibitem{mongodbSearchIndexes}
+{MongoDB}.
+\newblock Mongodb search overview.
+\newblock \url{https://www.mongodb.com/docs/atlas/atlas-search/}.
+\newblock MongoDB Atlas Search documentation; accessed 2026-11-02.
+
+\bibitem{nistAuthentication}
+{National Institute of Standards and Technology}.
+\newblock Authentication.
+\newblock \url{https://csrc.nist.gov/glossary/term/authentication}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{nistABAC}
+{National Institute of Standards and Technology}.
+\newblock Guide to attribute based access control (abac): Definition and
+  considerations.
+\newblock \url{https://csrc.nist.gov/pubs/sp/800/162/upd2/final}.
+\newblock NIST Special Publication 800-162.
+
+\bibitem{nistRBAC}
+{National Institute of Standards and Technology}.
+\newblock Role-based access control.
+\newblock \url{https://csrc.nist.gov/glossary/term/role_based_access_control}.
+\newblock Accessed 2026-11-01.
+
+\bibitem{expressDocs}
+{OpenJS Foundation}.
+\newblock Express: Fast, unopinionated, minimalist web framework for node.js.
+\newblock \url{https://expressjs.com/}.
+
+\bibitem{flaskBlueprints}
+{Pallets Projects}.
+\newblock Blueprints and views.
+\newblock \url{https://flask.palletsprojects.com/en/stable/blueprints/}.
+\newblock Flask documentation; accessed 2026-11-02.
+
+\bibitem{flaskQuickstart}
+{Pallets Projects}.
+\newblock Quickstart.
+\newblock \url{https://flask.palletsprojects.com/en/stable/quickstart/}.
+\newblock Flask documentation; accessed 2026-11-02.
+
+\bibitem{parzen1962kde}
+Emanuel Parzen.
+\newblock On estimation of a probability density function and mode.
+\newblock {\em The Annals of Mathematical Statistics}, 33(3):1065--1076, 1962.
+
+\bibitem{provos1999bcrypt}
+Niels Provos and David Mazi{\`e}res.
+\newblock A future-adaptable password scheme.
+\newblock In {\em Proceedings of the 1999 USENIX Annual Technical Conference,
+  FREENIX Track}, pages 81--91, 1999.
+
+\bibitem{qdrantDocs}
+{Qdrant}.
+\newblock Qdrant documentation: Collections, payload, and filtering.
+\newblock \url{https://qdrant.tech/documentation/}.
+
+\bibitem{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In {\em Proceedings of the 38th International Conference on Machine
+  Learning}, pages 8748--8763, 2021.
+
+\bibitem{radford2023whisper}
+Alec Radford, Jong~Wook Kim, Tao Xu, Greg Brockman, Christine McLeavey, and
+  Ilya Sutskever.
+\newblock Robust speech recognition via large-scale weak supervision.
+\newblock In {\em Proceedings of the 40th International Conference on Machine
+  Learning}, pages 28492--28518, 2023.
+
+\bibitem{reactManagingState}
+{React}.
+\newblock Managing state.
+\newblock \url{https://react.dev/learn/managing-state}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{reactThinkingInReact}
+{React}.
+\newblock Thinking in react.
+\newblock \url{https://react.dev/learn/thinking-in-react}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{rossetto2016vitrivr}
+Luca Rossetto, Ivan Giangreco, Claudiu T{\u{a}}nase, and Heiko Schuldt.
+\newblock vitrivr: A flexible retrieval stack supporting multiple query modes
+  for searching in multimedia collections.
+\newblock In {\em Proceedings of the 24th ACM International Conference on
+  Multimedia}, pages 1183--1186, 2016.
+
+\bibitem{sandler2018mobilenetv2}
+Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zhmoginov, and Liang-Chieh
+  Chen.
+\newblock Mobilenetv2: Inverted residuals and linear bottlenecks.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition}, pages 4510--4520, 2018.
+
+\bibitem{smith2007tesseract}
+Ray Smith.
+\newblock An overview of the tesseract {OCR} engine.
+\newblock In {\em Ninth International Conference on Document Analysis and
+  Recognition (ICDAR 2007)}, volume~2, pages 629--633, 2007.
+
+\bibitem{soucek2020transnetv2}
+Tom{\'a}{\v{s}} Sou{\v{c}}ek and Jakub Loko{\v{c}}.
+\newblock Transnet v2: An effective deep network architecture for fast shot
+  transition detection.
+\newblock In {\em Proceedings of the 32nd ACM International Conference on
+  Multimedia}, pages 11218--11221, 2024.
+
+\bibitem{twelvelabsIndexes}
+{TwelveLabs}.
+\newblock Indexes in the video understanding platform.
+\newblock \url{https://docs.twelvelabs.io/docs/concepts/indexes}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{twelvelabsSearch}
+{TwelveLabs}.
+\newblock Search videos with the twelvelabs video understanding platform.
+\newblock \url{https://docs.twelvelabs.io/docs/guides/search}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{twelvelabsHome}
+{TwelveLabs}.
+\newblock Twelvelabs: The video understanding platform.
+\newblock \url{https://www.twelvelabs.io/}.
+\newblock Accessed 2026-12-12.
+
+\bibitem{twelvelabsModels}
+{TwelveLabs}.
+\newblock Video understanding models.
+\newblock \url{https://docs.twelvelabs.io/docs/concepts/models}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{viteGuide}
+{Vite}.
+\newblock Getting started.
+\newblock \url{https://vite.dev/guide/}.
+\newblock Accessed 2026-11-02.
+
+\bibitem{vo2025enhanced}
+Van-Thinh Vo, Minh-Khoi Nguyen, Minh-Huy Tran, Anh-Quan Nguyen-Tran, Duy-Tan
+  Nguyen, Loi Nguyen~Khanh, and Anh-Minh Phan.
+\newblock Enhanced multimodal video retrieval system: Integrating query
+  expansion and cross-modal temporal event retrieval.
+\newblock In Wray Buntine et~al., editors, {\em Information and Communication
+  Technology (SOICT 2025)}, volume 2912 of {\em Communications in Computer and
+  Information Science}, pages 166--177, Singapore, 2027. Springer.
+\newblock First online 2 September 2026.
+  \url{https://doi.org/10.1007/978-981-92-2584-2_13}.
+
+\bibitem{beit3}
+Wenhui Wang, Hangbo Bao, Li~Dong, Johan Bjorck, Zhiliang Peng, Qiang Liu, Kriti
+  Aggarwal, Owais~Khan Mohammed, Saksham Singhal, Subhojit Som, and Furu Wei.
+\newblock Beit-3: Image as a foreign language.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition}, 2023.
+
+\end{thebibliography}

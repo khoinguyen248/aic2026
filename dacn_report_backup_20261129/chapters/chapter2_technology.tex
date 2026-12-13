@@ -1,0 +1,496 @@
+\chapter{Technical Background}
+\label{ch:technology}
+
+\section{Chapter overview}
+
+This chapter introduces the technologies and technical concepts relevant to the
+proposed multimodal video-retrieval product. It presents the expected role of
+Python, React, Vite, Flask, REST APIs, MongoDB, authentication, Docker
+Compose, and application observability. It also explains the proposed
+semantic, textual, object-based, and temporal retrieval components.
+
+The technologies described in this chapter represent the planned technical
+foundation of the system. Some components may already have prototype
+implementations, while others remain design choices to be confirmed during
+implementation. Exact versions, dependency configurations, active services,
+and deployment settings shall be reported in the implementation chapter after
+the final configuration has been verified.
+
+\section{Python}
+
+Python is proposed as the primary language for backend development,
+retrieval orchestration, data preparation, and model integration. Its
+ecosystem provides libraries for numerical computation, image and video
+processing, database access, machine-learning inference, text processing, and
+evaluation.
+
+For this project, Python can be used to coordinate the following activities:
+
+\begin{itemize}
+  \item preparing video metadata and representative keyframes;
+  \item loading or generating visual and multimodal representations;
+  \item querying vector and metadata indexes;
+  \item processing OCR, ASR, caption, and object evidence;
+  \item applying hybrid and temporal retrieval constraints;
+  \item exposing retrieval functions through backend services; and
+  \item running functional and retrieval-quality evaluation scripts.
+\end{itemize}
+
+The proposed Python environment should be isolated through a documented
+dependency configuration. The final report shall specify
+\placeholder{the Python version, dependency-management method, major
+packages, and execution environment}. Runtime versions are important because
+machine-learning libraries, database clients, and media-processing packages
+may produce different behavior across environments.
+
+Python is also suitable for separating application logic into modules. Request
+handling, retrieval orchestration, model inference, metadata access, and
+evaluation should not be placed in one large controller. This separation
+allows the project to replace a retrieval model or database adapter without
+rewriting the complete application workflow.
+
+The use of Python does not itself constitute an AI contribution. The
+contribution of the project is the design and integration of the retrieval
+workflow that uses the selected models and data services.
+
+\section{Semantic and vector retrieval}
+
+Semantic retrieval aims to find video frames whose visual meaning is related
+to a natural-language query. A multimodal encoder maps a text query and a
+visual frame into compatible representations. The system can then compare the
+query representation with indexed frame representations and rank candidate
+frames according to their similarity.
+
+Models such as CLIP demonstrate the use of aligned visual and textual
+representations for image--text retrieval \cite{radford2021clip}. BEiT-3 is
+another multimodal architecture that can be considered when the project
+requires a compatible image--text representation
+\cite{beit3}. The exact model should be selected according to the available
+checkpoint, language support, embedding format, inference cost, and
+compatibility with the indexed collection.
+
+The proposed semantic-retrieval workflow consists of the following conceptual
+steps:
+
+\begin{enumerate}[label=\arabic*.]
+  \item receive a natural-language query from the user;
+  \item normalize or optionally translate the query according to the supported
+  language configuration;
+  \item encode the query using the selected multimodal model;
+  \item search the vector representations of indexed keyframes;
+  \item retrieve the associated video identifiers, frame identifiers, and
+  timestamps; and
+  \item present ranked candidates for user inspection.
+\end{enumerate}
+
+A vector index is used to avoid comparing a query with every frame in a large
+collection when an approximate-nearest-neighbor search is appropriate. The
+vector index is responsible for locating candidate representations; it does
+not replace the metadata store or the application-level access policy. The
+final design shall identify
+\placeholder{the selected vector index, collection name, distance measure,
+embedding dimension, and indexing configuration}.
+
+The semantic-search component should be evaluated separately from the
+application interface. Relevance measures such as Precision@K, Recall@K, and
+Mean Reciprocal Rank may be used when a verified ground-truth set is
+available. If no reliable annotations exist, the report should use functional
+queries and qualitative inspection instead of claiming numerical superiority.
+
+\section{OCR, ASR, caption, and object evidence}
+
+Visual similarity is not sufficient to represent all information in a video.
+The proposed product therefore considers additional metadata sources that can
+be prepared during indexing and used during retrieval.
+
+Optical Character Recognition (OCR) extracts text that appears inside video
+frames. OCR metadata may include recognized text, the associated video
+identifier, the frame identifier, and a recognition score or other processing
+information. OCR retrieval is useful for captions, signs, titles, labels, and
+other text that may be difficult to recover from visual similarity alone.
+
+Automatic Speech Recognition (ASR) converts spoken language into text and
+associates the recognized text with a temporal interval. Unlike a frame-level
+OCR record, an ASR record may refer to a start time, end time, start frame, or
+end frame. The application must therefore map an ASR match to the relevant
+video interval or representative keyframes before displaying the result.
+
+Caption metadata can provide a textual description of a frame or scene.
+Caption search may be useful when the captioning pipeline is available, but it
+should be treated as an additional capability unless the project proposal
+requires it for every collection.
+
+Object metadata represents entities detected in a frame. It may include object
+classes, object counts, bounding-box information, or other detection
+attributes. Object retrieval can help users locate frames containing a
+specific entity, such as a person, vehicle, bus, or traffic sign. Its quality
+depends on the detector, the prepared metadata, and the collection for which
+the detector was applied.
+
+The proposed metadata design should use stable references so that OCR, ASR,
+caption, and object records can be joined with visual results. A typical
+record may contain the following conceptual fields:
+
+\begin{itemize}
+  \item video identifier;
+  \item frame identifier or temporal interval;
+  \item timestamp or frame range;
+  \item recognized text or transcript;
+  \item object classes or object attributes; and
+  \item a reference to the corresponding keyframe or media resource.
+\end{itemize}
+
+The exact schema shall be specified as
+\placeholder{the verified metadata fields and collection definitions}. A
+missing metadata source should reduce the available functionality for that
+collection rather than cause the report to claim unsupported retrieval.
+
+\section{Hybrid retrieval}
+
+Hybrid retrieval combines a primary retrieval signal with one or more
+additional conditions. The proposed system may first retrieve candidate
+keyframes using semantic similarity and then apply OCR, ASR, or object
+conditions to the candidate set.
+
+This design provides two practical benefits. First, semantic retrieval can
+identify a broad visual candidate set even when the query does not exactly
+match stored metadata. Second, textual or object conditions can narrow the
+candidate set using more explicit evidence. The final result should preserve
+the video and frame identifiers so that the user can inspect the evidence and
+navigate to the corresponding timestamp.
+
+Hybrid retrieval should distinguish between filtering and reranking. A
+filtering operation removes candidates that do not satisfy a requested
+condition. A reranking operation changes the order of candidates according to
+an additional score. The report shall specify which behavior is implemented
+for each modality rather than describing every combination as a learned
+multimodal score.
+
+The proposed hybrid workflow is:
+
+\begin{enumerate}[label=\arabic*.]
+  \item retrieve an initial candidate set using semantic or another primary
+  search method;
+  \item identify the available OCR, ASR, caption, or object conditions;
+  \item evaluate those conditions using the corresponding metadata;
+  \item preserve the identifiers and temporal context of valid candidates;
+  \item optionally rerank the remaining results if a verified scoring rule is
+  defined; and
+  \item return the filtered or reranked results to the interface.
+\end{enumerate}
+
+The hybrid component should be evaluated with queries for which the expected
+visual and secondary evidence are known. The evaluation should report whether
+the returned results satisfy the requested conditions and whether the
+additional filtering removes relevant results because of recognition or
+indexing errors.
+
+\section{Temporal event retrieval}
+
+Temporal event retrieval addresses queries that describe several events in an
+ordered sequence. A query may be represented as
+$Q=\langle q_1,q_2,\ldots,q_N\rangle$, where each event can contain visual,
+OCR, ASR, or other available evidence.
+
+The proposed system should select a video and a sequence of corresponding
+moments
+$\langle f_1,f_2,\ldots,f_N\rangle$ such that the events appear in
+chronological order:
+
+\[
+f_1 < f_2 < \cdots < f_N.
+\]
+
+An optional maximum temporal gap can be used when the application requires
+the selected events to occur within a limited interval. The exact event limit
+and maximum gap are project parameters that shall be confirmed as
+\placeholder{the supported event count and temporal-gap configuration}.
+
+Independent retrieval of each event is insufficient because it may return
+different videos or violate the requested order. Temporal retrieval must
+therefore consider video consistency, event order, and the relationship
+between candidate moments. These requirements are consistent with the
+temporal-query setting studied in interactive multimodal video retrieval
+\cite{heller2022temporal}.
+
+The 2025 foundation work also considered cross-modal temporal event retrieval
+as part of an enhanced multimodal video-retrieval workflow
+\cite{vo2025enhanced}. The present project treats this capability primarily as
+a product function. The system should allow users to describe an event
+sequence, retrieve candidate moments, inspect the selected keyframes, and
+verify the resulting chronology.
+
+A temporal-retrieval evaluation should distinguish at least the following
+properties:
+
+\begin{itemize}
+  \item whether all requested events are represented;
+  \item whether the selected events belong to the same video;
+  \item whether the selected events follow the requested order;
+  \item whether the selected moments satisfy an optional temporal gap; and
+  \item whether the returned keyframes are understandable and inspectable.
+\end{itemize}
+
+The project does not claim a new temporal-alignment algorithm in this
+chapter. Any specific dynamic-programming method, candidate-generation
+strategy, or refinement procedure shall be described later only if it is part
+of the final design and implementation.
+
+\section{React and Vite}
+
+React is proposed as the frontend library for organizing the browser
+interface into reusable components. The interface can separate query input,
+modality controls, result cards, keyframe inspection, metadata display, and
+timestamp navigation.
+
+A component-based structure is useful because the proposed product contains
+several related interaction states. These states may include the current
+query, selected retrieval mode, active filters, result pagination, selected
+keyframe, temporal-event list, and loading or error status. State ownership
+should be clearly defined so that related components do not maintain
+conflicting copies of the same interaction data.
+
+Vite can be used as a frontend development and build tool. During development,
+it can serve the React application and provide a build process for frontend
+assets. In the proposed architecture, the frontend remains separate from the
+backend API. The browser sends requests to the API, receives structured
+results, and renders them for user inspection.
+
+React and Vite are interface technologies. They do not provide the retrieval
+algorithm, database, authentication policy, or media authorization boundary.
+The final implementation chapter shall specify
+\placeholder{the confirmed frontend framework version, build command, API
+configuration, and deployment arrangement}.
+
+\section{Flask and REST APIs}
+
+Flask is a candidate Python framework for exposing the backend services. It
+can map URL rules and HTTP methods to request handlers and return structured
+response bodies with status codes. A REST-style API can provide a consistent
+interface between the browser and the retrieval services.
+
+In the proposed architecture, the backend API should perform the following
+responsibilities:
+
+\begin{enumerate}[label=\arabic*.]
+  \item receive and validate query parameters;
+  \item identify the requested retrieval mode and available conditions;
+  \item coordinate semantic, metadata, hybrid, or temporal retrieval;
+  \item apply authentication and authorization checks;
+  \item return identifiers, evidence, timestamps, and error information; and
+  \item provide media or navigation references only when access is allowed.
+\end{enumerate}
+
+Request validation should reject incomplete or malformed input before it
+reaches the retrieval layer. Error responses should use a consistent
+structure so that the frontend can distinguish invalid input, unavailable
+services, empty results, and unexpected server failures.
+
+Separating route handling, request validation, retrieval orchestration, and
+data access can make the application easier to test. The exact route names,
+application factory, blueprint structure, middleware, and authentication
+mechanism shall be specified only after the final implementation has been
+confirmed. This chapter therefore describes the API responsibilities rather
+than asserting a fixed set of endpoints.
+
+\section{MongoDB and metadata storage}
+
+MongoDB is a candidate document database for storing variable video evidence.
+Its document model can represent metadata records containing nested fields and
+arrays, such as OCR text, timestamped ASR segments, captions, detected
+objects, and frame-level attributes.
+
+A metadata document should preserve stable references to the relevant media.
+Depending on the retrieval modality, a record may refer to a video, a frame, a
+timestamp, or a start and end interval. These references allow the backend to
+join metadata search results with visual retrieval results and media
+navigation.
+
+Ordinary database indexes support selected document fields and query patterns.
+A text-search index or search service may provide additional functionality
+for recognized OCR or ASR text. These structures should be distinguished from
+the vector index used for semantic retrieval. MongoDB stores and searches
+metadata; it does not itself define the multimodal retrieval algorithm.
+
+A local search-capable deployment may be used during development and
+evaluation, while a managed or production deployment would require separate
+availability, backup, security, and scaling decisions. The final report shall
+specify
+\placeholder{the database distribution, version, collections, ordinary
+indexes, text-search indexes, and deployment mode}.
+
+The proposed database design should also consider:
+
+\begin{itemize}
+  \item stable identifiers for videos and frames;
+  \item consistent timestamp and frame-number conventions;
+  \item separation between OCR, ASR, caption, object, and general metadata;
+  \item indexes for the expected search and join operations; and
+  \item access restrictions associated with departments or protected media.
+\end{itemize}
+
+\section{Authentication and authorization}
+
+Authentication establishes the identity associated with a request.
+Authorization determines whether that identity may perform an action on a
+resource. Role-based access control associates permissions with roles assigned
+to users. A department boundary adds a resource-scope condition: a role may
+permit searching, while the user's department assignment limits which
+collections, results, frames, or videos can be accessed
+\cite{nistRBAC,nistABAC}.
+
+The proposed access-control policy should be enforced by the backend before
+protected search results are returned. The same policy should be applied to
+endpoints that serve images, videos, metadata, or downloadable resources.
+The browser may hide unavailable actions for usability, but the frontend
+cannot be treated as the security boundary.
+
+The final security design shall specify
+\placeholder{the authentication method, credential or token handling,
+permission roles, department-scope rules, protected resources, and failure
+responses}. Security testing should include both allowed and denied requests.
+The report should not claim a particular session, token, or middleware
+mechanism until it has been selected and tested.
+
+\section{Docker Compose and deployment}
+
+A container packages an application and its runtime dependencies. Docker
+Compose can describe multiple related services, including their images,
+environment variables, networks, volumes, and health checks.
+
+For the proposed product, a Compose-based development environment may
+coordinate the frontend, backend API, metadata database, vector-retrieval
+service, and optional media services. The exact service list depends on the
+final architecture and the services required by the selected retrieval
+pipeline.
+
+Persistent volumes are important when the system stores database records,
+vector indexes, keyframes, or other prepared data. Networks allow services to
+communicate using declared service names rather than undocumented local
+assumptions. Health checks can help identify whether a process is running and
+whether a dependency is ready for requests.
+
+Compose can make a local multi-service setup easier to reproduce when the
+image versions, environment settings, persistent data, and startup checks are
+documented. It does not by itself establish production deployment, high
+availability, fault tolerance, or reproducible data. These properties require
+separate design and evaluation.
+
+The final deployment description shall specify
+\placeholder{service names, image versions, environment variables, exposed
+ports, persistent volumes, health checks, startup order, and recovery
+procedures}. Sensitive credentials should not be embedded directly in the
+report or committed to the repository.
+
+\section{API documentation and observability}
+
+An API contract defines request fields, methods, response fields, status
+codes, and error cases. A documented contract helps frontend and backend
+developers implement compatible behavior and provides a basis for automated
+tests.
+
+Application logs can help diagnose failed requests, model initialization,
+database access, and service interactions. Logs should avoid credentials,
+tokens, and unnecessary sensitive media content. Structured logging is useful
+when the system contains several services and retrieval stages.
+
+A health check reports whether a process responds. A readiness check can
+additionally report whether required dependencies, indexes, or databases are
+available. These checks should distinguish a running process from a service
+that is ready to execute the requested retrieval operation.
+
+The final project may use
+\placeholder{an API documentation format, logging configuration, health
+routes, readiness policy, and monitoring tools}. This chapter does not claim
+the use of a specific tool such as Swagger, OpenAPI, Prometheus, or Grafana
+until that choice has been verified.
+
+\section{Technology comparison}
+
+The following table summarizes the proposed application-layer and
+retrieval-layer choices. It describes design rationale and limitations rather
+than claiming benchmark superiority or completed implementation.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Proposed technology choices}
+\label{tab:technology-selection}
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}P{0.27\linewidth}X}
+\toprule
+\textbf{Concern} & \textbf{Proposed choice} &
+\textbf{Rationale and boundary}\\
+\midrule
+Backend language &
+Python &
+Supports API development, retrieval orchestration, data preparation, model
+inference, and evaluation. Exact version and dependencies remain to be
+confirmed.\\
+
+Frontend &
+React with Vite &
+Supports reusable query, result, inspection, and navigation components.
+Neither technology provides the retrieval API or access-control policy.\\
+
+Backend API &
+Flask with REST-style endpoints &
+Provides a lightweight boundary between the browser and retrieval services.
+Validation, error handling, service organization, and authorization remain
+application responsibilities.\\
+
+Semantic retrieval &
+A compatible multimodal encoder and vector index &
+Enables natural-language search over indexed keyframes. The final model,
+index, embedding format, and language support must be verified.\\
+
+Text and object retrieval &
+Metadata search over OCR, ASR, caption, and object records &
+Provides evidence that cannot be recovered from visual similarity alone.
+Availability depends on data preparation and collection coverage.\\
+
+Temporal retrieval &
+Ordered event alignment with video and chronological constraints &
+Supports multi-event queries and timestamp inspection. The event limit and
+optional temporal-gap policy require evaluation.\\
+
+Metadata storage &
+MongoDB or a compatible document store &
+Represents variable frame, text, speech, caption, and object metadata.
+Collections, indexes, and deployment mode remain to be confirmed.\\
+
+Access policy &
+Role-based access with department scope &
+Separates user permissions from the resources that a user may access. The
+policy must apply to both search responses and media delivery.\\
+
+Deployment &
+Docker Compose or an equivalent multi-service configuration &
+Can coordinate local services and persistent data. It does not by itself
+prove production readiness or high availability.\\
+
+API docs and checks &
+API contract, logs, health checks, and readiness checks &
+Supports integration testing and diagnosis. The exact documentation and
+monitoring tools remain project decisions.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+This chapter introduced the technical background for the proposed
+multimodal video-retrieval product. Python was presented as the main language
+for backend orchestration, data preparation, model integration, and
+evaluation. Semantic retrieval, vector indexing, OCR, ASR, caption, object,
+hybrid, and temporal retrieval were described as complementary parts of the
+proposed search workflow.
+
+The chapter also discussed React, Vite, Flask, REST APIs, MongoDB,
+authentication, role-based access control, Docker Compose, API contracts, and
+observability. These technologies were presented as design choices and
+technical foundations rather than as claims that every component has already
+been implemented.
+
+The next chapter surveys existing video-retrieval systems and related
+products in order to position the proposed system and clarify its practical
+design goals.

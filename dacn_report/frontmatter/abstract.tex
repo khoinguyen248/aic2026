@@ -1,0 +1,30 @@
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+Media organizations accumulate large video archives in which the content that
+users remember (a scene, a caption on screen, a spoken phrase, or a sequence
+of events) is not available as searchable metadata. This project
+develops a self-hosted multimodal video retrieval system for such archives.
+Videos are segmented into shots with TransNetV2 and an adaptive KDE-GMM
+threshold, represented by keyframes, and indexed with several
+vision--language models (CLIP, BEiT-3, Jina, and Perception Encoder) together
+with OCR text and speech transcripts. Users can
+search by natural-language description or example image, on-screen text,
+speech, or combinations of these signals; hybrid
+filtering and Reciprocal Rank Fusion combine the evidence.
+
+The main focus is cross-modal ordered-event retrieval: the user describes
+several events in chronological order, each with a different kind of
+evidence, and the system returns sequences of keyframes from one video that
+respect the order and an optional maximum time gap. To make the system usable
+in an organization, collections are assigned to departments, and
+authentication with role-based and department-scoped access control restricts
+both search results and media. The system is built with React, Flask, Qdrant,
+MongoDB, and Docker Compose and is evaluated on an archive of 873 Vietnamese
+broadcast videos (about 131 hours and 318\,000 keyframes). On a laptop CPU,
+semantic search answers in under 0.5\,s and an ordered-event query in about
+3.7\,s, and the deployed system enforces department scope on both search
+results and keyframe images.
+
+\noindent\textbf{Keywords:} multimodal video retrieval, temporal event
+retrieval, vision--language models, OCR, ASR, rank fusion,
+role-based access control.

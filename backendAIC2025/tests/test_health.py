@@ -44,26 +44,22 @@ def test_mongo_routes_do_not_require_qdrant(monkeypatch):
     app = create_app()
     routes = {rule.rule for rule in app.url_map.iter_rules()}
 
-    assert "/search/asr" in routes
-    assert "/search/ocr" in routes
-    assert "/search/collection" not in routes
+    # OCR search only needs MongoDB; ASR moved to the search blueprint with the
+    # hybrid filters, and semantic seadef test_temporal_frames_uses_video_order(monkeypatch):
+    """Neighbouring keyframes are returned in video order around the target frame."""
+    from app.controllers import infoframes_controller as ic
 
+    def no_qdrant():
+        raise RuntimeError("Qdrant unavailable")
 
-def test_temporal_frames_uses_video_order(tmp_path):
-    metadata_dir = tmp_path / "ocr"
-    metadata_dir.mkdir()
-    (metadata_dir / "L21_V001.json").write_text(
-        json.dumps(
-            [
-                {"idx": 100, "keyframe_order": 0},
-                {"idx": 500, "keyframe_order": 1},
-                {"idx": 900, "keyframe_order": 2},
-            ]
-        ),
-        encoding="utf-8",
-    )
+    monkeypatch.setattr(ic, "_get_engine", no_qdrant)
+    monkeypatch.setattr(ic, "_scroll_video_from_mongo", lambda video_id: [
+        {"idx": 900, "keyframe_order": 2, "frame_id": 90},
+        {"idx": 100, "keyframe_order": 0, "frame_id": 10},
+        {"idx": 500, "keyframe_order": 1, "frame_id": 50},
+        {"idx": 1300, "keyframe_order": 3, "frame_id": 130},
+    ])
     app = create_app()
-    app.config["METADATA_ROOT"] = str(tmp_path)
 
     response = app.test_client().post(
         "/search/infoframes", json={"L": "21", "V": "001", "idx": 500, "window": 1}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "s01_news_visual",
+    "query": "a news anchor in a blue suit sitting at the studio desk",
+    "department": "news",
+    "evidence": "visual",
+    "gt": { "video_id": "L21_V001", "frame_ids": [120] }
+  },
+  {
+    "id": "s02_education_ocr",
+    "query": "a slide with a timeline of historical events",
+    "department": "education",
+    "evidence": "ocr",
+    "gt": { "video_id": "L25_V046", "frame_ids": [3000, 3020] }
+  }
+]

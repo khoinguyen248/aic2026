@@ -1,0 +1,568 @@
+\chapter{Proposed System}
+\label{ch:proposed-system}
+
+\section{Chapter overview}
+
+This chapter specifies a proposed multimodal video retrieval system for an
+internal media archive. It defines the users, product scope, functional
+requirements, quality requirements, and data needed to support the search
+workflow. It also describes how users search authorized collections, inspect
+the evidence associated with a result, and open the source video at the
+relevant timestamp. Chapter~\ref{ch:analysis-design} develops the system
+design from these requirements.
+
+\section{System description}
+
+\subsection{Overview of the proposed system}
+
+The proposed system allows authorized users to find and inspect moments in
+an organizational video archive. A user selects an accessible collection,
+submits a query, and reviews candidate keyframes or event sequences. Each
+result provides a reference to the source video and the time of the
+matching evidence. The user can inspect available metadata, view neighboring
+keyframes, and open permitted media at the corresponding timestamp.
+
+The project team prepares the keyframes and metadata before deployment.
+The system searches the prepared collections using visual descriptions,
+on-screen text, detected objects, or a sequence of events. The available
+search modes depend on the evidence indexed for each collection. The
+application checks the user's permissions and resource scope when serving
+search results, evidence, and media.
+
+\subsection{System users}
+
+Table~\ref{tab:system-users} describes the organizational roles. Permissions
+control the actions a user may perform. Resource assignments determine
+which departments, collections, or videos those actions may affect.
+
+\begin{table}[htbp]
+\centering
+\caption{Organizational roles and resource scope}
+\label{tab:system-users}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
+\toprule
+\textbf{Role} & \textbf{Responsibilities} & \textbf{Resource scope}\\
+\midrule
+Search user &
+Submit queries, inspect evidence, and open permitted media. &
+Assigned departments, collections, or videos.\\
+Department manager &
+Search and review departmental material. &
+Resources covered by the manager's assignments.\\
+Administrator &
+Manage accounts, roles, departments, and resource grants. &
+Administrative operations granted by policy. Media access requires its
+own resource grant.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System modules}
+
+Table~\ref{tab:system-modules} assigns responsibilities to the main
+components. Chapter~\ref{ch:analysis-design} describes their interactions.
+
+\begin{table}[htbp]
+\centering
+\caption{System modules and responsibilities}
+\label{tab:system-modules}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility}\\
+\midrule
+User interface &
+Collect queries, show available modes, display results and evidence, and
+support timestamp navigation.\\
+Identity and access control &
+Establish user identity, resolve role permissions and resource grants,
+and authorize protected requests.\\
+Query orchestration &
+Validate query inputs, determine the authorized search scope, coordinate
+retrieval operations, and report their outcomes.\\
+Retrieval and indexing &
+Validate prepared records and indexes, find candidate moments, apply
+selected filters, and construct ordered event sequences.\\
+Metadata and media access &
+Resolve evidence, neighboring keyframes, and media references, and serve
+protected resources within the authorized scope.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Product scope and feature priority}
+
+The core product uses keyframes and metadata prepared by the project team.
+Collection preparation is a pre-deployment task. Users interact with
+published collections through the search and inspection interface.
+
+\begin{table}[htbp]
+\centering
+\caption{Product scope and feature priority}
+\label{tab:product-scope}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}X@{}}
+\toprule
+\textbf{Priority} & \textbf{Capabilities}\\
+\midrule
+Core archive and retrieval &
+Prepared keyframe indexing, semantic text search, OCR search, object
+search, hybrid filtering, and ordered-event retrieval.\\
+Core result inspection &
+Evidence display, neighboring keyframe inspection, and navigation to an
+authorized video timestamp.\\
+Core organizational access &
+Authentication, role permissions, department-based resource scope, and
+authorization for protected results and media.\\
+Optional extensions &
+ASR retrieval and filtering, caption search, image queries, and spatial
+relations between detected objects. Availability depends on the selected
+collection and enabled features.\\
+Outside the proposed scope &
+End-user upload and on-demand extraction of keyframes from source videos.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A core search mode may require metadata that is available only for some
+collections. If OCR or object metadata are missing, users shall still be
+able to run semantic search on a collection with a valid visual index. The
+interface shall identify the modes that are unavailable for that collection.
+
+\section{Functional requirements}
+
+The requirements below define expected behavior and planned acceptance
+checks. The \texttt{FR} identifiers refer to application requirements,
+and the \texttt{RET} identifiers refer to retrieval requirements.
+
+\subsection{Authentication and user management}
+
+\paragraph{FR-01 -- Sign in and sign out (Must).}
+The application shall establish an authenticated context for a valid,
+enabled account and invalidate that context at sign-out. Acceptance checks
+shall cover valid and invalid credentials, disabled accounts, and denied
+access to protected operations after sign-out.
+
+\paragraph{FR-02 -- Administer users and assignments (Must).}
+An authorized administrator shall be able to manage account status, roles,
+departments, and resource grants. The system shall validate assignments
+before saving changes and use the resulting policy in subsequent access
+decisions. Acceptance checks shall cover a permitted change, an invalid
+assignment, and an attempt by a user without administrative permission.
+
+\paragraph{FR-03 -- Authorize results and media (Must).}
+The system shall check identity, action permission, and resource scope
+before returning protected search results, metadata, keyframe images, or
+video. The checks shall also apply to direct media requests. Acceptance
+checks shall cover a permitted request, a request outside the user's
+department scope, and an administrator requesting media without a media
+grant.
+
+\subsection{Video indexing and archive management}
+
+\paragraph{RET-01 -- Prepare an indexed video collection (Must).}
+Before deployment, the project team shall prepare the collection's
+keyframes, metadata, and search indexes. Each keyframe shall have a stable
+source video and frame reference and a timestamp for result inspection. A
+keyframe shall be available for semantic search after its required
+references have been validated and its visual representation is available in
+a compatible index. Changes to the keyframes, indexed evidence, or embedding
+model shall trigger validation and updates to the affected indexes before
+the revised collection is published.
+
+Acceptance checks shall verify that valid indexed keyframes are searchable
+and records with invalid source references are excluded. A collection
+without OCR or object metadata shall remain available for semantic search
+and show the affected modes as unavailable.
+
+\subsection{Search and retrieval}
+
+Each search shall operate within the user's authorized collection and
+resource scope.
+
+\paragraph{RET-02 -- Search keyframes by visual description (Must).}
+The system shall accept a natural-language scene description and return
+ranked keyframes with video identifiers, frame identifiers, and timestamps.
+A planned acceptance check shall use a query with a known relevant frame
+and verify its presence among the first $K$ results. The test plan shall
+define $K$ and the relevance criteria.
+
+\paragraph{RET-03 -- Search for on-screen text (Must).}
+For a collection with indexed OCR evidence, the system shall accept a text
+cue and return matching keyframes with recognized text and timestamps.
+Acceptance checks shall distinguish a known match, a successful search with
+no matches, and a collection for which OCR search is unavailable.
+
+\paragraph{RET-04 -- Search by detected objects (Must).}
+For a collection with indexed object evidence, the system shall accept
+supported object classes and count conditions. Returned keyframes shall
+satisfy the requested conditions. Acceptance checks shall include frames
+that meet the requested count and frames whose count falls below it.
+
+\paragraph{RET-05 -- Filter semantic candidates by additional evidence (Must).}
+The system shall retain only semantic candidates that satisfy all selected
+text filters and shall preserve their relative semantic order. OCR
+filtering shall be available for collections with indexed OCR evidence.
+ASR may be offered as an additional filter when enabled and supported by
+the collection. The user may separately refine candidates with supported
+object conditions.
+
+Acceptance checks shall verify the intersection of selected filters and the
+relative order of retained candidates. If a selected filter is unavailable,
+the system shall identify it and allow the user to switch to semantic
+search. If a filter fails during execution, the system shall report the
+failure and withhold the hybrid result. A successful filter operation with
+zero matches shall produce a distinct no-match result.
+
+\paragraph{RET-06 -- Retrieve ordered events within one video (Must).}
+The system shall accept a query containing at least two events in the
+requested order. Each event may use a visual description, an OCR cue, or
+both. A speech cue may describe or supplement an event when ASR is enabled
+and the selected collection contains the required transcripts.
+
+Each returned sequence shall contain one moment per event in one video, with
+strictly increasing timestamps. If the user specifies a maximum gap, each
+pair of consecutive moments shall satisfy that limit. The result shall
+include the source video and the timestamp of each selected moment.
+
+Acceptance checks shall cover a valid sequence, cues occurring only in
+separate videos, reversed event order, a gap exceeding the specified
+limit, and an OCR-only event when OCR is available. The interface shall
+distinguish an invalid event, an unavailable evidence type, a valid query
+with no matching sequence, and a retrieval failure. The maximum supported
+event count and any default gap remain design parameters.
+
+\subsection{Query interaction and result inspection}
+
+\paragraph{FR-04 -- Validate and submit a query (Must).}
+The system shall validate the inputs for the selected mode, including text,
+supported object conditions, and event cues. It shall validate image input
+when image search is enabled. Acceptance checks shall verify that malformed
+input produces actionable feedback and that the interface retains the query
+for correction.
+
+\paragraph{FR-05 -- Present and paginate results (Must).}
+The interface shall display the video identity, time reference, and
+available evidence for each result. Pagination shall preserve the query
+and active filters. The display shall distinguish keyframes, optional ASR
+intervals, and ordered event sequences. Acceptance checks shall verify that
+changing pages preserves the query context and that each result remains
+traceable to its source.
+
+\paragraph{FR-06 -- Inspect keyframes and navigate to video (Must).}
+The user shall be able to inspect a selected result and its available
+evidence or neighboring keyframes. When the source video is available and
+access is granted, the system shall use the stored timestamp to open the
+selected moment. Acceptance checks shall verify video and frame identity,
+timestamp navigation, missing media handling, and denial of unauthorized
+media requests.
+
+\paragraph{FR-07 -- Report validation, access, and service outcomes (Must).}
+The system shall distinguish invalid input, denied access, unavailable
+evidence or media, a valid query with no matches, and a dependency failure.
+The interface shall explain the outcome without exposing protected resource
+details. Acceptance checks shall cover these states, including a failed
+filter in a hybrid query.
+
+\section{Non-functional requirements}
+
+The following requirements define the planned verification conditions.
+Performance targets and workload sizes shall be specified once the
+evaluation environment and representative dataset have been selected.
+
+\begin{description}
+  \item[NFR-01 -- Performance.] Measure end-to-end query latency and
+  throughput under a documented workload. Report cold-start and warmed
+  query timings separately.
+
+  \item[NFR-02 -- Scalability.] Compare latency, memory, storage, and
+  failure rates across agreed collection sizes and concurrent workloads
+  using recorded data and index versions.
+
+  \item[NFR-03 -- Failure handling.] Report dependency failures within the
+  configured timeout. Preserve the distinction between failure and an
+  empty result. Apply the same access policy during failure recovery.
+
+  \item[NFR-04 -- Security and department isolation.] Verify identity,
+  permitted action, and resource scope for every protected operation.
+  Deny access when the required policy decision cannot be established.
+  Verify the policy on both search results and direct media requests.
+
+  \item[NFR-05 -- Integration contracts.] Specify query fields, response
+  types, identifiers, time units, and error outcomes consistently across
+  the interface, retrieval modules, and media access.
+
+  \item[NFR-06 -- Usability.] Verify through scripted tasks that users can
+  submit a query, understand the available evidence, identify unavailable
+  modes, and navigate to a selected moment without losing query context.
+
+  \item[NFR-07 -- Maintainability.] Define component responsibilities and
+  document configuration, data preparation, and index versions so that
+  the system can be updated and evaluated consistently.
+\end{description}
+
+\section{Data requirements}
+
+\subsection{Application-policy records}
+
+Table~\ref{tab:application-data-requirements} defines the logical records
+needed to make access decisions. The detailed storage design is developed
+in Chapter~\ref{ch:analysis-design}.
+
+\begin{table}[htbp]
+\centering
+\caption{Application-policy data requirements}
+\label{tab:application-data-requirements}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}X@{}}
+\toprule
+\textbf{Record} & \textbf{Required information or relationship}\\
+\midrule
+User & Stable identity, account status, and approved assignments.\\
+Role & Permitted actions assigned to one or more users.\\
+Department & Stable identifier used for assignments and resource ownership.\\
+Resource grant & Subject, permitted action, and department, collection,
+or video scope.\\
+Protected resource & Stable identifier and policy scope. A keyframe and
+its evidence inherit the scope of their source video.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Retrieval and media data requirements}
+
+The records in Table~\ref{tab:data-requirements} connect indexed evidence to
+the video or time interval the user can inspect.
+
+\begin{table}[htbp]
+\centering
+\caption{Retrieval and media data requirements}
+\label{tab:data-requirements}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}X@{}}
+\toprule
+\textbf{Record} & \textbf{Required information or relationship}\\
+\midrule
+Video & Stable video identifier, collection membership, resource scope,
+and media reference when available.\\
+Keyframe & Source video identifier, frame identifier, and timestamp in a
+documented unit.\\
+Visual representation & Valid keyframe reference and compatibility with
+the selected model and index configuration.\\
+OCR evidence & Recognized text associated with a valid keyframe. Required
+for OCR search in the selected collection.\\
+Object evidence & Detected classes and nonnegative counts associated
+with a valid keyframe. Required for object search in the selected
+collection.\\
+Optional evidence & ASR segments identify a video and a valid time
+interval. Captions identify the frame or segment they describe.\\
+Collection readiness & Collection and index versions, validation status,
+and availability of each search mode.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The pair \texttt{video\_id} and \texttt{frame\_id} identifies a keyframe
+across retrieved results and metadata. The data contract shall specify
+timestamp units and frame ordering. The stored timestamp determines the
+playback position. A collection's mode availability determines which
+evidence-based queries can be submitted.
+
+\section{Use-case model and specifications}
+\label{sec:proposed-use-cases}
+
+\subsection{Actors and system boundary}
+
+Search users and department managers initiate retrieval and inspection
+within their assigned scope. Administrators manage accounts and policy
+assignments. Collection preparation is performed by the project team
+before the collection becomes available to these users.
+
+\subsection{Use-case catalogue}
+
+Table~\ref{tab:use-case-catalogue} connects the organizational workflows
+to the requirements defined in this chapter.
+
+\begin{table}[htbp]
+\centering
+\caption{Use-case catalogue}
+\label{tab:use-case-catalogue}
+\begin{tabularx}{\linewidth}{@{}p{0.13\linewidth}X p{0.23\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{User goal} & \textbf{Primary requirement}\\
+\midrule
+UC-01 & Find keyframes by visual description. & RET-02\\
+UC-02 & Find on-screen text and inspect matching frames. & RET-03\\
+UC-03 & Refine semantic candidates using text filters. & RET-05\\
+UC-04 & Find or filter keyframes by detected objects. & RET-04\\
+UC-05 & Find ordered events within the same video. & RET-06\\
+UC-06 & Inspect evidence and neighboring keyframes. & FR-05, FR-06\\
+UC-07 & View a keyframe or open a video at a timestamp. & FR-06\\
+UC-10 & Sign in to or sign out of the application. & FR-01\\
+UC-11 & Manage accounts, roles, and resource grants. & FR-02\\
+UC-12 & Access a resource within assigned permissions. & FR-03\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Retrieval and inspection use cases}
+
+Unless specified otherwise, the actor for UC-01 through UC-07 is an
+authenticated search user or department manager working within an
+authorized resource scope.
+
+\subsubsection{UC-01: Semantic keyframe retrieval}
+\label{uc:semantic}
+
+The user selects a collection with a compatible visual index and submits a
+natural-language description. The system validates the query, searches the
+authorized scope, and displays ranked keyframes with timestamps. If image
+search is enabled, the user may supply an image as an alternative input.
+The interface distinguishes invalid input, an unavailable index, and a
+successful query with no matches. This use case realizes RET-02 and uses the
+query and result behavior specified by FR-04 and FR-05.
+
+\subsubsection{UC-02: On-screen text retrieval}
+\label{uc:metadata}
+
+The user selects OCR search and enters a text cue. The system searches the
+indexed on-screen text and displays matching frames, timestamps, and the
+recognized text. If OCR evidence is unavailable for the selected collection,
+the interface identifies the unavailable mode and offers semantic search.
+When enabled, caption search may return a frame or segment description,
+and ASR search may return a speech interval for inspection. The core OCR
+workflow realizes RET-03.
+
+\subsubsection{UC-03: Hybrid filtering of semantic candidates}
+\label{uc:hybrid}
+
+The user submits a semantic query and selects one or more available text
+filters. The system obtains ranked candidates through UC-01 and retains
+those that satisfy every selected filter, preserving their relative order.
+The interface identifies the applied filters and displays the resulting
+candidates.
+
+If a selected filter is unavailable, the user can switch to semantic search.
+If execution of a selected filter fails, the system reports the failure and
+withholds the hybrid result. If all selected filters run successfully and
+find no matching candidates, the system displays a no-match result. The user
+may separately refine candidates using object conditions through UC-04.
+This use case realizes RET-05.
+
+\subsubsection{UC-04: Object search and refinement}
+\label{uc:objects}
+
+The user selects supported object classes and count conditions for a
+collection with indexed object evidence. The system searches the collection
+or checks a candidate set selected for refinement. It displays the frames
+that satisfy the conditions and their available object evidence. Spatial
+relations may be offered as an optional extension. The interface
+distinguishes invalid conditions, missing object metadata, and a successful
+search with no matches. This use case realizes RET-04.
+
+\subsubsection{UC-05: Ordered-event retrieval}
+\label{uc:trake}
+
+The user supplies at least two events in the desired order and may specify
+a maximum gap between consecutive events. Each event may use a visual
+description, an OCR cue, or both. A speech cue may also be supplied for an
+event when ASR is enabled and indexed transcripts are available.
+
+The system validates the cues, searches for candidate moments in the
+authorized scope, and assembles sequences with one moment per event.
+Each sequence belongs to one video, follows the requested chronology, and
+satisfies the specified gap when present. The interface presents the source
+video and event timestamps for inspection.
+
+The interface identifies invalid events and unavailable evidence so the user
+can revise the query. A valid query with no matching sequence produces a
+no-match result. A retrieval failure produces a separate error outcome.
+This use case realizes RET-06.
+
+\subsubsection{UC-06: Inspect evidence and neighboring keyframes}
+\label{uc:inspection}
+
+The user selects a retrieval result. The system checks access, resolves the
+source video and selected moment, and displays the associated evidence and
+available neighboring keyframes from the same video. For an optional ASR
+result, the user may inspect keyframes within the returned interval. Missing
+evidence or neighboring frames are identified as unavailable, while the
+original result retains its video and time reference. This use case applies
+FR-03, FR-05, and FR-06.
+
+\subsubsection{UC-07: View a keyframe and open the source video}
+\label{uc:media}
+
+The user chooses a keyframe or the video associated with a result. The
+system checks the user's permission for the requested resource, resolves
+the media reference, and displays the keyframe or opens the video at the
+stored timestamp. If the media is missing or the request is denied, the
+interface reports the corresponding outcome. This use case applies FR-03,
+FR-06, and FR-07.
+
+\subsection{Organizational access use cases}
+
+\subsubsection{UC-10: Internal sign-in and sign-out}
+\label{uc:internal-login}
+
+The user signs in before entering a protected workflow. The system verifies
+the user's identity and account status and establishes an authenticated
+context for a valid, enabled account. Sign-out invalidates that context.
+Invalid identity proof or an inactive account produces a sign-in failure.
+This use case realizes FR-01.
+
+\subsubsection{UC-11: Administer users and assignments}
+\label{uc:administration}
+
+An administrator requests a change to an account, role, department, or
+resource grant. The system verifies administrative permission, validates
+the assignment, and saves the accepted change. Subsequent access decisions
+use the updated policy. Invalid or unauthorized changes leave the policy
+unchanged. This use case realizes FR-02.
+
+\subsubsection{UC-12: Access an authorized resource}
+\label{uc:authorization}
+
+An authenticated user requests a search, evidence record, keyframe image,
+or video. The system checks permission for the action and limits access
+to resources covered by the user's assignments. A direct request for a
+resource is subject to the same policy as a request reached through the
+interface. An expired identity, an out-of-scope resource, or an unavailable
+policy decision produces a denial. This use case realizes FR-03.
+
+\subsection{Traceability and verification status}
+\label{sec:use-case-traceability}
+
+The following scenarios are planned acceptance checks for the proposed
+system. Chapter~\ref{ch:analysis-design} uses the same requirement and
+use-case identifiers to connect the design to these checks.
+
+\begin{description}
+  \item[FR-01 and FR-02.] Use UC-10 and UC-11 to check sign-in, sign-out,
+  account status, authorized assignment changes, and rejected updates.
+  \item[FR-03.] Use UC-12 to check permitted and denied requests, including
+  cross-department queries and direct media requests.
+  \item[FR-04 and FR-05.] Use UC-01 through UC-05 to check input validation,
+  result identity, and retention of the query context.
+  \item[FR-06.] Use UC-06 and UC-07 to check available evidence, neighboring
+  keyframes, and playback at the stored timestamp.
+  \item[FR-07.] Exercise alternative flows to verify distinct feedback for
+  invalid input, denied access, unavailable data, no matches, and service
+  failure.
+  \item[RET-01.] Validate a prepared collection with valid and invalid
+  keyframe references and with missing optional evidence sources.
+  \item[RET-02.] Use UC-01 to check a known relevant frame in the first $K$
+  results and verify its source reference and timestamp.
+  \item[RET-03.] Use UC-02 to check an OCR match, a no-match result, and
+  unavailable OCR evidence.
+  \item[RET-04.] Use UC-04 to check object-class and count conditions.
+  \item[RET-05.] Use UC-03 to verify the intersection of selected filters,
+  relative order, no matches, and filter execution failure.
+  \item[RET-06.] Use UC-05 to verify one moment per event, one source
+  video, chronological order, and the requested gap when specified.
+\end{description}
+
+\section{Chapter summary}
+
+This chapter defined the proposed video archive, its organizational roles,
+and the workflow from authorized search to timestamped inspection. It
+specified the data and behavior required for semantic, OCR, object, hybrid,
+and ordered-event retrieval. The use cases and planned acceptance checks
+provide inputs to the architecture, data design, and interface design in
+Chapter~\ref{ch:analysis-design}.

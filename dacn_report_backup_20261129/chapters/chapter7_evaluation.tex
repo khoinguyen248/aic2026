@@ -1,0 +1,128 @@
+\chapter{System Evaluation}
+\label{ch:evaluation}
+
+\section{Chapter overview}
+This chapter evaluates the software product at four levels: functional completeness, retrieval quality and temporal consistency, application performance and reliability, and security and usability. All numerical values are placeholders until the team runs the final protocol on a fixed environment.
+
+\section{Evaluation setup}
+\jointtask{Record hardware, software versions, data split, query set, ground truth, random seeds, and all retrieval parameters.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Evaluation configuration}
+\label{tab:evaluation-setup}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}X}
+\toprule
+\textbf{Item} & \textbf{Method}\\
+\midrule
+Hardware & \placeholder{CPU, GPU, RAM, storage}\\
+Software & \placeholder{OS, Python, Docker, model versions}\\
+Data & \placeholder{Videos, keyframes, OCR/ASR/object records}\\
+Queries & \placeholder{Single-event and TRAKE query counts}\\
+Parameters & \placeholder{Top-K, gap, fusion, and filtering settings}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Retrieval-quality evaluation}
+\jointtask{Treat retrieval metrics as supporting evidence for product behavior. The main acceptance question is whether users can complete the required workflows reliably.}
+\subsection{Single-event retrieval}
+\khoitask{Report Precision@K, Recall@K, MRR/nDCG, and qualitative examples for each modality.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Single-event retrieval results}
+\label{tab:single-event-results}
+\begin{tabularx}{\linewidth}{P{0.32\linewidth}XXXX}
+\toprule
+\textbf{Method} & \textbf{P@K} & \textbf{R@K} & \textbf{MRR} & \textbf{Latency}\\
+\midrule
+Visual-only & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+OCR hybrid & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+ASR hybrid & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+Object filter & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ordered-event retrieval}
+\khoitask{Report correct-video rate, temporal-order accuracy, frame/timestamp error, and comparison with the visual-only baseline.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Ordered-event retrieval results}
+\label{tab:temporal-results}
+\begin{tabularx}{\linewidth}{P{0.32\linewidth}XXXX}
+\toprule
+\textbf{Method} & \textbf{Correct video} & \textbf{Correct order} & \textbf{Frame error} & \textbf{R@1}\\
+\midrule
+Visual-only baseline & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+Multimodal temporal & \placeholder{Value} & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ablation and error analysis}
+\khoitask{Add visual-only versus OCR/ASR/object ablations, representative successes, and representative failures.}
+\begin{figure}[H]
+\centering
+\placeholderfigure{5cm}{Qualitative comparison or ablation plot}
+\caption{Placeholder for retrieval-quality analysis.}
+\label{fig:ablation}
+\end{figure}
+
+\section{Performance and reliability evaluation}
+\subsection{Query latency}
+\thaitask{Measure p50, p95, cold-start, warm-start, and service-level latency.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Latency and reliability results}
+\label{tab:performance-results}
+\begin{tabularx}{\linewidth}{P{0.34\linewidth}P{0.16\linewidth}P{0.16\linewidth}X}
+\toprule
+\textbf{Operation} & \textbf{p50} & \textbf{p95} & \textbf{Failure rate}\\
+\midrule
+Semantic search & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+OCR/ASR search & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+Hybrid search & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+TRAKE search & \placeholder{Value} & \placeholder{Value} & \placeholder{Value}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scalability and resource usage}
+\thaitask{Measure behavior as the number of videos, keyframes, and concurrent requests changes.}
+\subsection{Service recovery}
+\thaitask{Test service restart, unavailable database, missing collection, malformed request, and incomplete metadata.}
+
+\section{Security evaluation}
+\thaitask{Report allow/deny matrices, cross-department tests, asset-endpoint tests, secret-handling review, and audit evidence.}
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Access-control evaluation}
+\label{tab:security-results}
+\begin{tabularx}{\linewidth}{P{0.29\linewidth}P{0.16\linewidth}P{0.27\linewidth}X}
+\toprule
+\textbf{Case} & \textbf{Expected} & \textbf{Observed} & \textbf{Status}\\
+\midrule
+User accesses own department & Allow & \placeholder{Observed} & \placeholder{Pass}\\
+User accesses another department & Deny & \placeholder{Observed} & \placeholder{Pass}\\
+Unauthorized frame request & Deny & \placeholder{Observed} & \placeholder{Pass}\\
+Administrator accesses permitted collections & Allow & \placeholder{Observed} & \placeholder{Pass}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Usability evaluation}
+\thaitask{Add participant count, tasks, feedback method, and findings.}
+\begin{itemize}
+  \item Can users identify the active modality and hybrid state?
+  \item Can users verify the timestamp and evidence behind a result?
+  \item Can users create and review an ordered temporal query?
+  \item Can users understand why an unauthorized result is unavailable?
+\end{itemize}
+
+\section{Chapter summary}
+This chapter defines the evaluation evidence required for the final report. The results must distinguish retrieval quality from application performance, security, and usability so that an improvement in one dimension is not mistaken for an improvement in all dimensions.

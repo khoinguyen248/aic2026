@@ -1,0 +1,443 @@
+\chapter{Technical Background}
+\label{ch:technology}
+
+This chapter presents the techniques and technologies used by the system.
+It first covers the retrieval side (video preprocessing, vision--language
+models, vector search, textual evidence, rank
+fusion, and temporal retrieval) and then the application side: backend,
+frontend, databases, deployment, and security. For each technology the
+chapter explains what it is, why it was chosen, and where it is used in the
+system. Exact versions are summarized in Table~\ref{tab:technology-summary}.
+
+\section{Video preprocessing}
+\label{sec:bg-preprocessing}
+
+Indexing every frame of a video is wasteful: a 20-minute bulletin at 25 frames
+per second contains 30\,000 frames, most of which are near-duplicates. The
+system therefore represents each video by a set of \emph{keyframes} obtained in
+two steps: shot-boundary detection and representative-frame selection.
+
+\subsection{Shot-boundary detection with TransNetV2}
+
+A \emph{shot} is a continuous sequence of frames captured without a cut.
+TransNetV2 \cite{soucek2020transnetv2} is a convolutional network that
+processes short windows of downscaled frames with dilated 3D convolutions and
+outputs, for every frame $i$, a score $p_i\in[0,1]$ indicating the
+probability that a shot transition occurs at that frame. A frame is declared a
+boundary when $p_i$ exceeds a threshold $\tau$.
+
+The usual choice is a fixed threshold such as $\tau=0.5$. In practice the
+score distribution varies between programme types: news studios have hard
+cuts with very confident scores, whereas documentaries contain dissolves and
+camera motion that produce intermediate scores. A fixed threshold therefore
+misses some transitions in one collection and over-segments another.
+
+\subsection{Adaptive thresholding with KDE-GMM}
+
+The 2025 foundation work proposed \emph{Kernel Density Gaussian Mixture
+Thresholding} (KDE-GMM) to choose $\tau$ automatically for each video
+\cite{vo2025enhanced}. The method assumes that the scores form two groups,
+non-transition frames and transition frames, and places the threshold where
+the two groups are equally likely, which minimizes the Bayes classification
+error.
+
+\begin{enumerate}
+  \item \textbf{Density estimation.} The score density is estimated with a
+  kernel density estimator \cite{parzen1962kde}:
+  \[
+    \hat f(x)=\frac{1}{Nh}\sum_{i=1}^{N}K\!\left(\frac{x-p_i}{h}\right),
+  \]
+  where $K$ is a Gaussian kernel and $h$ the bandwidth.
+  \item \textbf{Initialization.} The two main peaks $m_1<m_2$ of $\hat f$
+  and the local minimum $b$ between them split the scores into
+  $C_1=\{p_i\le b\}$ and $C_2=\{p_i>b\}$, which initialize the weights
+  $w_k$, means $\mu_k$, and variances $\sigma_k^2$ of a two-component Gaussian
+  mixture.
+  \item \textbf{Refinement.} The mixture parameters are refined with the
+  Expectation--Maximization algorithm \cite{dempster1977em}.
+  \item \textbf{Threshold.} The threshold $\tau$ is the point between
+  $\mu_1$ and $\mu_2$ at which
+  $w_1\mathcal N(\tau\mid\mu_1,\sigma_1^2)=w_2\mathcal N(\tau\mid\mu_2,\sigma_2^2)$.
+  If no intersection exists, the point of minimum expected error is used.
+\end{enumerate}
+
+Because the threshold is computed from each video's own score distribution,
+the same pipeline can be applied to heterogeneous collections without manual
+tuning.
+
+\subsection{Representative keyframe selection}
+
+A long shot may contain significant changes, for example a camera pan. To
+keep the content of a shot while discarding duplicates, the frames of each
+shot are embedded with MobileNetV2 \cite{sandler2018mobilenetv2}, a
+lightweight convolutional network, and clustered with K-Means ($K=3$). The
+frame closest to each cluster centroid is kept as a keyframe. Each keyframe is
+stored as an image together with its video identifier, frame number, frame
+rate, and timestamp in seconds.
+
+\subsection{Role in the system}
+
+Preprocessing is computationally heavy (GPU inference over every frame of
+every video) and is executed offline. Its output (keyframes and the metadata
+described in the following sections) is packaged as a \emph{collection
+package} that the web application imports and publishes
+(Section~\ref{sec:solution-preprocessing}).
+
+\section{Vision--language models}
+\label{sec:bg-vlm}
+
+\subsection{Shared embedding spaces}
+
+A vision--language model (VLM) contains an image encoder $\phi_v$ and a text
+encoder $\phi_t$ trained so that an image and a matching description are
+mapped to nearby vectors. Retrieval then reduces to finding the keyframes $f$
+whose embeddings are most similar to the embedding of a query $q$, typically
+using cosine similarity:
+\[
+  s(q,f)=\frac{\phi_t(q)^{\top}\phi_v(f)}{\lVert\phi_t(q)\rVert\,\lVert\phi_v(f)\rVert}.
+\]
+When all vectors are $\ell_2$-normalized, cosine similarity equals the dot
+product, which vector databases compute efficiently.
+
+\subsection{CLIP}
+
+CLIP \cite{radford2021clip} trains an image encoder and a text encoder with a
+contrastive objective on hundreds of millions of image--text pairs. Matching
+pairs in a batch are pulled together and non-matching pairs are pushed apart.
+The resulting model performs zero-shot retrieval on unseen categories. The
+system uses the OpenCLIP ViT-L/14 model trained on LAION-2B
+\cite{cherti2023openclip} as the baseline encoder inherited from the 2025
+system.
+
+\subsection{BEiT-3}
+
+BEiT-3 \cite{beit3} is a general-purpose multimodal foundation model based on
+a \emph{Multiway Transformer}: each layer has a shared self-attention module
+and separate feed-forward experts for vision, language, and vision--language
+inputs. It is pre-trained with masked data modelling on images, texts, and
+image--text pairs, and fine-tuned for retrieval. BEiT-3 tends to capture
+fine-grained compositional descriptions better than CLIP, which is why it was
+one of the two main encoders of the 2025 system. The system uses the BEiT-3
+Large retrieval checkpoint.
+
+\subsection{Additional encoders: Jina and Perception Encoder}
+
+Two newer encoders are indexed as well. The Jina multimodal embedding model
+\cite{jinaEmbeddingsModel} accepts Vietnamese queries directly, so it does
+not require translating the query into English. The Perception Encoder
+(PE-Core) \cite{bolya2025perception} is a large contrastively trained image
+encoder with strong zero-shot retrieval performance. Each model has its own
+vector collection, and the user can select the model for a query.
+Table~\ref{tab:vlm-comparison} compares the encoders.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Embedding models indexed by the system}
+\label{tab:vlm-comparison}
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}P{0.24\linewidth}P{0.16\linewidth}X}
+\toprule
+\textbf{Model} & \textbf{Checkpoint} & \textbf{Query language} & \textbf{Role in the system}\\
+\midrule
+CLIP & ViT-L/14, LAION-2B & English & Baseline encoder of the 2025 system\\
+BEiT-3 & BEiT-3 Large, 224\,px & English & Main encoder for compositional descriptions\\
+Jina & jina-embeddings-v5-omni-small & Vietnamese, English & Native Vietnamese queries; covers all collections\\
+PE-Core & PE-Core-bigG-14-448 & English & High-capacity encoder for difficult scenes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Encoders whose text tower supports only English are used together with an
+optional machine-translation step that converts a Vietnamese query to English
+before encoding.
+
+\section{Vector search}
+\label{sec:bg-vector}
+
+\subsection{Approximate nearest-neighbour search}
+
+Comparing a query vector with all $\sim$318\,000 keyframe vectors is feasible
+but becomes slow as the archive grows and as several models are queried.
+Approximate nearest-neighbour (ANN) indexes trade a small loss of recall for a
+large speed-up. The most widely used structure is the Hierarchical Navigable
+Small World (HNSW) graph \cite{malkov2020hnsw}, which organizes vectors in
+layered proximity graphs and searches greedily from a coarse layer to the
+finest one.
+
+\subsection{FAISS}
+
+FAISS \cite{douze2024faiss} is a library for efficient similarity search over
+dense vectors. The 2025 system stored CLIP and BEiT-3 embeddings in FAISS index
+files loaded into the backend process. FAISS is fast, but it is an in-process
+library: it has no server, no metadata payload, and no filtering by attributes
+such as video identifier.
+
+\subsection{Qdrant}
+
+Qdrant \cite{qdrantDocs} is a vector database server built around HNSW. Each
+\emph{collection} stores points consisting of an identifier, one or more
+vectors, and a JSON \emph{payload}. Queries can combine vector similarity with
+payload filters.
+
+Qdrant was chosen as the main vector store for three reasons:
+
+\begin{itemize}
+  \item \textbf{Payload filtering.} Ordered-event retrieval needs to search
+  \emph{within one video} and \emph{after a given frame}
+  (\texttt{video\_id = V} and \texttt{frame\_id > f}); department scoping
+  needs to restrict search to permitted collections. Both are expressed as
+  payload filters.
+  \item \textbf{One collection per model.} Each embedding model has its own
+  collection (\texttt{beit3}, \texttt{jina}, \texttt{pe}), so models can be
+  added or replaced independently.
+  \item \textbf{Service deployment.} Qdrant runs as a separate container with
+  persistent storage and a health endpoint, unlike an in-process index.
+\end{itemize}
+
+Each point uses the keyframe index as its identifier and stores
+\texttt{video\_id}, \texttt{frame\_id}, \texttt{fps}, \texttt{path}, and
+\texttt{video\_url} in its payload.
+
+\section{Textual evidence: OCR and ASR}
+\label{sec:bg-text}
+
+\subsection{Optical Character Recognition}
+
+OCR converts text visible in an image into machine-readable characters. It
+normally consists of \emph{text detection}, which locates text regions, and
+\emph{text recognition}, which reads the characters in each region.
+Broadcast frames contain several kinds of text: printed captions and
+tickers, slides, signs photographed in the scene, and occasionally handwriting.
+The 2025 system therefore used a multi-stage pipeline \cite{vo2025enhanced}:
+CRAFT \cite{baek2019craft} detects text regions; a ViT-B/16 classifier routes
+each region by text type; EasyOCR, Tesseract \cite{smith2007tesseract}, and
+PaddleOCR \cite{cui2025paddleocr} recognize printed and typewritten text; and
+LayoutLMv3 \cite{huang2022layoutlmv3} uses layout context to correct the
+result. The recognized text is stored per keyframe.
+
+\subsection{Automatic Speech Recognition}
+
+ASR transcribes speech into text. Modern systems such as Whisper
+\cite{radford2023whisper} use an encoder--decoder Transformer trained on
+large multilingual corpora and produce segments with start and end times.
+Vietnamese-specific variants such as PhoWhisper \cite{le2024phowhisper}
+improve accuracy on Vietnamese speech. In the system, transcripts are
+generated offline and stored as \emph{segments}
+$(\mathit{video\_id}, t_{\text{start}}, t_{\text{end}}, \mathit{text})$ with the
+corresponding frame range.
+
+Unlike OCR, which is attached to a single keyframe, an ASR segment covers a
+time interval. A keyframe $f$ is associated with a segment when
+$\mathit{frame\_start}\le f\le\mathit{frame\_end}$. ASR output also contains
+characteristic errors: missing diacritics, misrecognized names, and
+hallucinated sentences during music, which the evaluation chapter analyses.
+
+\subsection{Full-text and fuzzy search}
+
+OCR and ASR text contain recognition errors, so exact matching is too strict.
+The system uses full-text search with \emph{fuzzy matching}: a query term
+matches a document term if the edit distance between them is at most a small
+number of edits (\texttt{maxEdits}=1), optionally requiring an exact prefix.
+This tolerates single-character recognition errors such as a missing
+diacritic. Exact matches are ranked before fuzzy matches.
+
+\section{Combining multiple retrieval signals}
+\label{sec:bg-fusion}
+
+When several retrieval methods are used for one query, their results must be
+combined. The system uses two complementary strategies.
+
+\paragraph{Filtering.}
+A primary ranked list (usually semantic) is restricted to items that satisfy a
+secondary condition, for example ``the OCR text contains \emph{bão}'' or ``the
+frame lies in a speech segment containing \emph{khẩn cấp}''. Filtering
+preserves the order of the primary list and is easy to explain: every
+remaining result satisfies all selected conditions.
+
+\paragraph{Reciprocal Rank Fusion.}
+When several ranked lists should contribute to the order, Reciprocal Rank
+Fusion (RRF) \cite{cormack2009rrf} assigns each item $d$ the score
+\[
+  \mathrm{RRF}(d)=\sum_{i=1}^{n}\frac{1}{k+r_i(d)},
+\]
+where $r_i(d)$ is the rank of $d$ in list $i$ and $k$ is a constant (60 by
+default). RRF uses only ranks, so it combines lists whose scores are on
+different scales (cosine similarity and full-text relevance) without
+calibration.
+
+\section{Temporal event retrieval}
+\label{sec:bg-temporal}
+
+Temporal queries have been studied in interactive video retrieval
+benchmarks, where systems allow users to describe two or more consecutive
+scenes \cite{heller2022temporal}. A common approach retrieves a candidate list
+for each event and then searches for combinations that come from the same
+video and respect the requested order.
+
+This search has the structure of a \emph{sequence alignment} problem and can
+be solved with dynamic programming. Let $C_i(V)$ be the candidate frames of
+event $i$ in video $V$, and $s_i(f)$ the score of frame $f$ for event $i$. The
+best ordered path ending at frame $f$ for event $k$ is
+\[
+  D_k(f)=s_k(f)+\max_{g\in C_{k-1}(V),\;t(g)<t(f)}D_{k-1}(g),
+\]
+with $D_1(f)=s_1(f)$. The best complete path is $\max_f D_N(f)$, and it is
+found in time proportional to the product of consecutive candidate-list sizes
+instead of the product of all of them. Chapter~\ref{ch:analysis-design}
+describes how the system extends this idea so that events can be described by
+different modalities.
+
+\section{Backend: Python and Flask}
+\label{sec:bg-backend}
+
+Python is the main language of the system because the machine-learning
+ecosystem (PyTorch, OpenCLIP, Transformers, timm) and the database clients
+(PyMongo, qdrant-client) are all available in Python, so model inference,
+retrieval orchestration, and the web API can live in one codebase.
+
+Flask \cite{flaskQuickstart} is a lightweight web framework for Python. It
+maps URL rules and HTTP methods to view functions and returns JSON responses.
+Large applications are organized with \emph{blueprints}
+\cite{flaskBlueprints}, which group related routes. Flask was chosen instead of
+a heavier framework because the backend is mostly a retrieval service: it
+needs fine control over model loading and request handling rather than an ORM
+or server-side templates. In production the Flask application runs under the
+Gunicorn WSGI server.
+
+\section{Frontend: React, Vite, and Ant Design}
+\label{sec:bg-frontend}
+
+React \cite{reactThinkingInReact} builds user interfaces from reusable
+components whose output is a function of their state. The search interface
+naturally decomposes into components: the query bar, modality selectors, the
+result grid, result cards, the result inspector, the ordered-event panel, and
+the video player. React's one-way data flow keeps the current query, the
+active modality, and the selected result consistent across these components
+\cite{reactManagingState}.
+
+Vite \cite{viteGuide} is the development server and build tool. It serves
+source modules directly during development, which gives fast reloads, and
+produces optimized static assets for deployment. Ant Design
+\cite{antdDocs} provides ready-made components (inputs, popovers, drawers,
+tables, pagination) with a consistent visual language. Axios is used for HTTP
+requests and \texttt{react-player} embeds the source video at a given
+timestamp.
+
+\section{Media server: Node.js and Express}
+\label{sec:bg-frameserver}
+
+Keyframe images are served by a small Express \cite{expressDocs} application
+running on Node.js. Separating static media from the Python backend keeps
+large file transfers off the retrieval workers and allows the media server to
+be scaled and cached independently. The frame server resolves several path
+conventions (zero-padding, file extensions, directory layouts) so that
+collections prepared by different pipelines can be served uniformly. In the
+access-control design, this server is also a protected resource and must
+check permissions before returning an image (Section~\ref{sec:security-design}).
+
+\section{Databases: MongoDB and Atlas Search}
+\label{sec:bg-mongodb}
+
+MongoDB \cite{mongodbDataModel} is a document database that stores records as
+JSON-like documents with nested fields and arrays. Its flexible schema suits
+video metadata, whose shape differs between modalities: an OCR record belongs
+to one keyframe, while an ASR record covers an interval of frames.
+
+Ordinary MongoDB indexes \cite{mongodbIndexes} support equality and range
+queries on fields such as \texttt{video\_id} and \texttt{frame\_id}. Wildcard
+indexes support queries on dynamic keys such as
+\texttt{counts.<class>}. Full-text and fuzzy search are provided by Atlas
+Search indexes \cite{mongodbSearchIndexes}, which are also available in the
+local deployment image \texttt{mongodb-atlas-local}
+\cite{mongodbAtlasLocal}. The system therefore uses one database product both
+for metadata retrieval and, in the access-control design, for users, roles,
+departments, and grants.
+
+\section{Deployment: Docker Compose and Jenkins}
+\label{sec:bg-deployment}
+
+Docker packages each service with its runtime dependencies into an image.
+Docker Compose \cite{dockerComposeModel,dockerComposeServices} describes the
+multi-container application declaratively: services, images, environment
+variables, ports, volumes, networks, and health checks
+\cite{dockerComposeHealthcheck}. The system consists of five services, all
+started with a single command: the frontend, the backend API, the frame
+server, MongoDB, and Qdrant. Persistent volumes hold the databases, vector
+collections, keyframes, and model checkpoints.
+
+Jenkins is an automation server used for continuous integration. A Jenkins
+pipeline builds the Docker images and runs the automated tests on every
+change, so that a broken build is detected before deployment.
+
+\section{Authentication and authorization}
+\label{sec:bg-security}
+
+\emph{Authentication} establishes who is making a request; \emph{authorization}
+decides whether that identity may perform an action on a resource
+\cite{nistAuthentication}.
+
+\paragraph{Password storage.}
+Passwords must never be stored in plain text. They are hashed with a slow,
+salted algorithm such as bcrypt \cite{provos1999bcrypt}, so that a leaked
+database does not directly reveal credentials.
+
+\paragraph{Token-based sessions.}
+After sign-in, the server issues a JSON Web Token (JWT) \cite{rfc7519jwt}: a
+signed token containing the user identifier, roles, and an expiry time. The
+client sends the token with each request, and the server verifies its
+signature without a database lookup. Short expiry times and server-side
+revocation limit the damage of a stolen token.
+
+\paragraph{Role-based access control.}
+In RBAC \cite{nistRBAC}, permissions are assigned to roles and roles are
+assigned to users, so administrators manage a small number of roles instead of
+individual permissions. RBAC answers \emph{what} a user may do (search,
+import a collection, manage users).
+
+\paragraph{Department scope.}
+RBAC alone does not express \emph{which} videos a user may search. The system
+therefore adds an attribute condition in the style of attribute-based access
+control \cite{nistABAC}: every collection belongs to a department, and every
+user holds grants for one or more departments. An action on a resource is
+allowed only if the user's role permits the action \emph{and} the user holds
+a grant for the resource's department. The policy must be enforced on the
+server for search results \emph{and} for direct media requests, because the
+browser is not a security boundary.
+
+\section{Technology summary}
+
+Table~\ref{tab:technology-summary} summarizes the technologies, their roles,
+and their versions.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Technologies used in the system}
+\label{tab:technology-summary}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.26\linewidth}X}
+\toprule
+\textbf{Technology} & \textbf{Version} & \textbf{Role}\\
+\midrule
+TransNetV2, KDE-GMM, MobileNetV2 & -- & Offline shot detection and keyframe selection\\
+OpenCLIP, BEiT-3, Jina, PE-Core & open-clip-torch 2.32, timm, Transformers & Text and image encoders\\
+OCR and ASR models & see Section~\ref{sec:bg-text} & Offline text and speech extraction\\
+Python, Flask, Gunicorn & 3.11, 3.0.3, 23.0 & Backend API and retrieval orchestration\\
+Qdrant & qdrant-client 1.15.1 & Vector search\\
+MongoDB Atlas Local & PyMongo 4.14 & Metadata, full-text search, access-policy records\\
+React, Vite, Ant Design & 19, 6, 5 & Web interface\\
+Node.js, Express & 22, 5.1 & Keyframe media server\\
+Docker Compose, Jenkins & -- & Deployment and continuous integration\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+This chapter described how videos are turned into keyframes with TransNetV2
+and the KDE-GMM threshold, how vision--language models and vector databases
+enable semantic search, and how OCR and ASR provide complementary textual
+evidence. It introduced filtering and
+Reciprocal Rank Fusion, and dynamic programming for
+ordered events. Finally, it presented the application stack and the security
+concepts behind department-scoped access control. The next chapter surveys
+existing products that address related problems.

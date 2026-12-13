@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordered-event retrieval pipeline</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #fcfcfd;
+      --color-ink: #233444;
+      --color-muted: #526779;
+      --color-accent: #b45f06;
+      --font-sans: Arial, 'Helvetica Neue', sans-serif;
+      --font-serif: 'DejaVu Serif', Georgia, serif;
+      --font-mono: 'DejaVu Sans Mono', Consolas, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           margin: 0; padding: 0; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d16-ordered-events-title d16-ordered-events-desc">
+        <title id="d16-ordered-events-title">Ordered-event retrieval pipeline</title>
+        <desc id="d16-ordered-events-desc">An ordered query passes through three stages: candidate videos found by dynamic programming over visual events plus OCR/ASR matches, per-video event candidates boosted by cross-modal evidence, and sequence enumeration ranked by the product of per-event softmax weights.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526779"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45f06"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5394"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#fcfcfd"/>
+<!-- zones -->
+<rect x="232" y="40" width="1008" height="128" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="368" y="44" width="172" height="12" rx="2" fill="#fcfcfd"/>
+<text x="454" y="53" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">STAGE 1 · CANDIDATE VIDEOS</text>
+<rect x="232" y="208" width="1008" height="128" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="368" y="212" width="196" height="12" rx="2" fill="#fcfcfd"/>
+<text x="466" y="221" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">STAGE 2 · EVENTS IN EACH VIDEO</text>
+<rect x="232" y="376" width="1008" height="128" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="368" y="380" width="128" height="12" rx="2" fill="#fcfcfd"/>
+<text x="432" y="389" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">STAGE 3 · SEQUENCES</text>
+<!-- connectors (drawn before nodes) -->
+<path d="M 424,108 L 454,108" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 622,108 L 652,108" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 820,108 L 850,108" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 424,276 L 454,276" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 622,276 L 652,276" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 820,276 L 850,276" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 424,444 L 454,444" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 622,444 L 652,444" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 820,444 L 850,444" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 1018,444 L 1048,444" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 208,108 L 256,108" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 934,144 L 934,180 Q 934,188 926,188 L 348,188 Q 340,188 340,196 L 340,240" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 934,312 L 934,348 Q 934,356 926,356 L 348,356 Q 340,356 340,364 L 340,408" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<!-- arrow labels -->
+<rect x="603" y="168" width="68" height="12" rx="2" fill="#fcfcfd"/><text x="637" y="177" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">PER VIDEO V</text>
+<rect x="607" y="336" width="60" height="12" rx="2" fill="#fcfcfd"/><text x="637" y="345" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">PER EVENT</text>
+<!-- nodes -->
+<rect x="40" y="72" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="40" y="72" width="168" height="72" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<text x="124" y="92.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Ordered query</text>
+<text x="124" y="107.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">E1 visual · E2 vis+OCR</text>
+<text x="124" y="118.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">E3 ASR only … EN</text>
+<text x="124" y="129.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">max gap Δ</text>
+<rect x="256" y="72" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="256" y="72" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="340" y="92.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Top-M per event</text>
+<text x="340" y="107.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">visual events only</text>
+<text x="340" y="118.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">scoped vector search</text>
+<text x="340" y="129.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">grouped by video</text>
+<rect x="454" y="72" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="454" y="72" width="168" height="72" rx="6" fill="rgba(180,95,6,0.08)" stroke="#b45f06" stroke-width="1"/>
+<text x="538" y="92.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">DP over events</text>
+<text x="538" y="107.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">D_k(f) = s_k(f)</text>
+<text x="538" y="118.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">+ max D_k-1(g)</text>
+<text x="538" y="129.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">where t(g) &lt; t(f)</text>
+<rect x="652" y="72" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="652" y="72" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="736" y="98" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">OCR / ASR matches</text>
+<text x="736" y="113" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">text events</text>
+<text x="736" y="124" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">→ extra videos</text>
+<rect x="850" y="72" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="850" y="72" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="934" y="98" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Top videos</text>
+<text x="934" y="113" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">DP ranking</text>
+<text x="934" y="124" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">+ text-backed videos</text>
+<rect x="256" y="240" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="256" y="240" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="340" y="266" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Vector query</text>
+<text x="340" y="281" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">filter video_id = V</text>
+<text x="340" y="292" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">frame &gt; previous</text>
+<rect x="454" y="240" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="454" y="240" width="168" height="72" rx="6" fill="rgba(180,95,6,0.08)" stroke="#b45f06" stroke-width="1"/>
+<text x="538" y="260.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Cross-modal boost</text>
+<text x="538" y="275.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">OCR within W frames</text>
+<text x="538" y="286.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">or inside ASR segment</text>
+<text x="538" y="297.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">score × (1 + β)</text>
+<rect x="652" y="240" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="652" y="240" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="736" y="271.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Inject OCR frames</text>
+<text x="736" y="286.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">for text-only events</text>
+<rect x="850" y="240" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="850" y="240" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="934" y="271.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Candidates per event</text>
+<text x="934" y="286.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">budget by N</text>
+<rect x="256" y="408" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="256" y="408" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="340" y="439.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">NMS</text>
+<text x="340" y="454.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">≥ 15 frames apart</text>
+<rect x="454" y="408" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="454" y="408" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="538" y="439.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Softmax weights</text>
+<text x="538" y="454.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">p_i(f) per event</text>
+<rect x="652" y="408" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="652" y="408" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="736" y="428.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Enumerate</text>
+<text x="736" y="443.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">one frame per event</text>
+<text x="736" y="454.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">t1 &lt; … &lt; tN</text>
+<text x="736" y="465.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">gaps ≤ Δ</text>
+<rect x="850" y="408" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="850" y="408" width="168" height="72" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="934" y="434" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Rank</text>
+<text x="934" y="449" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">by ∏ p_i(f_i)</text>
+<text x="934" y="460" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">sequences per video</text>
+<rect x="1048" y="408" width="168" height="72" rx="6" fill="#fcfcfd"/>
+<rect x="1048" y="408" width="168" height="72" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<text x="1132" y="434" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Result</text>
+<text x="1132" y="449" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">video + keyframe</text>
+<text x="1132" y="460" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">+ time per event</text>
+<!-- legend / notes -->
+<text x="232" y="534" fill="#526779" font-size="11" font-style="italic" font-family="'DejaVu Serif', Georgia, serif" text-anchor="start">Every vector query carries the department scope filter (video_id in granted collections).</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

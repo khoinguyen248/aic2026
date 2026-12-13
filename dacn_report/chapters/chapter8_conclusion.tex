@@ -1,0 +1,155 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+This chapter summarizes the results of the specialized project, compares them
+with the objectives of the proposal, discusses the limitations, and presents
+the plan for the capstone phase.
+
+\section{Achieved results}
+
+During this project the team:
+
+\begin{itemize}
+  \item analysed the problem of searching organizational video archives and
+  surveyed four commercial products and several research systems, identifying
+  ordered multi-event queries and department-scoped access as the main gaps;
+  \item specified the system with three roles, seven modules, 18 functional
+  requirements, measurable non-functional requirements, and twelve use
+  cases;
+  \item designed the system: business processes, interactions, a two-tier
+  ingestion model, multimodal ranking, a three-stage cross-modal ordered-event
+  method, a layered architecture, the data model, classes, the security design,
+  and the user interface;
+  \item implemented and integrated the retrieval product: semantic search with
+  four encoders, OCR and ASR search, hybrid filtering,
+  ordered-event retrieval, result inspection, and playback at
+  the timestamp;
+  \item implemented the organizational layer: sign-in, roles, department
+  grants, collection import, validation, and publication, and department scope
+  enforced on vector queries, explicit references, responses, and keyframe
+  images; and
+  \item verified the system with an automated suite of 53 tests and prepared
+  the evaluation protocol and scripts for retrieval quality and performance.
+\end{itemize}
+
+Table~\ref{tab:objective-summary} compares the results with the six
+objectives of the proposal.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Achievement of the project objectives}
+\label{tab:objective-summary}
+\begin{tabularx}{\linewidth}{P{0.30\linewidth}P{0.15\linewidth}X}
+\toprule
+\textbf{Objective} & \textbf{Status} & \textbf{Evidence}\\
+\midrule
+O1 Preprocessing pipeline (scene segmentation, keyframes) & Achieved,
+offline & KDE-GMM and keyframe selection (Section~\ref{sec:bg-preprocessing});
+import and validation in the product (Table~\ref{tab:api-collections})\\
+O2 Semantic and text retrieval & Achieved & Four encoders, OCR and ASR search
+(Table~\ref{tab:api-search})\\
+O3 Multimodal ranking & Achieved & Hybrid filtering and RRF
+(Section~\ref{sec:solution-ranking})\\
+O4 Cross-modal temporal event retrieval & Achieved; full evaluation
+pending & Three-stage method (Section~\ref{sec:solution-temporal});
+preliminary results (Table~\ref{tab:temporal-prelim})\\
+O5 Authentication and department RBAC & Achieved & Access layer and 36
+access tests (Table~\ref{tab:security-results}); checks on the deployed
+stack (Table~\ref{tab:security-deployed})\\
+O6 Search, keyframe, and timestamp interface & Achieved & React interface
+(Section~\ref{sec:ui-design})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+
+\begin{itemize}
+  \item \textbf{Ingestion is offline.} New videos must be processed by the GPU
+  pipeline outside the application; the product imports the resulting
+  package but cannot yet process an uploaded video itself.
+  \item \textbf{Stage-1 recall of ordered-event retrieval.} When one visual
+  event is not retrieved by the encoder, the correct video can be lost;
+  textual evidence mitigates but does not remove the problem.
+  \item \textbf{Recognition errors.} OCR and ASR errors limit text search and
+  hybrid filtering, particularly for Vietnamese diacritics and music segments.
+  \item \textbf{Evaluation scale.} Retrieval quality has been measured only on
+  four annotated ordered-event queries; single-moment retrieval and usability
+  have not been evaluated yet.
+  \item \textbf{Model loading on CPU.} Warm queries answer in under 0.5\,s, but
+  only one model is kept in memory, so the first query after a model switch
+  waits 13--53\,s.
+  \item \textbf{Session revocation} relies on reloading the account on every
+  request; there is no server-side token revocation list or audit log yet.
+\end{itemize}
+
+\section{Future development}
+
+\begin{itemize}
+  \item \textbf{Retrieval:} use textual evidence earlier in stage~1 of the
+  ordered-event method and learn the fusion weights; add a visual-language
+  reranker for the top candidates.
+  \item \textbf{Ingestion:} run the preprocessing pipeline as a background job
+  started from the Collections page, with progress reporting and incremental
+  updates of existing collections.
+  \item \textbf{Security and operations:} audit log of searches and
+  administrative changes, token revocation, single sign-on with the
+  organization's identity provider, monitoring and alerting, and backups.
+  \item \textbf{Evaluation:} larger annotated query sets, comparisons between
+  encoders per department, and a usability study with archive staff.
+\end{itemize}
+
+\section{Plan for the capstone phase}
+
+The capstone project continues this work for about 15 weeks.
+Table~\ref{tab:capstone-plan} lists the planned tasks and owners.
+
+\begingroup
+\reporttableformat
+\begin{longtable}{L{1.4cm}L{6.9cm}L{2.3cm}L{2.6cm}}
+\caption{Capstone plan}\label{tab:capstone-plan}\\
+\toprule
+\textbf{Weeks} & \textbf{Task} & \textbf{Owner} & \textbf{Deliverable}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Weeks} & \textbf{Task} & \textbf{Owner} & \textbf{Deliverable}\\
+\midrule
+\endhead
+1--2 & Complete the internal query sets and the full evaluation of
+Chapter~\ref{ch:evaluation}; error analysis & Khoi, Thai & Evaluation
+report\\
+2--4 & Background ingestion: run shot detection, keyframe selection,
+embedding, OCR, and ASR as a job queue from the Collections page &
+Khoi & Upload-to-search pipeline\\
+3--5 & Audit log, token revocation, account lockout after failed sign-ins &
+Thai & Security release\\
+5--7 & Text-aware stage 1 and learned fusion for ordered events; reranking of
+top candidates & Khoi & Improved method + ablation\\
+8--9 & Translation for every mode; Vietnamese interface
+option & Khoi, Thai & Multilingual UI\\
+9--10 & Monitoring (metrics, health dashboard), backups, GPU deployment
+profile & Thai & Operations guide\\
+10--12 & Usability study with archive users; interface improvements & Khoi,
+Thai & Usability report\\
+12--13 & Load and scalability tests; performance tuning & Thai & Performance
+report\\
+13--15 & Final report, user manual, presentation, demonstration & Khoi, Thai &
+Capstone thesis\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Final statement}
+
+The project takes techniques from interactive video retrieval research and
+builds them into a self-hosted product for an organizational archive. The
+system combines several vision--language models with on-screen text and
+speech evidence, returns each result at its timestamp, and answers
+cross-modal ordered-event queries that none of the surveyed products support.
+Department-scoped access control restricts both search results and keyframe
+images, and all automated access-control tests pass. Retrieval quality has
+so far been measured only on a small preliminary set, where the first-stage
+recall of ordered-event retrieval was the weakest point. The capstone phase
+will add a complete ingestion workflow and run the full evaluation.

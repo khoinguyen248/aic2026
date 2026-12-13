@@ -1,0 +1,29 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+\begin{document}
+\pagenumbering{alph}
+\input{frontmatter/cover}
+\pagenumbering{roman}
+\input{frontmatter/commitment}
+\input{frontmatter/abstract}
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/chapter1_introduction}
+\input{chapters/chapter2_technology}
+\input{chapters/chapter3_market_analysis}
+\input{chapters/chapter4_proposed_system}
+\input{chapters/chapter5_analysis_design}
+\input{chapters/chapter6_implementation_testing}
+\input{chapters/chapter7_evaluation}
+\input{chapters/chapter8_conclusion}
+\appendix
+\input{appendices/task_assignment}
+\renewcommand{\bibname}{REFERENCES}
+\RaggedRight\rightskip=0pt plus 20em\parfillskip=0pt plus 20em
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

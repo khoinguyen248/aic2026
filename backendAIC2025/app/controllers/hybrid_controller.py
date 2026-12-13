@@ -61,10 +61,10 @@ def ocr_filter():
 
 
 def frame_detail():
-    """POST /search/frame_detail {video_id, frame_id} -> gộp metadata caption/OCR/ASR/objects của 1 frame.
+    """POST /search/frame_detail {video_id, frame_id} -> OCR and ASR metadata of one frame.
 
-    Kết quả semantic (Qdrant) chỉ có score/path; caption/OCR/ASR/counts nằm ở Mongo nên phải tra thêm
-    để panel "Chi tiết frame" hiển thị đầy đủ.
+    Semantic results (Qdrant) only carry score/path; the OCR text and transcript live in
+    MongoDB, so the inspector looks them up here.
     """
     try:
         data = request.get_json(force=True, silent=True) or {}
@@ -78,25 +78,13 @@ def frame_detail():
 
         ocr = db["ocr_metadata"].find_one(
             {"video_id": vid, "frame_id": fid},
-            {"_id": 0, "caption": 1, "ocr_text": 1, "fps": 1, "frame_stamp": 1,
+            {"_id": 0, "ocr_text": 1, "fps": 1, "frame_stamp": 1,
              "video_url": 1, "path": 1, "L": 1, "V": 1},
         )
         if ocr:
             for k, v in ocr.items():
                 if v not in (None, ""):
                     out[k] = v
-
-        det = db["detseg_metadata"].find_one(
-            {"video_id": vid, "frame_id": fid},
-            {"_id": 0, "counts": 1, "vehicle_count": 1, "seg_vehicle_ratio": 1,
-             "traffic_density_proxy": 1, "timestamp_s": 1},
-        )
-        if det:
-            if det.get("counts"):
-                out["counts"] = det["counts"]
-            for k in ("vehicle_count", "seg_vehicle_ratio", "traffic_density_proxy", "timestamp_s"):
-                if det.get(k) is not None:
-                    out[k] = det[k]
 
         asr = db["asr_metadata"].find_one(
             {"video_id": vid, "frame_start": {"$lte": fid}, "frame_end": {"$gte": fid}},

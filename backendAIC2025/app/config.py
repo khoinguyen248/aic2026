@@ -31,9 +31,17 @@ class Config:
     MONGO_SEARCH_DB = os.getenv("MONGO_SEARCH_DB", "aic2026")
 
     SEARCH_ENABLED = env_bool("SEARCH_ENABLED", False)
-    USER_ROUTES_ENABLED = env_bool("USER_ROUTES_ENABLED", False)
 
-    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+    # Authentication, RBAC, and department scope (see app/auth). Disabled by default so
+    # that the retrieval services can still run stand-alone; enable it for the product.
+    AUTH_ENABLED = env_bool("AUTH_ENABLED", False)
+    JWT_SECRET = os.getenv("JWT_SECRET", "")
+    JWT_EXPIRES_HOURS = float(os.getenv("JWT_EXPIRES_HOURS", "8"))
+    AUTH_COOKIE_NAME = os.getenv("AUTH_COOKIE_NAME", "vr_token")
+    AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", False)
+    # Root of prepared collection packages that archive managers may import.
+    PACKAGE_ROOT = os.getenv("PACKAGE_ROOT", "/data/packages")
+
     BEIT3_CHECKPOINT_PATH = os.getenv(
         "BEIT3_CHECKPOINT_PATH",
         "/models/beit3_large_patch16_224.pth",

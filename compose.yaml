@@ -25,7 +25,12 @@ services:
 
       # MongoDB cũ của ứng dụng
       MONGO_ENABLED: "false"
-      USER_ROUTES_ENABLED: "false"
+
+      # Authentication, RBAC, and department scope (requires MONGO_SEARCH_ENABLED=true)
+      AUTH_ENABLED: "${AUTH_ENABLED:-false}"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      JWT_EXPIRES_HOURS: "${JWT_EXPIRES_HOURS:-8}"
+      PACKAGE_ROOT: /data/packages
 
       # MongoDB OCR/ASR mới
       MONGO_SEARCH_ENABLED: "${MONGO_SEARCH_ENABLED:-false}"
@@ -44,14 +49,17 @@ services:
       SEARCH_DEVICE: "${SEARCH_DEVICE:-cpu}"
       SEARCH_MODEL_CACHE_SIZE: "${SEARCH_MODEL_CACHE_SIZE:-1}"
 
+    # Bound to localhost only: browsers must go through the gateway (frontend), which
+    # enforces media authorization.
     ports:
-      - "${BACKEND_PORT:-5000}:5000"
+      - "127.0.0.1:${BACKEND_PORT:-5000}:5000"
 
     volumes:
       - "./runtime-data/checkpoints:/models:ro"
       - "./runtime-data/keyframes:/data/keyframes:ro"
       - "./runtime-data/metadata:/data/metadata:ro"
       - "${VIDEO_HOST_PATH:-./runtime-data/videos}:/data/videos:ro"
+      - "${PACKAGE_HOST_PATH:-./runtime-data/packages}:/data/packages:ro"
       # Mount code từ host -> sửa code chỉ cần `docker compose restart backend-api`, KHỎI rebuild.
       - "./backendAIC2025/app:/app/app"
       - "./backendAIC2025/search_engine:/app/search_engine"
@@ -87,7 +95,7 @@ services:
       KEYFRAMES_PATH: /data/keyframes
 
     ports:
-      - "${FRAME_SERVER_PORT:-8081}:8080"
+      - "127.0.0.1:${FRAME_SERVER_PORT:-8081}:8080"
 
     volumes:
       - "./runtime-data/keyframes:/data/keyframes:ro"

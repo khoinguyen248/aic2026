@@ -5,9 +5,11 @@ from .config import Config
 from .extensions import mongo, mongo2
 
 
-def create_app():
+def create_app(overrides: dict | None = None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if overrides:
+        app.config.update(overrides)
 
     CORS(
         app,
@@ -70,10 +72,27 @@ def create_app():
         except Exception as exc:
             return jsonify({"ok": False, "error": str(exc)}), 500
 
-    if Config.MONGO_ENABLED and Config.USER_ROUTES_ENABLED:
-        from .routes.user_routes import user_bp
+    # Authentication, administration, and collection management (department scope).
+    from .auth.middleware import init_auth
 
-        app.register_blueprint(user_bp, url_prefix="/user")
+    init_auth(app)
+    if app.config.get("AUTH_ENABLED"):
+        from .routes.admin_routes import admin_bp
+        from .routes.auth_routes import auth_bp
+        from .routes.collection_routes import admin_collections_bp, collections_bp
+
+        app.register_blueprint(auth_bp, url_prefix="/auth")
+        app.register_blueprint(admin_bp, url_prefix="/admin")
+        app.register_blueprint(collections_bp, url_prefix="/collections")
+        app.register_blueprint(admin_collections_bp, url_prefix="/admin/collections")
+    else:
+        # The gateway always asks before serving a keyframe; without auth, allow it.
+        app.add_url_rule("/auth/media", "media_open", lambda: ("", 204), methods=["GET"])
+        app.add_url_rule(
+            "/auth/me", "me_open",
+            lambda: jsonify({"ok": True, "auth_enabled": False, "user": None}),
+            methods=["GET"],
+        )
 
     # OCR/ASR chỉ cần MongoDB; không phụ thuộc vào Qdrant hay model visual.
     if Config.MONGO_SEARCH_ENABLED:

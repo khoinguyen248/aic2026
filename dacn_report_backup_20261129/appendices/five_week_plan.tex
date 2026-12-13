@@ -1,0 +1,33 @@
+\chapter{Work Plan}
+\label{app:plan}
+
+\jointtask{Adjust the weeks to the actual schedule and record completion dates and related commits or issues.}
+\begingroup
+\reporttableformat
+\begin{longtable}{L{1.5cm}L{4.4cm}L{4.4cm}L{3.2cm}}
+\caption{Proposed five-week work plan}\\
+\toprule
+\textbf{Week} & \textbf{Khoi} & \textbf{Thai} & \textbf{Deliverable}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Week} & \textbf{Khoi} & \textbf{Thai} & \textbf{Deliverable}\\
+\midrule
+\endhead
+1 & Confirm the problem, data, baseline, and evaluation protocol & Confirm actors, APIs, UI flow, and access policy & Scope + issue board\\
+2 & Check the semantic/OCR/ASR/object indices & Complete backend routes, authentication, and query state & Search MVP\\
+3 & Implement and test temporal retrieval & Integrate result cards, inspector, and frame server & TRAKE MVP\\
+4 & Run benchmarks and analyze errors & Run integration, security, and performance tests & Results + screenshots\\
+5 & Write Chapters 1, 4, 5, and 6 for the AI work & Write Chapters 2, 3, 4, 5, and 6 for the application & Frozen report\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Definition of done}
+\begin{itemize}
+  \item Every function has an owner and a reviewer.
+  \item Each modality has a reproducible query or test case.
+  \item Every reported number has a measurement or an explicit explanation for its absence.
+  \item Secrets, sensitive URIs, and large runtime files are not stored in the LaTeX source.
+  \item The LaTeX build is clean, and every figure and table has a caption and an in-text reference.
+\end{itemize}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data model</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #fcfcfd;
+      --color-ink: #233444;
+      --color-muted: #526779;
+      --color-accent: #b45f06;
+      --font-sans: Arial, 'Helvetica Neue', sans-serif;
+      --font-serif: 'DejaVu Serif', Georgia, serif;
+      --font-mono: 'DejaVu Sans Mono', Consolas, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           margin: 0; padding: 0; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d11-data-model-title d11-data-model-desc">
+        <title id="d11-data-model-title">Data model</title>
+        <desc id="d11-data-model-desc">Users hold one role and department grants; departments own collections, collections contain videos, videos have keyframes and ASR segments, and each keyframe has one vector point per model and at most one detection record.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526779"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45f06"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5394"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#fcfcfd"/>
+<!-- zones -->
+<rect x="40" y="40" width="1200" height="208" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="52" y="44" width="160" height="12" rx="2" fill="#fcfcfd"/>
+<text x="132" y="53" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">ACCESS CONTROL · MONGODB</text>
+<rect x="40" y="272" width="1200" height="368" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="240" y="276" width="196" height="12" rx="2" fill="#fcfcfd"/>
+<text x="338" y="285" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">MEDIA INDEX · MONGODB + QDRANT</text>
+<!-- connectors (drawn before nodes) -->
+<path d="M 264,112 L 352,112" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 592,112 L 680,112" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 920,112 L 1008,112" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 164,172 L 164,304" fill="none" stroke="#b45f06" stroke-width="1.4"/>
+<path d="M 264,344 L 352,344" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 552,344 L 640,344" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 880,344 L 968,344" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 452,422 L 452,462" fill="none" stroke="#526779" stroke-width="1"/>
+<path d="M 880,470 L 1084,470 Q 1092,470 1092,478 L 1092,498" fill="none" stroke="#526779" stroke-width="1"/>
+<!-- arrow labels -->
+<rect x="272" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="278" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="332" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="338" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="282" y="120" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="308" y="129" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">SCOPE OF</text>
+<rect x="600" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="606" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="660" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="666" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="612" y="120" width="48" height="12" rx="2" fill="#fcfcfd"/><text x="636" y="129" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">HELD BY</text>
+<rect x="928" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="934" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="988" y="94" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="994" y="103.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="938" y="120" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="964" y="129" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">HAS ROLE</text>
+<rect x="176" y="178" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="182" y="187.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="176" y="286" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="182" y="295.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="124" y="232" width="32" height="12" rx="2" fill="#fcfcfd"/><text x="140" y="241" fill="#b45f06" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">OWNS</text>
+<rect x="272" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="278" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="332" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="338" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="282" y="352" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="308" y="361" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">CONTAINS</text>
+<rect x="560" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="566" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="620" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="626" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="582" y="352" width="28" height="12" rx="2" fill="#fcfcfd"/><text x="596" y="361" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">HAS</text>
+<rect x="888" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="894" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="948" y="326" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="954" y="335.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="890" y="352" width="68" height="12" rx="2" fill="#fcfcfd"/><text x="924" y="361" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">EMBEDDED AS</text>
+<rect x="464" y="428" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="470" y="437.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="464" y="444" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="470" y="453.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">N</text>
+<rect x="380" y="436" width="64" height="12" rx="2" fill="#fcfcfd"/><text x="412" y="445" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">TRANSCRIPT</text>
+<rect x="888" y="452" width="12" height="12" rx="2" fill="#fcfcfd"/><text x="894" y="461.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">1</text>
+<rect x="1100" y="480" width="32" height="12" rx="2" fill="#fcfcfd"/><text x="1116" y="489.5" fill="#233444" font-size="9" font-weight="600" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">0..1</text>
+<rect x="954" y="478" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="980" y="487" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">DETECTED</text>
+<!-- nodes -->
+<rect x="64" y="72" width="200" height="100" rx="6" fill="#fcfcfd"/>
+<rect x="64" y="72" width="200" height="100" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="64.5" y="72.5" width="199" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="64.5" y="100" width="199" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="64" y1="108" x2="264" y2="108" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="76" y="86" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="76" y="101" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">Department</text>
+<text x="76" y="124" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># id</text>
+<text x="252" y="124" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="76" y="142" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">name</text>
+<text x="252" y="142" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="76" y="160" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">description</text>
+<text x="252" y="160" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">text</text>
+<rect x="352" y="72" width="240" height="118" rx="6" fill="#fcfcfd"/>
+<rect x="352" y="72" width="240" height="118" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="352.5" y="72.5" width="239" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="352.5" y="100" width="239" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="352" y1="108" x2="592" y2="108" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="364" y="86" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="364" y="101" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">DepartmentGrant</text>
+<text x="364" y="124" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># username</text>
+<text x="580" y="124" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">→ User</text>
+<text x="364" y="142" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># department_id</text>
+<text x="580" y="142" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">→ Dept</text>
+<text x="364" y="160" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">granted_by</text>
+<text x="580" y="160" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">username</text>
+<text x="364" y="178" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">granted_at</text>
+<text x="580" y="178" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">datetime</text>
+<rect x="680" y="72" width="240" height="154" rx="6" fill="#fcfcfd"/>
+<rect x="680" y="72" width="240" height="154" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="680.5" y="72.5" width="239" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="680.5" y="100" width="239" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="680" y1="108" x2="920" y2="108" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="692" y="86" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="692" y="101" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">User</text>
+<text x="692" y="124" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># username</text>
+<text x="908" y="124" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="692" y="142" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">password_hash</text>
+<text x="908" y="142" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">bcrypt</text>
+<text x="692" y="160" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">display_name</text>
+<text x="908" y="160" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="692" y="178" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">→ role</text>
+<text x="908" y="178" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">enum</text>
+<text x="692" y="196" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">status</text>
+<text x="908" y="196" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">enum</text>
+<text x="692" y="214" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">last_login_at</text>
+<text x="908" y="214" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">datetime</text>
+<rect x="1008" y="72" width="208" height="136" rx="6" fill="#fcfcfd"/>
+<rect x="1008" y="72" width="208" height="136" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="1008.5" y="72.5" width="207" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="1008.5" y="100" width="207" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="1008" y1="108" x2="1216" y2="108" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="1020" y="86" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="1020" y="101" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">Role</text>
+<text x="1020" y="124" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># name</text>
+<text x="1204" y="124" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">enum</text>
+<text x="1020" y="142" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">permissions</text>
+<text x="1204" y="142" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string[]</text>
+<text x="1020" y="160" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">· department_user</text>
+<text x="1020" y="178" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">· archive_manager</text>
+<text x="1020" y="196" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">· administrator</text>
+<rect x="64" y="304" width="200" height="190" rx="6" fill="#fcfcfd"/>
+<rect x="64" y="304" width="200" height="190" rx="6" fill="rgba(180,95,6,0.08)" stroke="#b45f06" stroke-width="1"/>
+<rect x="64.5" y="304.5" width="199" height="35.5" rx="6" fill="rgba(180,95,6,0.10)"/>
+<rect x="64.5" y="332" width="199" height="8" fill="rgba(180,95,6,0.10)"/>
+<line x1="64" y1="340" x2="264" y2="340" stroke="rgba(180,95,6,0.40)" stroke-width="1"/>
+<text x="76" y="318" fill="#b45f06" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY · SCOPE UNIT</text>
+<text x="76" y="333" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">Collection</text>
+<text x="76" y="356" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># id</text>
+<text x="252" y="356" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">e.g. L21</text>
+<text x="76" y="374" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">→ department_id</text>
+<text x="252" y="374" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="76" y="392" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">state</text>
+<text x="252" y="392" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">enum (5)</text>
+<text x="76" y="410" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">version</text>
+<text x="252" y="410" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<text x="76" y="428" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">modes</text>
+<text x="252" y="428" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string[]</text>
+<text x="76" y="446" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">models</text>
+<text x="252" y="446" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string[]</text>
+<text x="76" y="464" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">video_ids</text>
+<text x="252" y="464" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string[]</text>
+<text x="76" y="482" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">published_at</text>
+<text x="252" y="482" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">datetime</text>
+<rect x="352" y="304" width="200" height="118" rx="6" fill="#fcfcfd"/>
+<rect x="352" y="304" width="200" height="118" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="352.5" y="304.5" width="199" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="352.5" y="332" width="199" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="352" y1="340" x2="552" y2="340" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="364" y="318" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY · LOGICAL</text>
+<text x="364" y="333" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">Video</text>
+<text x="364" y="356" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># video_id</text>
+<text x="540" y="356" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="364" y="374" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">→ collection</text>
+<text x="540" y="374" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">id prefix</text>
+<text x="364" y="392" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">fps</text>
+<text x="540" y="392" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">float</text>
+<text x="364" y="410" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">video_url</text>
+<text x="540" y="410" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<rect x="640" y="304" width="240" height="190" rx="6" fill="#fcfcfd"/>
+<rect x="640" y="304" width="240" height="190" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="640.5" y="304.5" width="239" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="640.5" y="332" width="239" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="640" y1="340" x2="880" y2="340" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="652" y="318" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY · OCR_METADATA</text>
+<text x="652" y="333" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">Keyframe</text>
+<text x="652" y="356" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># video_id</text>
+<text x="868" y="356" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="652" y="374" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># frame_id</text>
+<text x="868" y="374" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<text x="652" y="392" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">keyframe_order</text>
+<text x="868" y="392" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<text x="652" y="410" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">frame_stamp</text>
+<text x="868" y="410" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">seconds</text>
+<text x="652" y="428" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">path</text>
+<text x="868" y="428" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="652" y="446" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">ocr_text</text>
+<text x="868" y="446" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">text</text>
+<text x="652" y="464" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">caption</text>
+<text x="868" y="464" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">text</text>
+<text x="652" y="482" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">collection_id</text>
+<text x="868" y="482" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<rect x="968" y="304" width="248" height="154" rx="6" fill="#fcfcfd"/>
+<rect x="968" y="304" width="248" height="154" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="968.5" y="304.5" width="247" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="968.5" y="332" width="247" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="968" y1="340" x2="1216" y2="340" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="980" y="318" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">QDRANT POINT</text>
+<text x="980" y="333" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">VectorPoint</text>
+<text x="980" y="356" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># id</text>
+<text x="1204" y="356" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">global index</text>
+<text x="980" y="374" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">collection</text>
+<text x="1204" y="374" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">beit3|jina|pe</text>
+<text x="980" y="392" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">vector</text>
+<text x="1204" y="392" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">float[d]</text>
+<text x="980" y="410" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">payload.video_id</text>
+<text x="1204" y="410" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="980" y="428" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">payload.frame_id</text>
+<text x="1204" y="428" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<text x="980" y="446" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">payload.path</text>
+<text x="1204" y="446" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<rect x="352" y="462" width="200" height="136" rx="6" fill="#fcfcfd"/>
+<rect x="352" y="462" width="200" height="136" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="352.5" y="462.5" width="199" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="352.5" y="490" width="199" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="352" y1="498" x2="552" y2="498" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="364" y="476" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="364" y="491" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">ASRSegment</text>
+<text x="364" y="514" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># id</text>
+<text x="540" y="514" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="364" y="532" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">→ video_id</text>
+<text x="540" y="532" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">string</text>
+<text x="364" y="550" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">t_start · t_end</text>
+<text x="540" y="550" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">sec</text>
+<text x="364" y="568" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">frame_start · end</text>
+<text x="540" y="568" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<text x="364" y="586" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">text</text>
+<text x="540" y="586" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">text</text>
+<rect x="968" y="498" width="248" height="118" rx="6" fill="#fcfcfd"/>
+<rect x="968" y="498" width="248" height="118" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<rect x="968.5" y="498.5" width="247" height="35.5" rx="6" fill="rgba(35,52,68,0.05)"/>
+<rect x="968.5" y="526" width="247" height="8" fill="rgba(35,52,68,0.05)"/>
+<line x1="968" y1="534" x2="1216" y2="534" stroke="rgba(35,52,68,0.22)" stroke-width="1"/>
+<text x="980" y="512" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" letter-spacing="0.14em">ENTITY</text>
+<text x="980" y="527" fill="#233444" font-size="13" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif">DetectionRecord</text>
+<text x="980" y="550" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace"># video_id, frame_id</text>
+<text x="1204" y="550" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">key</text>
+<text x="980" y="568" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">counts</text>
+<text x="1204" y="568" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">map</text>
+<text x="980" y="586" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">dets</text>
+<text x="1204" y="586" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">object[]</text>
+<text x="980" y="604" fill="#233444" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace">vehicle_count</text>
+<text x="1204" y="604" fill="#526779" font-size="10" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="end">int</text>
+<!-- legend / notes -->
+<text x="640" y="534" fill="#526779" font-size="11" font-style="italic" font-family="'DejaVu Serif', Georgia, serif" text-anchor="start">Joins across stores use (video_id, frame_id),</text>
+<text x="640" y="548" fill="#526779" font-size="11" font-style="italic" font-family="'DejaVu Serif', Georgia, serif" text-anchor="start">never the Qdrant index; a collection is the</text>
+<text x="640" y="562" fill="#526779" font-size="11" font-style="italic" font-family="'DejaVu Serif', Georgia, serif" text-anchor="start">video_id prefix (L21_V001 → L21).</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

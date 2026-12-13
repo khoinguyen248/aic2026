@@ -1,0 +1,301 @@
+\chapter{Survey of Existing Systems}
+\label{ch:market}
+
+This chapter surveys four commercial products that analyse or search video:
+Google Cloud Video Intelligence, Azure AI Video Indexer, Amazon Rekognition
+Video, and TwelveLabs. It then briefly reviews research systems for
+interactive video retrieval. The goal is to learn how existing products
+handle multimodal evidence, timestamp localization, ordered events, and
+access control, and to derive from the gaps the requirements for the system
+developed in this project.
+
+\section{Comparison criteria}
+
+Each product is examined against the needs of an organizational video
+archive:
+
+\begin{itemize}
+  \item \textbf{Query form:} feature-specific API calls, keywords,
+  natural-language text, images, or combinations.
+  \item \textbf{Evidence types:} labels and objects, on-screen text, speech,
+  scenes and shots, faces, colours.
+  \item \textbf{Localization:} whether results identify a video, a time range,
+  a frame, or a keyframe.
+  \item \textbf{Ordered events:} whether a user can ask for several events in a
+  required order within one video.
+  \item \textbf{Review workflow:} whether a ready-made interface exists to
+  inspect results and play the video at the matching time.
+  \item \textbf{Access model:} whether access can be restricted per user and
+  per department or collection.
+  \item \textbf{Deployment and cost:} cloud-only or self-hosted; pricing model.
+\end{itemize}
+
+The descriptions summarize the vendors' public documentation. When the
+documentation does not mention a capability, it is marked as ``not
+documented'' rather than ``unsupported''.
+
+\section{Google Cloud Video Intelligence}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/market_google_vi.png}{0.85\linewidth}{Example label
+annotation response from the official documentation.}
+\caption[Google Cloud Video Intelligence annotation results]{Google Cloud Video
+Intelligence returns each label with time segments and a confidence score
+(example response from the official documentation \cite{googleVILabelsDoc})}
+\label{fig:market-google}
+\end{figure}
+
+\subsection{Overview}
+Google Cloud Video Intelligence is a developer API that extracts structured
+annotations from stored video. Its features include label detection, shot
+change detection, object tracking, text detection (OCR), speech
+transcription, explicit-content detection, and person and face detection
+\cite{googleVIOverview,googleVIFeatures}. Text detection returns each detected
+string with time segments and bounding boxes on the frames where it appears
+\cite{googleVIText}.
+
+\subsection{Strengths}
+\begin{itemize}
+  \item Broad set of annotation features from one API.
+  \item Precise temporal localization: every annotation carries time offsets
+  and, for objects and text, per-frame bounding boxes.
+  \item Fully managed and scalable; no GPU infrastructure is required.
+\end{itemize}
+
+\subsection{Limitations for an organizational archive}
+\begin{itemize}
+  \item It is an \emph{annotation} service, not a search product. The
+  application must store annotations, build its own search index, and
+  provide the user interface.
+  \item There is no natural-language scene search over the archive and no
+  ordered-event query.
+  \item Cloud IAM controls who may call the API, not which internal user may
+  see which video; department policies must be built by the application.
+  \item Videos must be uploaded to Google Cloud, which may conflict with the
+  data-residency rules of a media organization.
+\end{itemize}
+
+\section{Azure AI Video Indexer}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/market_azure_vi.png}{0.85\linewidth}{Azure AI Video
+Indexer interface from the official product page.}
+\caption[Azure AI Video Indexer insights and player]{Azure AI Video Indexer
+shows the player next to an insights pane (people, topics, labels) with a
+timeline for each insight (image from the official product page
+\cite{azureVIProduct})}
+\label{fig:market-azure}
+\end{figure}
+
+\subsection{Overview}
+Azure AI Video Indexer analyses the audio and visual content of a video and
+produces \emph{insights}: transcripts and translations, OCR, labels, objects,
+faces, named entities, topics, scenes, shots, and keyframes. Every insight
+instance carries the time ranges in which it occurs \cite{azureVIInsights}.
+A web portal lets users search across the library and jump to the matching
+moment in an embedded player \cite{azureVISearch}; the same player and
+insights can be embedded in other applications as widgets
+\cite{azureVIWidgets}.
+
+\subsection{Strengths}
+\begin{itemize}
+  \item The closest commercial reference for a \emph{review workflow}:
+  search, insights, and synchronized playback are integrated.
+  \item Rich multimodal insights extracted automatically, including speech
+  and on-screen text.
+  \item Account-level roles (owner, contributor, reader) for collaboration
+  \cite{azureVIRBAC}.
+\end{itemize}
+
+\subsection{Limitations for an organizational archive}
+\begin{itemize}
+  \item Search is keyword and insight based; the documentation does not
+  describe free-form natural-language scene search comparable to embedding
+  retrieval.
+  \item No documented query for several events in a required order.
+  \item Roles apply to an account, not to departments inside it; separating
+  departments requires separate accounts or custom application logic.
+  \item Cloud-only service with per-minute indexing cost.
+\end{itemize}
+
+\section{Amazon Rekognition Video}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/market_aws_rekognition.png}{0.85\linewidth}{Example
+label detection response from the official documentation.}
+\caption[Amazon Rekognition Video analysis results]{Amazon Rekognition Video
+returns each label with a timestamp in milliseconds, a confidence score, and
+bounding boxes (example response from the official documentation
+\cite{awsRekognitionLabels})}
+\label{fig:market-aws}
+\end{figure}
+
+\subsection{Overview}
+Amazon Rekognition Video offers feature-specific APIs for stored video:
+label detection, text detection, face detection and search, person pathing,
+celebrity recognition, and segment detection (shots and technical cues).
+Analysis runs as asynchronous jobs: the caller starts a job, receives a
+completion notification, and fetches the results. Label and text results
+include confidence values, bounding boxes, and timestamps
+\cite{awsRekognitionLabels,awsRekognitionText}.
+
+\subsection{Strengths}
+\begin{itemize}
+  \item Scalable asynchronous processing integrated with S3 storage and
+  notification services.
+  \item Timestamped labels and text with confidence values that can feed a
+  custom index.
+  \item Fine-grained service permissions through AWS IAM
+  \cite{awsRekognitionIAM}.
+\end{itemize}
+
+\subsection{Limitations for an organizational archive}
+\begin{itemize}
+  \item Like Google's API, it is a building block: there is no search
+  interface, no natural-language retrieval, and no review workflow.
+  \item No speech transcription in the same API (a separate service is
+  needed) and no ordered-event query.
+  \item IAM protects the API, not individual archive items for end users.
+\end{itemize}
+
+\section{TwelveLabs}
+
+\begin{figure}[H]
+\centering
+\reportfig{Figures/market_twelvelabs.png}{0.85\linewidth}{TwelveLabs
+website: a natural-language question answered at a timestamp.}
+\caption[TwelveLabs natural-language video understanding]{TwelveLabs answers a
+natural-language question about a video with a timestamped result (image from
+the official website \cite{twelvelabsHome})}
+\label{fig:market-twelvelabs}
+\end{figure}
+
+\subsection{Overview}
+TwelveLabs provides video foundation models and a managed platform for
+semantic video search. Users index videos into an \emph{index} and then
+search it with natural-language text, an image, or both. The search can use
+visual and audio modalities, and results are returned as clips with start and
+end times and a relevance level \cite{twelvelabsSearch,twelvelabsModels}.
+The platform offers an API, SDKs, and a web Playground \cite{twelvelabsIndexes}.
+
+\subsection{Strengths}
+\begin{itemize}
+  \item The closest commercial reference for \emph{content-based}
+  retrieval: natural-language and image queries over video.
+  \item Returns localized clips rather than whole videos.
+  \item Video-native models that consider motion and audio, not only single
+  frames.
+\end{itemize}
+
+\subsection{Limitations for an organizational archive}
+\begin{itemize}
+  \item No documented ordered multi-event query; a sequence must be assembled
+  by the application from several searches.
+  \item Access is per index and per API key; per-user department policies
+  are the application's responsibility.
+  \item Closed models and cloud processing: the organization cannot inspect
+  or tune ranking and must upload its footage.
+\end{itemize}
+
+\section{Research systems for interactive video retrieval}
+
+Academic systems evaluated at the Video Browser Showdown (VBS) and similar
+benchmarks are the main source of techniques for interactive video search
+\cite{heller2022temporal}. VISIONE \cite{amato2024visione} combines several
+cross-modal feature extractors with object and colour metadata indexed as
+text. vitrivr \cite{rossetto2016vitrivr} is an open-source multimedia
+retrieval stack supporting sketch, text, and temporal queries. The 2025
+foundation system of our group \cite{vo2025enhanced} combines CLIP and BEiT-3
+retrieval, OCR, RRF, and
+cross-modal temporal retrieval.
+
+These systems are technically strong, but they are designed for expert
+operators in benchmark settings. They provide no user accounts, roles, or
+departmental separation, and they are not packaged as organizational
+products. The present project adopts their retrieval techniques while adding
+the organizational layer.
+
+\section{Overall comparison}
+
+Table~\ref{tab:market-features} compares the surveyed products with the
+system developed in this project. A check mark means the capability is
+documented and available out of the box; ``App'' means it can be built by an
+application on top of the product's API; a dash means it is not documented.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\setlength{\tabcolsep}{4pt}
+\caption{Feature comparison of surveyed products and the proposed system}
+\label{tab:market-features}
+\begin{tabularx}{\linewidth}{P{0.29\linewidth}*{5}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Capability} & \textbf{Google VI} & \textbf{Azure VI} & \textbf{AWS Rek.} &
+\textbf{Twelve\-Labs} & \textbf{This project}\\
+\midrule
+Natural-language scene search & -- & -- & -- & \checkmark & \checkmark\\
+Image (query-by-example) search & -- & -- & -- & \checkmark & \checkmark\\
+On-screen text (OCR) & \checkmark & \checkmark & \checkmark & partial & \checkmark\\
+Speech transcription & \checkmark & \checkmark & -- & \checkmark & \checkmark\\
+Object class and count & \checkmark & \checkmark & \checkmark & -- & --\\
+Spatial relation between objects & App & -- & App & -- & --\\
+Combining modalities in one query & App & partial & App & \checkmark & \checkmark\\
+Ordered multi-event query & -- & -- & -- & -- & \checkmark\\
+Timestamp navigation in a viewer & App & \checkmark & App & \checkmark & \checkmark\\
+Department-scoped access & App & App & App & App & \checkmark\\
+Self-hosted deployment & -- & -- & -- & -- & \checkmark\\
+Selectable / replaceable models & -- & -- & -- & -- & \checkmark\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Requirements derived from the survey}
+
+The survey shows that cloud services provide strong building blocks for
+annotation, and that Azure Video Indexer and TwelveLabs provide good reference
+workflows for review and natural-language search. However, none of the
+surveyed products offers, out of the box, an ordered multi-event query or a
+department-scoped archive, and all require uploading footage to a third-party
+cloud. Table~\ref{tab:market-gaps} turns each observed gap into a requirement
+of the proposed system (the requirement identifiers are defined in
+Chapter~\ref{ch:proposed-system}).
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Gaps identified in the survey and resulting requirements}
+\label{tab:market-gaps}
+\begin{tabularx}{\linewidth}{P{0.06\linewidth}XP{0.22\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Observed gap} & \textbf{Requirement}\\
+\midrule
+G1 & Annotation APIs return labels but no unified search over all evidence
+types. & FR-05--FR-08\\
+G2 & Keyword search cannot express visual descriptions; short queries are
+ambiguous. & FR-05, FR-07\\
+G3 & Results from different modalities must be combined manually. & FR-09,
+FR-10\\
+G4 & No product supports several events in a required order, especially
+when events are described by different modalities. & FR-11\\
+G5 & Users need to verify a result quickly at the exact moment. & FR-12,
+FR-13\\
+G6 & Access control protects the API, not individual archive items per
+department. & FR-14--FR-17\\
+G7 & Footage must be uploaded to a third-party cloud; models cannot be
+selected or replaced. & FR-01--FR-04, NFR-M2\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+Four commercial products and several research systems were surveyed.
+Annotation APIs (Google, AWS) extract timestamped evidence but leave search
+and review to the application; Azure Video Indexer offers an integrated review
+workflow; TwelveLabs offers natural-language video search. None of them
+supports cross-modal ordered-event queries or department-scoped access out of
+the box, and all are cloud services. These gaps define the requirements of
+the proposed system, which the next chapter specifies.

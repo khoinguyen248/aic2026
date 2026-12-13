@@ -10,7 +10,7 @@
                 <mxCell id="n5" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=none;spacing=8;rounded=0;" value="" vertex="1">
                     <mxGeometry height="1460" width="330" x="40" y="145" as="geometry"/>
                 </mxCell>
-                <mxCell id="n6" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#f4f6f8;spacing=8;rounded=0;fontStyle=1;" value="Operator" vertex="1">
+                <mxCell id="n6" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#f4f6f8;spacing=8;rounded=0;fontStyle=1;" value="Department user" vertex="1">
                     <mxGeometry height="45" width="330" x="40" y="145" as="geometry"/>
                 </mxCell>
                 <mxCell id="n7" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=none;spacing=8;rounded=0;" value="" vertex="1">
@@ -28,7 +28,7 @@
                 <mxCell id="n11" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=none;spacing=8;rounded=0;" value="" vertex="1">
                     <mxGeometry height="1460" width="320" x="1110" y="145" as="geometry"/>
                 </mxCell>
-                <mxCell id="n12" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#f4f6f8;spacing=8;rounded=0;fontStyle=1;" value="Media / DRES" vertex="1">
+                <mxCell id="n12" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#f4f6f8;spacing=8;rounded=0;fontStyle=1;" value="Media" vertex="1">
                     <mxGeometry height="45" width="320" x="1110" y="145" as="geometry"/>
                 </mxCell>
                 <mxCell id="n13" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#233444;spacing=8;ellipse;" value="" vertex="1">
@@ -43,7 +43,7 @@
                 <mxCell id="n16" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#fff4dc;spacing=8;rounded=1;arcSize=10;" value="Show input feedback" vertex="1">
                     <mxGeometry height="65" width="280" x="420" y="575" as="geometry"/>
                 </mxCell>
-                <mxCell id="n17" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#eaf1f8;spacing=8;rounded=1;arcSize=10;" value="Dispatch selected search&#xa;Visual · metadata · objects · TRAKE" vertex="1">
+                <mxCell id="n17" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#eaf1f8;spacing=8;rounded=1;arcSize=10;" value="Dispatch selected search&#xa;Visual · metadata · objects · ordered events" vertex="1">
                     <mxGeometry height="95" width="290" x="790" y="575" as="geometry"/>
                 </mxCell>
                 <mxCell id="n18" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#eaf1f8;spacing=8;rounded=1;arcSize=10;" value="Receive frames, segments&#xa;or ordered-event combinations" vertex="1">
@@ -61,7 +61,7 @@
                 <mxCell id="n22" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#eaf1f8;spacing=8;rounded=1;arcSize=10;" value="Choose a result&#xa;and inspect its context" vertex="1">
                     <mxGeometry height="85" width="245" x="85" y="1280" as="geometry"/>
                 </mxCell>
-                <mxCell id="n23" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#edf5f0;spacing=8;rounded=1;arcSize=10;" value="Load frame / open timestamp&#xa;or confirm a DRES submission" vertex="1">
+                <mxCell id="n23" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#233444;align=center;verticalAlign=middle;strokeColor=#526779;strokeWidth=1.35;fillColor=#edf5f0;spacing=8;rounded=1;arcSize=10;" value="Load frame / open video&#xa;at the stored timestamp" vertex="1">
                     <mxGeometry height="100" width="270" x="1135" y="1390" as="geometry"/>
                 </mxCell>
                 <mxCell id="e25" edge="1" parent="1" source="n13" style="html=0;fontFamily=Arial;fontSize=16;fontColor=#233444;strokeColor=#526779;strokeWidth=1.35;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;rounded=0;" target="n14" value="">

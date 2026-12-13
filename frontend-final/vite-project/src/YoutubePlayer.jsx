@@ -1,87 +1,27 @@
-import React from "react";
-import "./Infor.css";
-import { Button } from "antd";
+import { Modal } from 'antd'
 
-export default function YoutubePlayer({ url, close }) {
-  const embedUrl = getYouTubeEmbedUrl(url);
-
-  return (
-    <div className="overlay" style={{ zIndex: 9999 }}>
-      <div className="content" style={{ width: "840px", height: "660px" }}>
-        {embedUrl ? (
-          <>
-          <Button
-              style={{ alignSelf: "flex-end" }}
-              onClick={() => close(false)}
-            >
-              Close
-            </Button>
-          <iframe
-  width="100%"
-  height="100%"
-  src={embedUrl + "&autoplay=1&controls=1"}
-  title="YouTube video player"
-  frameBorder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-  allowFullScreen
-></iframe></>
-        
-        ) : (
-          <>
-            <Button
-              style={{ alignSelf: "flex-end" }}
-              onClick={() => close(false)}
-            >
-              Close
-            </Button>
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                background: "#000",
-                color: "#fff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "18px",
-                borderRadius: "8px",
-              }}
-            >
-              ⚠️ Cannot play video with this URL
-            </div></>
-
-
-        )}
-      </div>
-    </div>
-  );
+// Builds a YouTube embed URL that starts at the requested second, or null for other links.
+function embedUrl(url) {
+  if (!url) return null
+  const match = url.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]{11})/)
+  if (!match) return null
+  let start = 0
+  try {
+    const params = new URL(url).searchParams
+    start = parseInt(String(params.get('start') || params.get('t') || '0').replace('s', ''), 10) || 0
+  } catch { /* keep 0 */ }
+  return `https://www.youtube.com/embed/${match[1]}?autoplay=1&start=${start}`
 }
 
-
-function getYouTubeEmbedUrl(url) {
-  const regExp =
-    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  if (match && match[2].length === 11) {
-    const videoId = match[2];
-
-    // Lấy query params (t, start)
-    const urlObj = new URL(url);
-    let startTime = 0;
-
-    if (urlObj.searchParams.get("t")) {
-      // YouTube cho "t=242s" hoặc "t=242"
-      const t = urlObj.searchParams.get("t");
-      startTime = parseInt(t.replace("s", ""), 10);
-    }
-
-    if (urlObj.searchParams.get("start")) {
-      startTime = parseInt(urlObj.searchParams.get("start"), 10);
-    }
-
-    return `https://www.youtube.com/embed/${videoId}${
-      startTime ? `?start=${startTime}` : ""
-    }`;
-  }
-  return null;
+export default function YoutubePlayer({ url, title, onClose }) {
+  const src = embedUrl(url)
+  return (
+    <Modal open={!!url} onCancel={onClose} footer={null} width={960} title={title} destroyOnClose centered>
+      <div className="player-frame">
+        {src
+          ? <iframe src={src} title={title || 'Video player'} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+          : <div className="player-empty">This video's link cannot be played here.</div>}
+      </div>
+    </Modal>
+  )
 }

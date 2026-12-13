@@ -1,0 +1,744 @@
+\chapter{Analysis and Design}
+\label{ch:analysis-design}
+
+\section{Chapter overview}
+
+This chapter develops the requirements in
+Chapter~\ref{ch:proposed-system} into process models, interaction designs,
+retrieval methods, system architecture, data structures, and interface
+designs. The design uses keyframes and metadata prepared by the project
+team before deployment. It connects the retrieval capabilities to an
+authenticated workflow in which users search permitted collections,
+inspect evidence, and navigate to the relevant video timestamp.
+
+The chapter first describes collection preparation and the user search
+process. It then defines the retrieval solution and application contracts,
+followed by component, deployment, data, security, and interface designs.
+The figures provide specifications for the diagrams that accompany the
+design.
+
+\section{Analysis}
+
+\subsection{Collection preparation and publication}
+\label{sec:collection-preparation}
+
+Collection preparation is performed by the project team before a collection
+becomes available to application users. The input consists of prepared
+keyframes, video references, timestamps, visual representations, and
+available evidence metadata.
+
+The preparation process follows these steps:
+
+\begin{enumerate}
+  \item Register the collection and its source video identifiers.
+  \item Validate keyframe identifiers, source references, timestamps, and
+  associated media references.
+  \item Validate the visual representations against the selected model and
+  index configuration.
+  \item Validate available OCR, object, and optional evidence records.
+  \item Create or update the affected search indexes.
+  \item Record validation results and the retrieval modes available for
+  the collection.
+  \item Publish the validated collection for authorized search.
+\end{enumerate}
+
+The proposed lifecycle uses four preparation states. A collection is
+\texttt{Preparing} while records and indexes are assembled. It enters
+\texttt{Validating} when consistency checks run. A successfully validated
+collection becomes \texttt{Ready}, while an unsuccessful preparation is
+recorded as \texttt{Failed} with actionable diagnostics.
+
+Semantic search requires valid visual representations and resolvable
+keyframe references. Missing OCR or object metadata makes the corresponding
+mode unavailable for that collection. The interface obtains mode
+availability from the published collection configuration.
+
+An update creates a revised collection version. Changes to keyframes,
+visual representations, or evidence trigger validation of the affected
+indexes. The previous ready version remains available until the revised
+version passes validation and is published.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Activity diagram for RET-01. Show prepared data input, validation,
+index updates, mode availability, publication, and failure handling.
+}
+\caption{Collection preparation and publication workflow}
+\label{fig:activity-ingestion}
+\end{figure}
+
+\subsection{Search and inspection process}
+
+The search process begins when an authenticated user selects an accessible
+collection. The interface presents the retrieval modes available for that
+collection. The user enters a visual description, text cue, object
+condition, or ordered event query.
+
+The backend validates the query and resolves the user's permitted resource
+scope. Retrieval operates within that scope. The interface then presents
+keyframes, optional evidence intervals, or ordered event sequences.
+
+A user can inspect a result, request available neighboring keyframes, and
+open permitted media at the stored timestamp. The application checks access
+again when serving evidence or media.
+
+The workflow includes explicit outcomes for invalid input, unavailable
+modes, denied access, no matches, and service failures. Query context remains
+available so that the user can revise or retry a request.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D02. Show authentication, authorized collection selection,
+mode availability, validation, retrieval, inspection, media access,
+and alternative outcomes.
+}
+\caption{Search and inspection workflow}
+\label{fig:activity-search}
+\end{figure}
+
+\subsection{Interaction modeling}
+
+The interaction designs use common responsibilities for input validation,
+authorization, retrieval, metadata resolution, and media access. Each
+sequence preserves the video and time references needed by the next
+interaction.
+
+\subsubsection{Semantic retrieval}
+
+For UC-01, the interface submits a visual description and collection
+reference. The backend validates the input and establishes the permitted
+search scope. A compatible text encoder produces the query vector, and the
+visual index returns ranked keyframe candidates within that scope.
+
+The backend resolves the candidate identifiers and returns valid keyframe
+references with timestamps. Image search, when enabled, follows the same
+retrieval contract using a compatible image encoder.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D03. Show query validation, authorization, compatible encoding,
+scoped vector search, reference resolution, and ranked results.
+Represent image queries as an optional alternative.
+}
+\caption{Semantic retrieval interaction}
+\label{fig:sequence-visual}
+\end{figure}
+
+\subsubsection{Evidence retrieval}
+
+For UC-02, the backend verifies that the requested evidence mode is available
+for the collection. OCR search retrieves recognized text associated with
+keyframes. Optional caption search returns the frame or segment described
+by the caption. Optional ASR search returns transcript intervals.
+
+Results preserve their original meaning. An ASR interval may be expanded
+into keyframes for inspection using the interval boundaries.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D04. Show scoped OCR retrieval, optional ASR and caption
+alternatives, frame or interval responses, and distinct unavailable,
+empty, and failed outcomes.
+}
+\caption{Textual evidence retrieval interaction}
+\label{fig:sequence-metadata}
+\end{figure}
+
+\subsubsection{Hybrid and object filtering}
+
+For UC-03, the orchestration component first retrieves semantic candidates.
+It applies each selected text filter to those candidates and retains their
+intersection. The relative semantic order is preserved.
+
+If a required filter fails, the operation returns a failure outcome. If
+all selected filters succeed and the intersection is empty, the operation
+returns a no-match result.
+
+UC-04 supports object search across the authorized collection or explicit
+refinement of an existing candidate list. Object refinement preserves the
+relative order of retained candidates.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D05. Show semantic candidates, enabled OCR and optional ASR
+filters, intersection, preserved order, explicit filter failure,
+and separately selected object refinement.
+}
+\caption{Hybrid and object-filtering interactions}
+\label{fig:sequence-hybrid}
+\end{figure}
+
+\subsubsection{Ordered-event retrieval}
+
+For UC-05, the backend validates the ordered events, available evidence
+types, and any maximum temporal gap. Candidate generation finds relevant
+moments for each event within the authorized scope. Temporal alignment
+selects feasible sequences within individual videos.
+
+Each result contains one moment per event, the source video, and the
+corresponding timestamps. The interface presents the selected moments in
+query order for inspection.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D06. Show event validation, scoped candidate generation,
+evidence lookup, same-video temporal alignment, sequence ranking,
+and result inspection. Include invalid, unavailable, empty, and
+failed branches.
+}
+\caption{Ordered-event retrieval interaction}
+\label{fig:sequence-temporal}
+\end{figure}
+
+\subsubsection{Result inspection and media access}
+
+For UC-06, the backend checks access and resolves the selected video and
+keyframe references. It retrieves available evidence and neighboring
+keyframes from the same video.
+
+For UC-07, the media component verifies the requested resource scope and
+resolves the protected image or video. Video navigation uses the stored
+timestamp. Missing media and denied requests produce distinct outcomes.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D07. Show authorization for evidence, neighboring keyframes,
+and media. Preserve video identity and stored timestamps on every
+successful path.
+}
+\caption{Result inspection and protected media interaction}
+\label{fig:sequence-inspection}
+\end{figure}
+
+\section{Technology solution}
+
+\subsection{Retrieval technology selection}
+
+The proposed solution uses a multimodal encoder for visual descriptions
+and keyframes, a vector index for semantic candidates, and a metadata store
+for textual and object evidence.
+
+CLIP provides a technical reference for aligned image and text
+representations \cite{radford2021clip}. The 2025 foundation system provides
+a reference for integrating semantic, OCR, object, and temporal retrieval
+into one search workflow \cite{vo2025enhanced}.
+
+The encoder used for queries must be compatible with the representations
+stored for the collection. Model identity, embedding dimension,
+normalization, and distance configuration are recorded with the index
+version. Replacing the encoder requires a compatible collection or
+regeneration of the affected representations.
+
+Qdrant is proposed for vector indexing, while MongoDB is proposed for
+evidence metadata. Final versions, index settings, and resource requirements
+shall be recorded as
+\placeholder{selected model and checkpoint, vector dimension, distance
+configuration, database versions, and index settings}.
+
+\subsection{Application technology selection}
+
+Python and Flask provide the proposed backend environment for request
+handling and retrieval orchestration. React and Vite provide the browser
+interface and frontend build process.
+
+The backend coordinates retrieval operations and applies access policy.
+The interface manages query entry, result presentation, pagination,
+inspection, and user feedback. A media component resolves protected image
+and video requests after authorization.
+
+The application obtains configuration from the deployment environment.
+Configuration includes service locations, model assets, collection
+references, media roots, and enabled optional capabilities.
+
+\subsection{API and integration design}
+\label{sec:api-integration-design}
+
+The API design defines contracts for each operation before selecting final
+route names. Table~\ref{tab:api-contract} identifies the main contracts.
+
+\begin{table}[htbp]
+\centering
+\caption{Proposed API operation contracts}
+\label{tab:api-contract}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}XX@{}}
+\toprule
+\textbf{Operation} & \textbf{Input} & \textbf{Output}\\
+\midrule
+List collections &
+Authenticated user context. &
+Accessible collections and available retrieval modes.\\
+Semantic search &
+Collection, visual description, and result limit. &
+Ranked keyframes with video and timestamp references.\\
+Evidence search &
+Collection, evidence mode, and query conditions. &
+Matching frames or temporal intervals.\\
+Hybrid search &
+Semantic query and selected evidence conditions. &
+Filtered candidates in relative semantic order.\\
+Ordered-event search &
+Ordered cues and optional maximum gap. &
+Ranked same-video event sequences and timestamps.\\
+Inspect result &
+Video and frame or interval reference. &
+Available evidence and neighboring keyframes.\\
+Access media &
+Protected resource reference and requested time. &
+Authorized image or video response.\\
+Manage assignments &
+Administrative action and validated assignment data. &
+Accepted update or validation outcome.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Time fields use explicit units. Keyframe results contain a source video
+identifier, frame identifier, and timestamp in seconds. Interval results
+contain start and end times. Sequence results contain an ordered list of
+event references.
+
+The response contract identifies success, no matches, invalid input,
+unavailable capability, denied access, missing media, and dependency failure.
+Errors include an actionable message and preserve the query context.
+Detailed diagnostic information is recorded in application logs.
+
+\section{Retrieval design}
+\label{sec:retrieval-method-design}
+
+\subsection{Semantic candidate generation}
+
+Let $q$ denote a visual description and $f$ an indexed keyframe.
+Compatible text and image encoders produce normalized representations.
+The proposed semantic score is cosine similarity,
+
+\[
+s_v(q,f)=
+\frac{\phi_t(q)^\top\phi_v(f)}
+{\|\phi_t(q)\|\,\|\phi_v(f)\|}.
+\]
+
+The vector index retrieves the first $K$ candidates from the permitted
+resource scope. Candidate references are validated before presentation.
+The selected model and index configuration determine the practical
+encoding and search operations.
+
+The design uses collection ownership or resource identifiers in the
+retrieval scope. Protected candidates are excluded before the ranked
+result set is returned to the user.
+
+\subsection{Textual and object evidence}
+
+OCR search matches a cue against indexed recognized text and returns
+associated keyframes. The matching configuration defines normalization and
+any tolerance for recognition errors. The selected settings shall be
+documented with the collection.
+
+Object search evaluates supported class and count conditions. For a class
+$c$ and requested minimum count $m$, a frame satisfies the condition when
+its recorded count obeys $\operatorname{count}_f(c)\geq m$. Multiple selected
+conditions must all hold.
+
+Optional ASR search retrieves transcript intervals. A keyframe is associated
+with an interval when its timestamp falls within that interval. Optional
+caption and spatial queries require their corresponding prepared evidence.
+
+\subsection{Hybrid filtering}
+
+Let
+$C=\langle f_1,f_2,\ldots,f_K\rangle$
+be the ranked semantic candidates. Each selected filter defines a set
+$M_j$ of candidates supported by the requested evidence. The result is the
+ordered subsequence
+
+\[
+R=\left\langle f\in C \ \middle|\ 
+f\in\bigcap_{j\in J}M_j \right\rangle,
+\]
+
+where $J$ contains the selected filters.
+
+The operation preserves the order inherited from $C$. When no filter is
+selected, the semantic candidates are returned directly. An unavailable
+filter requires the user to revise the query. An execution failure
+terminates the hybrid operation with a failure outcome.
+
+\subsection{Ordered-event retrieval}
+\label{sec:ordered-event-design}
+
+An ordered query is represented by
+$Q=\langle q_1,\ldots,q_N\rangle$, where $N\geq 2$. Each event may contain
+a visual description, an OCR cue, or both. An ASR cue may be used when
+the optional speech capability is enabled and the collection contains
+indexed transcripts.
+
+The proposed workflow has three stages: candidate-video discovery,
+within-video event localization, and valid-sequence construction. All
+stages operate within the user's authorized resource scope.
+
+\subsubsection{Candidate-video discovery}
+
+For each event with a visual description, the system retrieves a bounded
+list of semantic keyframe candidates. Candidates are grouped by source
+video. Let
+$I=\langle i_1,\ldots,i_m\rangle$
+be the indices of visually described events in query order, and let
+$C_{i_k}(V)$ be their candidate sets in video $V$.
+
+Dynamic programming assigns a coarse visual score to videos that have
+an ordered path through these candidate sets. The first layer is
+initialized by $D_1(f)=s_{i_1}(f)$, where $s_i(f)$ is the visual
+similarity between event $i$ and frame $f$. Later layers use
+
+\[
+D_k(f)=s_{i_k}(f)+
+\max_{\substack{
+g\in C_{i_{k-1}}(V)\\
+t(g)<t(f)
+}}
+D_{k-1}(g).
+\]
+
+A state without a reachable predecessor is infeasible. The coarse video
+score is the highest reachable value in the final layer. This score
+supports video selection using the visually described events.
+
+OCR matches and optional ASR matches contribute additional candidate
+videos. This allows a video to enter the localization stage when textual
+evidence is informative but visual candidate coverage is weak. A query
+containing only textual event cues uses this evidence-based discovery
+path.
+
+Candidate limits and any bounded expansion of the initial search are
+configuration parameters. The final sequence stage evaluates all events
+and applies the requested temporal gap.
+
+\subsubsection{Within-video event localization}
+
+For each selected video, the system constructs a bounded candidate set
+for every event. Visually described events use semantic retrieval within
+that video. OCR-only events use keyframes associated with matching
+recognized text. Optional ASR-only events use indexed keyframes whose
+timestamps fall within matching transcript intervals.
+
+Chronological hints may guide candidate retrieval, but the final
+sequence check determines validity. Every candidate retains its source
+video, frame identifier, timestamp, and available evidence.
+
+When an event combines a visual description with textual cues, textual
+evidence can increase the priority of supported candidates. Matching
+OCR keyframes may also supplement the candidate set. This adjustment
+is a retrieval heuristic whose score weights and temporal tolerance
+shall be documented.
+
+In this design, textual cues supplement the ranking of a visually
+described event. For a text-only event, they provide the candidate
+locations themselves. The interface shall expose the available
+evidence so that users can inspect the selected moments.
+
+\subsubsection{Sequence construction and ranking}
+
+Nearby candidates for the same event may be suppressed to reduce
+redundant alternatives. The system then constructs combinations
+containing one candidate per event within a selected video.
+
+A sequence $F=\langle f_1,\ldots,f_N\rangle$ is valid when
+
+\[
+t(f_1)<t(f_2)<\cdots<t(f_N),
+\]
+
+and, when a maximum gap $\Delta$ is supplied,
+
+\[
+t(f_{i+1})-t(f_i)\leq\Delta,
+\qquad i=1,\ldots,N-1.
+\]
+
+Timestamps and $\Delta$ use seconds. A missing temporal reference
+produces a data-validation outcome before gap-constrained retrieval.
+
+For the retained candidates of event $i$, the system can normalize
+event scores using
+
+\[
+p_i(f)=
+\frac{\exp(s_i(f))}
+{\sum_{g\in C_i(V)}\exp(s_i(g))}.
+\]
+
+Valid combinations within video $V$ are ranked using
+
+\[
+S(F\mid V)=\prod_{i=1}^{N}p_i(f_i).
+\]
+
+These normalized weights support ranking among the retained candidates
+and do not represent calibrated probabilities of event correctness.
+Candidate budgets and result limits bound the number of combinations.
+The design shall specify how result limits are distributed across
+candidate videos. Coarse visual scores and evidence-based discovery
+priorities shall retain their documented meanings.
+
+The result contains the source video and an ordered timestamped
+reference for every event. The interface presents sequences for
+inspection and distinguishes no feasible sequence from invalid input,
+unavailable evidence, and retrieval failure.
+
+\subsubsection{Parameters and limitations}
+
+The design parameters include the semantic candidate limit, selected
+video limit, candidates per event, evidence-adjustment settings,
+duplicate-suppression tolerance, and returned sequence limit. Their
+values shall be recorded as
+\placeholder{the selected temporal-retrieval configuration}.
+
+Candidate truncation may remove relevant moments before alignment.
+Text-recognition errors may affect discovery and localization.
+Evaluation shall therefore consider candidate coverage, event
+relevance, same-video validity, chronological order, and compliance
+with the requested gap.
+\section{System design}
+
+\subsection{System architecture}
+
+The proposed architecture contains a browser interface, an application API,
+retrieval services, evidence storage, access-policy storage, and protected
+media delivery.
+
+The API validates requests and obtains the authorized resource scope.
+Retrieval components use that scope when searching indexes or metadata.
+The media boundary checks permission before serving a keyframe or video.
+Stable identifiers connect these responsibilities.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D09. Show the interface, API and orchestration, authentication,
+authorization, retrieval, metadata, policy records, and protected media.
+}
+\caption{Proposed system architecture}
+\label{fig:component-architecture}
+\end{figure}
+
+\subsection{Deployment design}
+
+The proposed development deployment uses Docker Compose to coordinate the
+frontend gateway, backend application, vector index, metadata database,
+and media service. Persistent storage holds indexes, metadata, and prepared
+media assets.
+
+The browser accesses the application through the gateway. Database and
+retrieval connections use the internal service network. Protected media
+delivery passes through an authorization boundary, including direct media
+requests.
+
+Deployment configuration records model assets, enabled modes, published
+collection versions, persistent volumes, and service readiness checks.
+A readiness check verifies the dependencies needed for an operation.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D10. Show the browser entry point, gateway, internal services,
+authorization boundary, and persistent storage for prepared data.
+}
+\caption{Proposed deployment topology}
+\label{fig:deployment}
+\end{figure}
+
+\subsection{Database design}
+\label{sec:retrieval-data-design}
+
+The logical data model connects collection ownership, video identity,
+keyframes, evidence, and access assignments.
+
+\begin{itemize}
+  \item A collection contains videos and records its published version,
+  readiness, and available retrieval modes.
+  \item A video has multiple keyframes and an associated resource scope.
+  \item A keyframe is uniquely identified by its video and frame identifiers
+  and has a timestamp.
+  \item A keyframe can have visual representations associated with different
+  model and index versions.
+  \item OCR and object records refer to a keyframe.
+  \item Optional ASR segments refer to a video and a time interval.
+  \item User, role, department, and grant records determine permitted
+  operations and accessible resources.
+\end{itemize}
+
+Preparation validates duplicate identifiers and conflicting records.
+Publishing an update identifies the collection and index versions used
+together. The physical schema shall define indexes for identity lookup,
+evidence search, and access-scope filtering.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D11. Show Collection, Video, Keyframe, visual representations,
+evidence records, and their connection to User, Role, Department,
+and Resource Grant. State cardinalities and optional relationships.
+}
+\caption{Logical data model}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Detailed internal design}
+
+Table~\ref{tab:module-design} defines the main contracts used by the
+application and retrieval components.
+
+\begin{table}[htbp]
+\centering
+\caption{Internal component contracts}
+\label{tab:module-design}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility}\\
+\midrule
+Collection registry &
+Resolve published versions, readiness, ownership, and mode availability.\\
+Query validator &
+Validate mode-specific evidence and temporal parameters.\\
+Policy evaluator &
+Resolve identity, action permission, and resource scope.\\
+Retrieval orchestrator &
+Dispatch retrieval and filtering within the permitted scope.\\
+Temporal aligner &
+Construct feasible event sequences from per-event candidates.\\
+Evidence resolver &
+Join keyframes to textual, object, and interval evidence.\\
+Media resolver &
+Resolve authorized media and the stored playback position.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Security design}
+\label{sec:proposed-security-design}
+
+\subsubsection{Authentication and session lifecycle}
+
+The backend verifies identity and account status at sign-in and establishes
+an authenticated session for an enabled account. Protected requests resolve
+that session. Sign-out and expiry invalidate access through the session.
+
+The detailed design shall specify
+\placeholder{identity mechanism, session transport, expiry, and revocation
+rules}.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D12. Show sign-in, account validation, session establishment,
+protected requests, expiry, and sign-out invalidation.
+}
+\caption{Authentication and session lifecycle}
+\label{fig:sequence-internal-auth}
+\end{figure}
+
+\subsubsection{Account and assignment administration}
+
+The administration workflow checks permission before validating a requested
+account or assignment change. Accepted updates are persisted consistently
+and take effect in subsequent access decisions. Invalid or unauthorized
+updates preserve the prior policy state.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+New sequence. Show administrative permission checks, validation,
+consistent persistence, and subsequent use of updated assignments.
+Include invalid and unauthorized changes.
+}
+\caption{Account and assignment administration}
+\label{fig:sequence-administration}
+\end{figure}
+
+\subsubsection{Resource authorization}
+
+For each protected operation, the policy evaluator combines the user's
+permitted action with resource assignments. Search receives a constrained
+scope. Evidence and media requests evaluate the selected resource directly.
+
+If identity or the required policy decision cannot be established, access
+is denied. Administrative permission and media grants are evaluated for
+their respective actions.
+
+\begin{figure}[htbp]
+\centering
+\placeholderfigure{6cm}{
+Update D13. Show identity resolution, action and scope checks,
+scoped retrieval, direct-resource checks, and denial on policy failure.
+}
+\caption{Resource authorization interaction}
+\label{fig:sequence-authorization}
+\end{figure}
+
+\subsection{Interface design}
+
+The interface supports the workflow through the views in
+Table~\ref{tab:interface-design}. Wireframes shall show the principal action
+and the relevant alternative states.
+
+\begin{table}[htbp]
+\centering
+\caption{Interface views and behavior}
+\label{tab:interface-design}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}X@{}}
+\toprule
+\textbf{View} & \textbf{Behavior}\\
+\midrule
+Sign-in &
+Enter identity proof and receive account or session feedback.\\
+Collection and query &
+Choose an accessible collection, inspect mode availability, and enter
+supported evidence.\\
+Results &
+Review keyframes or intervals, preserve query context, and paginate results.\\
+Inspector &
+Read available evidence, inspect neighboring frames, and open the
+authorized source timestamp.\\
+Ordered events &
+Compose event cues, set an optional gap, and inspect returned sequences.\\
+Administration &
+Manage accounts and assignments with validation and update feedback.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Loading states indicate the pending operation. Empty states represent
+successful queries with no matches. Unavailable states identify missing
+capabilities or media. Denied and error states provide actionable feedback.
+A failed hybrid operation retains the query and its selected filters for
+revision or retry.
+
+\section{Design traceability}
+
+Collection preparation and publication implement RET-01. Semantic and
+evidence retrieval implement RET-02 through RET-04. The hybrid and temporal
+designs implement RET-05 and RET-06.
+
+Authentication, administration, and resource authorization implement FR-01
+through FR-03. Query validation, result views, inspection, and alternative
+outcomes implement FR-04 through FR-07.
+
+The implementation plan shall connect each contract and interaction to the
+acceptance scenarios in Chapter~\ref{ch:proposed-system}. Performance,
+scalability, usability, and security evaluation shall record the dataset,
+configuration, workload, and observed outcomes.
+
+\section{Chapter summary}
+
+This chapter developed collection preparation, authorized search,
+retrieval, inspection, data, deployment, and security designs. It specified
+the filtering and temporal constraints needed to preserve evidence and
+video context. The resulting contracts, interactions, and interface
+responsibilities provide the basis for implementation planning and the
+acceptance checks defined in Chapter~\ref{ch:proposed-system}.

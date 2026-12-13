@@ -1,0 +1,39 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Chapter overview}
+This chapter summarizes the delivered software product, compares it with the original proposal objectives, states the remaining limitations, and proposes future development directions.
+
+\section{Achieved results}
+\jointtask{Complete this section after the implementation and evaluation chapters have been frozen. Every claim must link to evidence.}
+The project delivers a prototype multimodal video-retrieval product built around shared video/frame identifiers and timestamped evidence. The final section must identify completed core workflows, prototype-level extensions, and competition utilities outside the product scope.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Objective-achievement summary}
+\label{tab:objective-summary}
+\begin{tabularx}{\linewidth}{XXX}
+\toprule
+\textbf{Objective} & \textbf{Status} & \textbf{Evidence}\\
+\midrule
+Video indexing and keyframes & \placeholder{Achieved/partial} & \placeholder{Chapter 6 reference}\\
+Multimodal search & \placeholder{Achieved/partial} & \placeholder{Chapter 7 reference}\\
+Temporal event retrieval & \placeholder{Achieved/partial} & \placeholder{Chapter 7 reference}\\
+Application integration & \placeholder{Achieved/partial} & \placeholder{Chapter 6 reference}\\
+Access control & \placeholder{Achieved/partial} & \placeholder{Security tests}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitations}
+\jointtask{Replace this list with limitations supported by the evaluation.}
+Potential limitations include dependence on keyframe and metadata quality, OCR and ASR recognition errors, detector class coverage, increasing query cost as more sources are combined, limited temporal ground truth, and hardware dependence for large embedding models.
+
+\section{Future development}
+\khoitask{Describe evidence-aware alignment, reranking, multilingual retrieval, more event types, and evaluation improvements.}
+\thaitask{Describe background ingestion, observability, administration, deployment, and security improvements.}
+Future work may include learned fusion weights, stronger temporal reranking, richer OCR and ASR verification, asynchronous ingestion, index versioning, better monitoring, and automated security regression tests.
+
+\section{Final statement}
+\jointtask{Write a concise final statement after the measured results are available. Avoid claiming a contribution that is not supported by the implementation or evaluation.}

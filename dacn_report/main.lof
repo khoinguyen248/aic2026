@@ -1,0 +1,44 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Google Cloud Video Intelligence annotation results}}{22}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Azure AI Video Indexer insights and player}}{23}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Amazon Rekognition Video analysis results}}{25}{figure.caption.12}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces TwelveLabs natural-language video understanding}}{26}{figure.caption.13}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Activity diagram: collection preparation and publication}}{43}{figure.caption.24}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Activity diagram: search, inspection, and playback}}{45}{figure.caption.25}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Activity diagram: access administration}}{46}{figure.caption.26}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Use-case diagram of the whole system}}{47}{figure.caption.27}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Use-case diagram: search module}}{49}{figure.caption.29}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Use-case diagram: inspection and playback}}{55}{figure.caption.35}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Use-case diagram: collection management}}{57}{figure.caption.38}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Use-case diagram: access and administration}}{59}{figure.caption.41}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Sequence diagram: semantic search}}{62}{figure.caption.44}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Sequence diagram: OCR and ASR search}}{63}{figure.caption.45}%
+\contentsline {figure}{\numberline {5.11}{\ignorespaces Sequence diagram: hybrid filtering}}{64}{figure.caption.46}%
+\contentsline {figure}{\numberline {5.12}{\ignorespaces Sequence diagram: ordered-event retrieval}}{65}{figure.caption.47}%
+\contentsline {figure}{\numberline {5.13}{\ignorespaces Sequence diagram: result inspection and playback}}{66}{figure.caption.48}%
+\contentsline {figure}{\numberline {5.14}{\ignorespaces Two-tier ingestion: offline preprocessing and online publication}}{67}{figure.caption.49}%
+\contentsline {figure}{\numberline {5.15}{\ignorespaces Cross-modal ordered-event retrieval pipeline}}{70}{figure.caption.52}%
+\contentsline {figure}{\numberline {5.16}{\ignorespaces System architecture}}{73}{figure.caption.55}%
+\contentsline {figure}{\numberline {5.17}{\ignorespaces Deployment diagram}}{74}{figure.caption.56}%
+\contentsline {figure}{\numberline {5.18}{\ignorespaces Logical data model}}{75}{figure.caption.57}%
+\contentsline {figure}{\numberline {5.19}{\ignorespaces Class diagram: domain and access-control classes}}{77}{figure.caption.62}%
+\contentsline {figure}{\numberline {5.20}{\ignorespaces Class diagram: services and their dependencies}}{78}{figure.caption.63}%
+\contentsline {figure}{\numberline {5.21}{\ignorespaces Sequence diagram: authentication and session lifecycle}}{81}{figure.caption.64}%
+\contentsline {figure}{\numberline {5.22}{\ignorespaces Sequence diagram: resource authorization}}{83}{figure.caption.66}%
+\contentsline {figure}{\numberline {5.23}{\ignorespaces Sign-in screen}}{85}{figure.caption.67}%
+\contentsline {figure}{\numberline {5.24}{\ignorespaces Main search screen}}{85}{figure.caption.68}%
+\contentsline {figure}{\numberline {5.25}{\ignorespaces Result grid}}{86}{figure.caption.69}%
+\contentsline {figure}{\numberline {5.26}{\ignorespaces Result inspector}}{87}{figure.caption.70}%
+\contentsline {figure}{\numberline {5.27}{\ignorespaces Hybrid search with an OCR filter}}{87}{figure.caption.71}%
+\contentsline {figure}{\numberline {5.28}{\ignorespaces Ordered-event retrieval panel}}{88}{figure.caption.72}%
+\contentsline {figure}{\numberline {5.29}{\ignorespaces Neighbouring keyframes and video playback at the timestamp}}{88}{figure.caption.73}%
+\contentsline {figure}{\numberline {5.30}{\ignorespaces Collection management screen}}{89}{figure.caption.74}%
+\contentsline {figure}{\numberline {5.31}{\ignorespaces User and grant administration screen}}{89}{figure.caption.75}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component architecture</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #fcfcfd;
+      --color-ink: #233444;
+      --color-muted: #526779;
+      --color-accent: #b45f06;
+      --font-sans: Arial, 'Helvetica Neue', sans-serif;
+      --font-serif: 'DejaVu Serif', Georgia, serif;
+      --font-mono: 'DejaVu Sans Mono', Consolas, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           margin: 0; padding: 0; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 664" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d09-components-title d09-components-desc">
+        <title id="d09-components-title">Component architecture</title>
+        <desc id="d09-components-desc">Browser requests pass the Nginx gateway; the Flask auth middleware checks permissions and department scope before blueprints dispatch to search, ranking, ordered-event, media and collection services, which read Qdrant, MongoDB and file storage; frames are served by a separate frame server after gateway authorisation.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#526779"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45f06"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0b5394"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#fcfcfd"/>
+<!-- zones -->
+<rect x="64" y="64" width="168" height="384" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="76" y="68" width="92" height="12" rx="2" fill="#fcfcfd"/>
+<text x="122" y="77" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">CLIENT · EDGE</text>
+<rect x="256" y="64" width="464" height="536" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="268" y="68" width="104" height="12" rx="2" fill="#fcfcfd"/>
+<text x="320" y="77" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">BACKEND · FLASK</text>
+<rect x="784" y="64" width="248" height="536" rx="8" fill="rgba(35,52,68,0.025)" stroke="rgba(35,52,68,0.14)" stroke-width="0.8"/>
+<rect x="796" y="68" width="88" height="12" rx="2" fill="#fcfcfd"/>
+<text x="840" y="77" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">DATA · MEDIA</text>
+<!-- connectors (drawn before nodes) -->
+<path d="M 148,144 L 148,192" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 148,256 L 148,304" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 148,424 L 148,488" fill="none" stroke="#526779" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 216,224 L 288,224" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 368,264 L 368,312" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 368,376 L 368,416" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 448,472 L 472,472" fill="none" stroke="#526779" stroke-width="1.2"/>
+<path d="M 472,120 L 472,552" fill="none" stroke="#526779" stroke-width="1.2"/>
+<circle cx="472" cy="472" r="2.5" fill="#526779"/>
+<path d="M 472,120 L 504,120" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,192 L 504,192" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,264 L 504,264" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,336 L 504,336" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,408 L 504,408" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,480 L 504,480" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 472,552 L 504,552" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 696,120 L 808,120" fill="none" stroke="#b45f06" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 696,192 L 808,192" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 696,264 L 808,264" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 696,336 L 808,336" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 696,552 L 900,552 a 8,8 0 0,1 16,0 L 1072,552" fill="none" stroke="#526779" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 1072,336 L 1008,336" fill="none" stroke="#526779" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 908,448 L 908,368" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 80,224 L 56,224 Q 48,224 48,232 L 48,616 Q 48,624 56,624 L 900,624 Q 908,624 908,616 L 908,512" fill="none" stroke="#526779" stroke-width="1.2" marker-end="url(#arrow)"/>
+<!-- arrow labels -->
+<rect x="156" y="162" width="36" height="12" rx="2" fill="#fcfcfd"/><text x="174" y="171" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+<rect x="156" y="274" width="44" height="12" rx="2" fill="#fcfcfd"/><text x="178" y="283" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">SERVES</text>
+<rect x="156" y="450" width="36" height="12" rx="2" fill="#fcfcfd"/><text x="174" y="459" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">EMBED</text>
+<rect x="230" y="204" width="44" height="12" rx="2" fill="#fcfcfd"/><text x="252" y="213" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">/API/*</text>
+<rect x="376" y="282" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="402" y="291" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">EVALUATE</text>
+<rect x="376" y="390" width="36" height="12" rx="2" fill="#fcfcfd"/><text x="394" y="399" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">ROUTE</text>
+<rect x="412" y="134" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="438" y="143" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">DISPATCH</text>
+<rect x="714" y="100" width="76" height="12" rx="2" fill="#fcfcfd"/><text x="752" y="109" fill="#b45f06" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">SCOPED QUERY</text>
+<rect x="718" y="172" width="68" height="12" rx="2" fill="#fcfcfd"/><text x="752" y="181" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">TEXT SEARCH</text>
+<rect x="730" y="244" width="44" height="12" rx="2" fill="#fcfcfd"/><text x="752" y="253" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">LOOKUP</text>
+<rect x="730" y="316" width="44" height="12" rx="2" fill="#fcfcfd"/><text x="752" y="325" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">IMPORT</text>
+<rect x="730" y="532" width="44" height="12" rx="2" fill="#fcfcfd"/><text x="752" y="541" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">EXPAND</text>
+<rect x="1014" y="316" width="52" height="12" rx="2" fill="#fcfcfd"/><text x="1040" y="325" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">PACKAGES</text>
+<rect x="916" y="402" width="32" height="12" rx="2" fill="#fcfcfd"/><text x="932" y="411" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">READ</text>
+<rect x="570" y="604" width="60" height="12" rx="2" fill="#fcfcfd"/><text x="600" y="613" fill="#5a6b7c" font-size="8" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">/FRAMES/*</text>
+<!-- nodes -->
+<rect x="80" y="96" width="136" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="80" y="96" width="136" height="48" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<text x="148" y="115.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Browser</text>
+<text x="148" y="130.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">user device</text>
+<rect x="80" y="192" width="136" height="64" rx="6" fill="#fcfcfd"/>
+<rect x="80" y="192" width="136" height="64" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<text x="148" y="214" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Gateway</text>
+<text x="148" y="229" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Nginx</text>
+<text x="148" y="240" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">auth_request</text>
+<rect x="80" y="304" width="136" height="120" rx="6" fill="#fcfcfd"/>
+<rect x="80" y="304" width="136" height="120" rx="6" fill="#ffffff" stroke="#233444" stroke-width="1"/>
+<text x="148" y="343" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">React SPA</text>
+<text x="148" y="358" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Sign-in · Search</text>
+<text x="148" y="369" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Results · Inspector</text>
+<text x="148" y="380" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Ordered events</text>
+<text x="148" y="391" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Collections · Admin</text>
+<rect x="80" y="488" width="136" height="56" rx="6" fill="#fcfcfd"/>
+<rect x="80" y="488" width="136" height="56" rx="6" fill="#fff4dc" stroke="#526779" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="148" y="511.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Video host</text>
+<text x="148" y="526.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">embedded player</text>
+<rect x="288" y="184" width="160" height="80" rx="6" fill="#fcfcfd"/>
+<rect x="288" y="184" width="160" height="80" rx="6" fill="rgba(180,95,6,0.08)" stroke="#b45f06" stroke-width="1"/>
+<text x="368" y="208.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Auth middleware</text>
+<text x="368" y="223.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">JWT · cookie · status</text>
+<text x="368" y="234.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">permission + scope</text>
+<text x="368" y="245.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">response filter</text>
+<rect x="288" y="312" width="160" height="64" rx="6" fill="#fcfcfd"/>
+<rect x="288" y="312" width="160" height="64" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="368" y="334" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">PolicyEvaluator</text>
+<text x="368" y="349" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">roles → permissions</text>
+<text x="368" y="360" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">grants → collections</text>
+<rect x="288" y="416" width="160" height="112" rx="6" fill="#fcfcfd"/>
+<rect x="288" y="416" width="160" height="112" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="368" y="451" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Blueprints</text>
+<text x="368" y="466" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">/auth · /admin</text>
+<text x="368" y="477" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">/collections</text>
+<text x="368" y="488" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">/admin/collections</text>
+<text x="368" y="499" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">/search/*</text>
+<rect x="504" y="96" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="96" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="115.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">SemanticSearchService</text>
+<text x="600" y="130.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">BEiT-3 · Jina · PE · CLIP</text>
+<rect x="504" y="168" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="168" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="187.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">EvidenceSearchService</text>
+<text x="600" y="202.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">OCR · ASR · caption · objects</text>
+<rect x="504" y="240" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="240" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="259.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">MediaResolver</text>
+<text x="600" y="274.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">keyframe → media URL</text>
+<rect x="504" y="312" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="312" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="331.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">CollectionService</text>
+<text x="600" y="346.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">import · validate · publish</text>
+<rect x="504" y="384" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="384" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="403.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">HybridRanker</text>
+<text x="600" y="418.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">filter · RRF</text>
+<rect x="504" y="456" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="456" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="475.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">OrderedEventService</text>
+<text x="600" y="490.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">DP · localization</text>
+<rect x="504" y="528" width="192" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="504" y="528" width="192" height="48" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="600" y="547.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">QueryExpander</text>
+<text x="600" y="562.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Gemini client</text>
+<rect x="808" y="96" width="200" height="56" rx="6" fill="#fcfcfd"/>
+<rect x="808" y="96" width="200" height="56" rx="6" fill="#f4f6f8" stroke="#233444" stroke-width="1"/>
+<text x="908" y="119.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Qdrant</text>
+<text x="908" y="134.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">beit3 · jina · pe</text>
+<rect x="808" y="168" width="200" height="128" rx="6" fill="#fcfcfd"/>
+<rect x="808" y="168" width="200" height="128" rx="6" fill="#f4f6f8" stroke="#233444" stroke-width="1"/>
+<text x="908" y="211" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">MongoDB</text>
+<text x="908" y="226" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Atlas Search</text>
+<text x="908" y="237" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">metadata · users</text>
+<text x="908" y="248" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">grants · departments</text>
+<text x="908" y="259" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">collections</text>
+<rect x="808" y="304" width="200" height="64" rx="6" fill="#fcfcfd"/>
+<rect x="808" y="304" width="200" height="64" rx="6" fill="#f4f6f8" stroke="#233444" stroke-width="1"/>
+<text x="908" y="326" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">File storage</text>
+<text x="908" y="341" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">keyframes · checkpoints</text>
+<text x="908" y="352" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">packages</text>
+<rect x="808" y="448" width="200" height="64" rx="6" fill="#fcfcfd"/>
+<rect x="808" y="448" width="200" height="64" rx="6" fill="#eaf1f8" stroke="#233444" stroke-width="1"/>
+<text x="908" y="475.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Frame server</text>
+<text x="908" y="490.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">Express</text>
+<rect x="1072" y="304" width="168" height="64" rx="6" fill="#fcfcfd"/>
+<rect x="1072" y="304" width="168" height="64" rx="6" fill="#fff4dc" stroke="#526779" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="1156" y="331.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Offline pipeline</text>
+<text x="1156" y="346.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">preprocessing · GPU</text>
+<rect x="1072" y="528" width="168" height="48" rx="6" fill="#fcfcfd"/>
+<rect x="1072" y="528" width="168" height="48" rx="6" fill="#fff4dc" stroke="#526779" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="1156" y="547.5" fill="#233444" font-size="12" font-weight="600" font-family="Arial, 'Helvetica Neue', sans-serif" text-anchor="middle">Gemini API</text>
+<text x="1156" y="562.5" fill="#526779" font-size="9" font-family="'DejaVu Sans Mono', Consolas, monospace" text-anchor="middle">query expansion</text>
+<!-- legend / notes -->
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

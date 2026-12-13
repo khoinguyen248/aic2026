@@ -1,0 +1,481 @@
+\chapter{Proposed System}
+\label{ch:proposed-system}
+
+This chapter specifies the proposed system. It describes the system as a
+whole, its stakeholders and users, and its modules, and then defines the
+functional, non-functional, and data requirements. The requirements are
+derived from the project proposal and from the gaps identified in
+Chapter~\ref{ch:market}. Chapter~\ref{ch:analysis-design} turns them into
+use cases and designs.
+
+\section{System description}
+
+\subsection{Overview of the proposed system}
+
+The proposed system is a self-hosted \emph{multimodal video retrieval
+system} for the video archive of a media organization. Authorized users
+search the archive by describing what they remember: a visual scene, a
+phrase shown on screen, words that were spoken, or a sequence of such events
+in a given order. The system returns ranked
+keyframes or event sequences; each result identifies the source video and the
+exact timestamp, shows the evidence that explains why it was returned, and
+lets the user play the video from that moment.
+
+Videos are prepared offline by a preprocessing pipeline that segments them
+into shots, selects keyframes, and extracts embeddings, on-screen text, and
+speech transcripts. An archive manager imports the resulting collection, assigns
+it to a department, and publishes it. From then on, the collection can be
+searched only by users who hold a grant for that department.
+
+\subsection{Stakeholders}
+
+Table~\ref{tab:stakeholders} lists the stakeholders, their interests, and
+their influence on the system.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Stakeholders of the system}
+\label{tab:stakeholders}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}XP{0.12\linewidth}}
+\toprule
+\textbf{Stakeholder} & \textbf{Interest in the system} & \textbf{Influence}\\
+\midrule
+Department users (editors, journalists, producers) & Find footage quickly by
+content and verify it at the right timestamp; access all material of their
+own department. & High\\
+Archive managers & Publish collections, control which departments can see
+them, search across several departments. & High\\
+System administrators & Manage accounts, roles, and grants; keep the system
+secure and available. & High\\
+Department heads and organization management & Protect licensed or
+unpublished footage; reuse archive content; justify infrastructure cost. &
+Medium\\
+IT operations & Deploy and maintain services, GPU hardware, storage, and
+backups. & Medium\\
+Content owners and rights holders & Ensure footage is not exposed outside the
+permitted audience. & Low\\
+Project supervisor and development team & Deliver a working prototype that
+meets the proposal and can be extended in the capstone phase. & High\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Users and roles}
+
+The system distinguishes three roles. A \emph{role} defines which actions a
+user may perform; a \emph{department grant} defines on which collections those
+actions apply. This separation allows, for example, an administrator to manage
+accounts without automatically being able to view every department's footage.
+
+\begin{enumerate}
+  \item \textbf{Department user}
+  \begin{itemize}
+    \item Searches published collections of the departments granted to them.
+    \item Inspects results, views neighbouring keyframes, and plays videos at
+    the matching timestamp.
+    \item Cannot import collections or manage users.
+  \end{itemize}
+  \item \textbf{Archive manager}
+  \begin{itemize}
+    \item Has all capabilities of a department user, usually across several
+    departments.
+    \item Imports prepared collections, validates them, assigns them to a
+    department, publishes and withdraws them.
+  \end{itemize}
+  \item \textbf{Administrator}
+  \begin{itemize}
+    \item Creates, disables, and edits user accounts.
+    \item Assigns roles and department grants and manages the list of
+    departments.
+    \item Can view footage only if granted a department, like any other user.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{System modules}
+
+The system is divided into the following modules according to its main
+functions.
+
+\begin{enumerate}
+  \item \textbf{Collection management module}
+  \begin{itemize}
+    \item Imports collection packages produced by the offline preprocessing
+    pipeline.
+    \item Validates identifiers, timestamps, keyframe files, and vector
+    dimensions.
+    \item Assigns a collection to a department; publishes and withdraws it.
+    \item Records which search modes are available for each collection.
+  \end{itemize}
+  \item \textbf{Semantic search module}
+  \begin{itemize}
+    \item Searches keyframes by a natural-language description or an example
+    image.
+    \item Lets the user select the embedding model (BEiT-3, Jina, PE).
+  \end{itemize}
+  \item \textbf{Evidence search module}
+  \begin{itemize}
+    \item Searches on-screen text (OCR) and speech transcripts (ASR),
+    tolerating small recognition errors.
+  \end{itemize}
+  \item \textbf{Multimodal ranking module}
+  \begin{itemize}
+    \item Filters semantic candidates by OCR and ASR conditions while
+    preserving the semantic order.
+    \item Fuses several ranked lists with Reciprocal Rank Fusion.
+  \end{itemize}
+  \item \textbf{Ordered-event retrieval module}
+  \begin{itemize}
+    \item Accepts two or more events in order; each event may be described
+    visually, by on-screen text, by speech, or by a combination.
+    \item Returns sequences from one video with strictly increasing timestamps
+    and an optional maximum gap between events.
+    \item Optionally translates Vietnamese event descriptions for English-only
+    encoders.
+  \end{itemize}
+  \item \textbf{Result inspection and playback module}
+  \begin{itemize}
+    \item Displays results as a paginated grid with score and time badges.
+    \item Shows a detailed inspector with all evidence of a keyframe and the
+    neighbouring keyframes.
+    \item Opens the source video at the stored timestamp.
+  \end{itemize}
+  \item \textbf{Identity and access module}
+  \begin{itemize}
+    \item Authenticates users and issues session tokens.
+    \item Manages users, roles, departments, and grants.
+    \item Restricts every search and every media request to the user's
+    granted departments.
+  \end{itemize}
+\end{enumerate}
+
+\section{Functional requirements}
+\label{sec:functional-requirements}
+
+Each requirement has an identifier, a priority (\emph{Must} or
+\emph{Should}), and the actors involved. ``Capstone'' marks a requirement
+that is designed in this phase and implemented in the capstone project.
+
+\subsection{Collection management}
+
+\paragraph{FR-01 -- Import a collection package (Must).}
+The archive manager can import a collection package consisting of keyframe
+images, embeddings for one or more models, OCR records, and ASR segments.
+The system loads the records into the
+metadata store and the vector store. \emph{Actors:} archive manager.
+
+\paragraph{FR-02 -- Validate a collection (Must).}
+Before publication the system checks that every record references an
+existing video and keyframe, that timestamps are non-negative and ordered,
+that vector dimensions match the target model, and that keyframe images
+exist. The collection moves through the states \texttt{Preparing},
+\texttt{Validating}, \texttt{Ready}, or \texttt{Failed}; a failed validation
+reports the offending records. \emph{Actors:} archive manager.
+
+\paragraph{FR-03 -- Assign, publish, and withdraw (Must).}
+The archive manager assigns a validated collection to exactly one department
+and publishes it. A withdrawn collection disappears from search immediately
+but its data is kept. \emph{Actors:} archive manager.
+
+\paragraph{FR-04 -- View collections and available modes (Must).}
+Users see the published collections they may access and, for each one, which
+search modes are available (for example, a collection without speech
+transcripts offers no ASR search). Unavailable modes are disabled in the interface.
+\emph{Actors:} all users.
+
+\subsection{Semantic search and query understanding}
+
+\paragraph{FR-05 -- Search by visual description (Must).}
+The user enters a description in Vietnamese or English, selects an embedding
+model and the number of results $K$, and receives keyframes ranked by
+similarity, each with its video, frame number, timestamp, and score.
+\emph{Actors:} department user, archive manager.
+
+\paragraph{FR-06 -- Search by example image (Should).}
+The user uploads an image and receives visually similar keyframes.
+\emph{Actors:} department user, archive manager.
+
+\subsection{Evidence search}
+
+\paragraph{FR-07 -- Search on-screen text (Must).}
+The user enters a phrase and receives keyframes whose OCR text contains it.
+Exact matches are ranked first, then matches within one edit per term.
+The recognized text is shown with the matched words highlighted.
+
+\paragraph{FR-08 -- Search speech (Must).}
+The user enters a phrase and receives the speech segments that contain it,
+each with its time interval and the keyframes inside the interval.
+
+\subsection{Multimodal ranking}
+
+\paragraph{FR-09 -- Filter semantic results by evidence (Must).}
+The user combines a visual description with OCR or ASR conditions.
+The system keeps only semantic candidates that satisfy all selected
+conditions and preserves their semantic order. The interface shows which
+filters are active. A successful filter with no match produces a
+``no results'' state, which differs from a failure of the filter.
+
+\paragraph{FR-10 -- Fuse ranked lists (Should).}
+When a query has several components (for example, a visual description and
+an OCR phrase), the system can merge the ranked lists with Reciprocal Rank
+Fusion instead of filtering.
+
+\subsection{Ordered-event retrieval}
+
+\paragraph{FR-11 -- Retrieve ordered events in one video (Must).}
+The user enters two or more events in chronological order. Each event has a
+visual description, an OCR phrase, an ASR phrase, or a combination. The user
+may set a maximum gap $\Delta$ (seconds) between consecutive events. The system
+returns ranked sequences; every sequence contains one keyframe per event, all
+from the same video, with strictly increasing timestamps and gaps not
+exceeding $\Delta$. The user can adjust the frame selected for any event and
+view the keyframes around it.
+
+\subsection{Result inspection and playback}
+
+\paragraph{FR-12 -- Browse results (Must).}
+Results are shown as a grid of cards with the keyframe, score, timestamp,
+video, and frame number. The user can paginate, sort by relevance or
+time, and filter by collection or video, without losing the query.
+
+\paragraph{FR-13 -- Inspect a result and play the video (Must).}
+Selecting a result opens an inspector showing the keyframe, its timestamp and
+frame rate, the similarity score, and the available evidence (OCR text and
+speech transcript). The user can view the neighbouring keyframes of the same video
+and open the source video at the stored timestamp.
+
+\subsection{Identity and access}
+
+\paragraph{FR-14 -- Sign in and sign out (Must).}
+A user with an active account signs in with a username and password and
+receives a session token; signing out or token expiry ends the session.
+Disabled accounts and wrong credentials are rejected without revealing which
+one occurred.
+
+\paragraph{FR-15 -- Administer users, roles, departments, and grants (Must).}
+The administrator creates, edits, and disables accounts, assigns roles, and
+grants or revokes access to departments. Changes take effect on the user's
+next request.
+
+\paragraph{FR-16 -- Restrict search to granted departments (Must).}
+Every search (semantic, evidence, hybrid, or ordered-event) is executed
+only over collections of the departments granted to the user. Results from
+other departments never appear, not even as counts.
+
+\paragraph{FR-17 -- Protect media and metadata (Must).}
+Requests for keyframe images, frame details, neighbouring keyframes, and
+video links are authorized against the same department policy, including
+requests made directly to the URL rather than through the interface.
+
+\paragraph{FR-18 -- Report outcomes clearly (Must).}
+The interface distinguishes invalid input, unavailable mode, access denied,
+no results, and service failure, and keeps the query so that the user can
+correct or retry it.
+
+\section{Non-functional requirements}
+\label{sec:nfr}
+
+The non-functional requirements are grouped by category. The target values
+are acceptance thresholds for the prototype on the evaluation hardware
+described in Chapter~\ref{ch:evaluation}; the chapter reports whether each
+target was met.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Non-functional requirements: performance}
+\label{tab:nfr-performance}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}XP{0.30\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Target}\\
+\midrule
+NFR-P1 & Semantic search latency (top-100, one model, warm) & p95 $\le$ 3\,s on
+CPU; $\le$ 1\,s on GPU\\
+NFR-P2 & OCR and ASR search latency & p95 $\le$ 1\,s\\
+NFR-P3 & Hybrid filter latency on top of semantic search & additional p95
+$\le$ 1\,s\\
+NFR-P4 & Ordered-event retrieval, 4 events & p95 $\le$ 10\,s on CPU\\
+NFR-P5 & Keyframe image delivery & p95 $\le$ 300\,ms\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Non-functional requirements: scalability and reliability}
+\label{tab:nfr-reliability}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}XP{0.30\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Target}\\
+\midrule
+NFR-S1 & Archive size supported by one deployment & $\ge$ 873 videos,
+$\ge$ 318\,000 keyframes, 3 embedding models\\
+NFR-S2 & Adding a collection or a department & No code change; import and
+configuration only\\
+NFR-S3 & Concurrent users & 10 concurrent users without errors\\
+NFR-R1 & Health reporting & Each service exposes a health check used by
+Docker Compose\\
+NFR-R2 & Dependency failure & Reported to the user within 10\,s; never shown as
+an empty result\\
+NFR-R3 & Optional services (query translation) & Failure degrades to the
+basic search instead of failing the request\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Non-functional requirements: security}
+\label{tab:nfr-security}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}XP{0.30\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Target}\\
+\midrule
+NFR-SEC1 & Department isolation & 100\% of out-of-scope search and media
+requests denied in the access-control test suite\\
+NFR-SEC2 & Credential storage & Passwords stored only as salted bcrypt
+hashes\\
+NFR-SEC3 & Session lifetime & Tokens expire after at most 8 hours\\
+NFR-SEC4 & Default deny & A request is denied if identity, role, or grant
+cannot be established\\
+NFR-SEC5 & Secrets & No credentials or API keys in the source repository or
+the report; configuration through environment variables\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Non-functional requirements: usability, maintainability, and compatibility}
+\label{tab:nfr-usability}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}XP{0.30\linewidth}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Target}\\
+\midrule
+NFR-U1 & From a result to playback at the right moment & At most 2 clicks\\
+NFR-U2 & Explainability & Every result shows its timestamp and the evidence
+that matched\\
+NFR-U3 & Language & Vietnamese and English queries; English interface\\
+NFR-M1 & Deployment & Whole system started with one Docker Compose command\\
+NFR-M2 & Model replacement & A new embedding model is added as a new vector
+collection and a configuration entry\\
+NFR-M3 & Automated tests & Unit and API tests run in the CI pipeline\\
+NFR-C1 & Browser support & Latest Chrome, Edge, and Firefox on desktop
+screens of at least 1366\,px width\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data requirements}
+\label{sec:data-requirements}
+
+\subsection{Retrieval and media data}
+
+All retrieval data are linked by the keyframe key
+$(\mathit{video\_id}, \mathit{frame\_id})$. Internal numeric indexes differ
+between the vector store and the metadata store, so they must never be used to
+join records across stores. Table~\ref{tab:data-requirements} lists the
+records the system needs.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Retrieval and media data requirements}
+\label{tab:data-requirements}
+\begin{tabularx}{\linewidth}{P{0.20\linewidth}XP{0.18\linewidth}}
+\toprule
+\textbf{Record} & \textbf{Required information} & \textbf{Granularity}\\
+\midrule
+Collection & Identifier, department, version, state, available modes,
+embedding models & One per collection\\
+Video & \texttt{video\_id}, collection, frame rate, duration, playback URL &
+One per video\\
+Keyframe & \texttt{video\_id}, \texttt{frame\_id}, order in video, timestamp
+in seconds, image path & One per keyframe\\
+Embedding & Keyframe key, model, normalized vector & One per keyframe and
+model\\
+OCR record & Keyframe key, recognized text & One per keyframe\\
+ASR segment & \texttt{video\_id}, start and end time, start and end frame,
+transcript & One per speech segment\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Access-control data}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Access-control data requirements}
+\label{tab:application-data-requirements}
+\begin{tabularx}{\linewidth}{P{0.20\linewidth}X}
+\toprule
+\textbf{Record} & \textbf{Required information}\\
+\midrule
+User & Username, password hash, display name, status (active or disabled),
+roles, creation and last sign-in time\\
+Role & Name and the set of permitted actions (for example
+\texttt{search}, \texttt{collection.import}, \texttt{user.manage})\\
+Department & Identifier, name, description\\
+Department grant & User, department, granted by, granted at\\
+Collection ownership & Each collection belongs to exactly one department;
+videos, keyframes, and evidence inherit that department\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evaluation dataset and department organization}
+\label{sec:dataset}
+
+The prototype uses an archive of Vietnamese broadcast and online programmes
+from the video corpus of the Ho Chi Minh City AI Challenge 2026
+\cite{aichallenge2026}. The archive is organized into
+collections by programme type, and each collection is assigned to a
+department as shown in Table~\ref{tab:dataset}. Keyframe counts and durations
+are computed from the prepared metadata.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Collections and departments of the evaluation archive}
+\label{tab:dataset}
+\begin{tabularx}{\linewidth}{P{0.09\linewidth}XP{0.19\linewidth}rrr}
+\toprule
+\textbf{Coll.} & \textbf{Content} & \textbf{Department} & \textbf{Videos} &
+\textbf{Keyframes} & \textbf{Hours}\\
+\midrule
+L21 & Morning news bulletins & News & 29 & 26\,565 & 8.9\\
+L22 & Evening news bulletins & News & 31 & 32\,358 & 10.2\\
+L30 & Short social news reports & News & 96 & 13\,619 & 5.7\\
+L23 & Cycling race commentary & Sports & 25 & 2\,847 & 2.7\\
+L25 & National exam revision lessons & Education & 88 & 35\,217 & 36.2\\
+L26 & Daily cooking programme & Lifestyle \& Ent. & 498 & 158\,580 & 43.8\\
+L24 & Culture and festival programmes & Lifestyle \& Ent. & 43 & 7\,738 & 6.1\\
+L27 & Vietnamese nature and travel & Documentary & 16 & 8\,778 & 2.6\\
+L28 & Rivers and regions documentary & Documentary & 24 & 16\,359 & 7.6\\
+L29 & Mekong river life & Documentary & 23 & 15\,900 & 6.8\\
+\midrule
+\multicolumn{3}{l}{\textbf{Total}} & \textbf{873} & \textbf{317\,961} &
+\textbf{$\approx$131}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The collections differ in the evidence they offer: news and education
+collections are rich in on-screen text and speech; cooking programmes
+contain natural step-by-step sequences suitable for ordered-event queries;
+and documentaries are mainly visual. This diversity makes the archive suitable for testing
+both the retrieval modes and the department isolation.
+
+\section{Chapter summary}
+
+This chapter described the proposed system, its stakeholders, its three
+roles, and its seven modules. It specified 18 functional requirements,
+non-functional requirements with measurable targets for performance,
+scalability, reliability, security, usability, maintainability, and
+compatibility, and the data required for retrieval and access control. It also
+presented the evaluation archive and its division into departments. The next
+chapter analyses these requirements and develops the system design.

@@ -1,0 +1,98 @@
+% ===== FORMATTING BASED ON DACN_HK241 =====
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{indentfirst}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{lastpage}
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tabularx,caption}
+\usepackage{ragged2e}
+\renewcommand{\tabularxcolumn}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcommand{\reporttableformat}{%
+  \small
+  \renewcommand{\arraystretch}{1.2}%
+  \setlength{\tabcolsep}{6pt}%
+}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{csquotes}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{placeins}
+
+\geometry{top=2.5cm,bottom=2.5cm,left=3cm,right=2cm}
+\onehalfspacing
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0.25em}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true,pdftitle={Multimodal Video Retrieval System}}
+\graphicspath{{./}{figures/}}
+\everymath{\color{black}}
+
+% ===== HEADER AND FOOTER =====
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{%
+  \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+      \put(0,-8){\IfFileExists{hcmut.png}{\includegraphics[width=8mm,height=8mm]{hcmut.png}}{}}
+    \end{picture} &
+    \begin{tabular}{l}
+      \textbf{Ho Chi Minh City University of Technology}\\
+      \textbf{Faculty of Computer Science and Engineering}
+    \end{tabular}
+  \end{tabular}}
+\fancyhead[R]{}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize Specialized Project Report - Academic Year 2026}
+\fancyfoot[R]{\scriptsize Page {\thepage}/{\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+
+% ===== TITLES AND TABLE OF CONTENTS =====
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+\titleformat{\chapter}[hang]{\normalfont\Large\bfseries}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5ex}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.7em}{}
+
+% ===== SOURCE-CODE LISTINGS =====
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\definecolor{ownerblue}{HTML}{0B5394}
+\definecolor{ownergreen}{HTML}{38761D}
+\definecolor{ownerorange}{HTML}{B45F06}
+\lstset{frame=tb,aboveskip=3mm,belowskip=3mm,showstringspaces=false,
+  columns=flexible,basicstyle={\small\ttfamily},numbers=left,
+  numberstyle=\tiny\color{codegray},keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},stringstyle=\color{mauve},breaklines=true,
+  breakatwhitespace=true,tabsize=3,stepnumber=1,numbersep=1pt,
+  firstnumber=1,numberfirstline=true}
+
+% ===== TASK-ASSIGNMENT AND PLACEHOLDER MACROS =====
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+\newcommand{\todo}[1]{\par\noindent{\raggedright\textcolor{red}{\textbf{[TODO: #1]}}\par}}
+\newcommand{\khoitask}[1]{\par\noindent\textcolor{ownerblue}{\parbox{\linewidth}{\RaggedRight\rightskip=0pt plus 20em\parfillskip=0pt plus 20em\textbf{[KHOI - #1]}}}\par}
+\newcommand{\thaitask}[1]{\par\noindent\textcolor{ownergreen}{\parbox{\linewidth}{\RaggedRight\rightskip=0pt plus 20em\parfillskip=0pt plus 20em\textbf{[THAI - #1]}}}\par}
+\newcommand{\jointtask}[1]{\par\noindent\textcolor{ownerorange}{\parbox{\linewidth}{\RaggedRight\rightskip=0pt plus 20em\parfillskip=0pt plus 20em\textbf{[BOTH - #1]}}}\par}
+\newcommand{\placeholderfigure}[2]{%
+  \fbox{\parbox[c][#1][c]{0.92\linewidth}{\centering\textit{Placeholder: #2}}}}

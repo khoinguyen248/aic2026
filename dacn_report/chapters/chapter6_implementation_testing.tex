@@ -1,0 +1,784 @@
+\chapter{Implementation and Testing}
+\label{ch:implementation-testing}
+
+This chapter describes how the design of Chapter~\ref{ch:analysis-design} is
+implemented. It presents the code organization and technology stack, specifies
+the REST API, explains the implementation of the retrieval and access-control
+modules, the user interface, and the deployment, and finally reports the tests.
+
+\section{Code organization and technology stack}
+
+\subsection{Repository structure}
+
+Table~\ref{tab:repo-structure} lists the main parts of the repository.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Repository structure}
+\label{tab:repo-structure}
+\begin{tabularx}{\linewidth}{P{0.36\linewidth}X}
+\toprule
+\textbf{Path} & \textbf{Content}\\
+\midrule
+\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}auth/\allowbreak{}} & Password hashing, tokens, roles and
+permissions, policy store, middleware, department scope helpers\\
+\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}routes/\allowbreak{}} & Flask blueprints: \texttt{auth},
+\texttt{admin}, \texttt{collections}, \texttt{search}, \texttt{qdrant},
+\texttt{temporal}\\
+\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}controllers/\allowbreak{}} & Request handlers for semantic,
+OCR, ASR, hybrid, ordered-event, and inspection endpoints\\
+\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}services/\allowbreak{}} & Ordered-event retrieval,
+collection import and validation, MongoDB search helpers\\
+\texttt{backendAIC2025/\allowbreak{}search\_\allowbreak{}engine/\allowbreak{}} & Model registry (BEiT-3, Jina, PE,
+CLIP), Qdrant client, collection builder\\
+\texttt{backendAIC2025/\allowbreak{}scripts/\allowbreak{}} & Metadata import and access-control seed
+scripts\\
+\texttt{backendAIC2025/\allowbreak{}tests/\allowbreak{}} & Automated tests (pytest)\\
+\texttt{backend-framesAIC2025/\allowbreak{}} & Express keyframe server\\
+\texttt{frontend-final/\allowbreak{}vite-project/\allowbreak{}} & React application and Nginx gateway
+configuration\\
+\texttt{compose.yaml}, \texttt{Jenkinsfile} & Deployment and continuous
+integration\\
+\texttt{report-assets/\allowbreak{}report-design/\allowbreak{}} & Diagram sources and the diagram
+generator used for this report\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Technology stack}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Implemented software components and versions}
+\label{tab:implementation-stack}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.30\linewidth}X}
+\toprule
+\textbf{Component} & \textbf{Technology and version} & \textbf{Notes}\\
+\midrule
+Backend API & Python 3.11, Flask 3.0.3, Gunicorn 23.0 & Docker image
+\texttt{python:3.11-slim}; CPU build of PyTorch 2.6\\
+Access control & PyJWT 2.9, bcrypt 4.2 & HS256 tokens, 8-hour expiry\\
+Vector search & Qdrant (server), qdrant-client 1.15.1 & Collections
+\texttt{beit3}, \texttt{jina}, \texttt{pe}\\
+Encoders & open-clip-torch 2.32, timm 1.0.28, Transformers & BEiT-3 Large,
+Jina v5 omni small, PE-Core-bigG-14-448, CLIP ViT-L/14\\
+Metadata store & MongoDB Atlas Local, PyMongo 4.14 & Atlas Search indexes for
+OCR and ASR\\
+Frontend & React 19, Vite 6, Ant Design 5, Axios & Served by Nginx\\
+Media server & Node.js 22, Express 5.1 & Keyframe images\\
+Deployment & Docker Compose, Jenkins & Five services\\
+Testing & pytest 8.4, mongomock 4.3 & In-memory MongoDB for API tests\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{API design}
+\label{sec:api}
+
+All endpoints exchange JSON unless stated otherwise. When authentication is
+enabled, every endpoint except sign-in and the health checks requires a session
+token, sent either as an \texttt{Authorization: Bearer} header or as the
+\texttt{HttpOnly} session cookie. Errors use one format:
+
+\begin{lstlisting}[caption={Error response format},label={lst:error-format}]
+{ "ok": false, "error": "This video is outside your departments.", "code": "out_of_scope" }
+\end{lstlisting}
+
+Table~\ref{tab:status-codes} lists the status codes used by the API.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Status codes and error codes}
+\label{tab:status-codes}
+\begin{tabularx}{\linewidth}{P{0.12\linewidth}P{0.30\linewidth}X}
+\toprule
+\textbf{Status} & \textbf{Code} & \textbf{Meaning}\\
+\midrule
+400 & \texttt{invalid\_input} & Missing or malformed parameter\\
+401 & \texttt{unauthenticated}, \texttt{session\_\allowbreak{}expired},
+\texttt{account\_\allowbreak{}inactive}, \texttt{invalid\_\allowbreak{}credentials} & No valid session\\
+403 & \texttt{forbidden}, \texttt{out\_of\_scope} & Role lacks the permission,
+or the resource belongs to another department\\
+404 & \texttt{not\_found} & Unknown user, collection, video, or frame\\
+409 & \texttt{duplicate}, \texttt{invalid\_state}, \texttt{last\_admin},
+\texttt{self\_lockout} & Request conflicts with the current state\\
+422 & \texttt{invalid\_\allowbreak{}package} & Collection package failed validation\\
+503 & \texttt{policy\_\allowbreak{}unavailable} & A dependency (policy store, Qdrant) is
+unavailable; access is denied by default\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Authentication}
+
+\subsubsection*{1. Sign in}
+\begin{itemize}
+  \item \textbf{URL:} \texttt{/auth/login} \quad \textbf{Method:} POST \quad
+  \textbf{Access:} public
+  \item \textbf{Description:} verifies the credentials, issues a session token,
+  and sets the session cookie.
+  \item \textbf{Request body:}
+\end{itemize}
+\begin{table}[H]
+\centering
+\reporttableformat
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}P{0.12\linewidth}XP{0.12\linewidth}}
+\toprule
+\textbf{Key} & \textbf{Type} & \textbf{Description} & \textbf{Req.}\\
+\midrule
+\texttt{username} & String & Account name (case-insensitive) & Yes\\
+\texttt{password} & String & Password & Yes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+  \item \textbf{Responses:}
+  \begin{itemize}
+    \item \texttt{200 OK}: \texttt{token}, \texttt{expires\_at}, and
+    \texttt{user} (username, display name, role, permissions, departments,
+    collections); the \texttt{Set-Cookie} header carries the same token.
+    \item \texttt{400}: username or password missing.
+    \item \texttt{401 invalid\_\allowbreak{}credentials}: wrong password, unknown user, or
+    disabled account (one message for all three).
+  \end{itemize}
+\end{itemize}
+
+\subsubsection*{2. Other authentication endpoints}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Authentication endpoints}
+\label{tab:api-auth}
+\begin{tabularx}{\linewidth}{P{0.115\linewidth}P{0.20\linewidth}XP{0.20\linewidth}}
+\toprule
+\textbf{Method} & \textbf{URL} & \textbf{Description and response} &
+\textbf{Access}\\
+\midrule
+POST & \texttt{/auth/logout} & Clears the session cookie & Signed in\\
+GET & \texttt{/auth/me} & Current user, role, permissions, departments,
+collections & Signed in\\
+GET & \texttt{/auth/media} & Gateway sub-request; header
+\texttt{X-Original-URI} is the requested keyframe path; answers 204 or 403 &
+Signed in (cookie)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Administration}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Administration endpoints}
+\label{tab:api-admin}
+\begin{tabularx}{\linewidth}{P{0.115\linewidth}P{0.26\linewidth}XP{0.20\linewidth}}
+\toprule
+\textbf{Method} & \textbf{URL} & \textbf{Description} & \textbf{Permission}\\
+\midrule
+GET & \texttt{/admin/roles} & Roles and their permissions &
+\texttt{user.manage}\\
+GET & \texttt{/admin/users} & Users with role, status, departments, last
+sign-in & \texttt{user.manage}\\
+POST & \texttt{/admin/users} & Create a user: \texttt{username},
+\texttt{password} ($\ge$ 8 characters), \texttt{role}, \texttt{display\_name},
+\texttt{departments[]}; 201, 400, or 409 & \texttt{user.manage}\\
+PATCH & \texttt{/admin/\allowbreak{}users/\allowbreak{}\{username\}} & Change \texttt{display\_name},
+\texttt{role}, \texttt{status}, \texttt{password}, \texttt{departments[]};
+refuses removing one's own or the last administrator (409) &
+\texttt{user.manage}\\
+GET & \texttt{/\allowbreak{}admin/\allowbreak{}departments} & Departments and their collections &
+\texttt{user.manage} or \texttt{collection.\allowbreak{}manage}\\
+POST & \texttt{/\allowbreak{}admin/\allowbreak{}departments} & Create a department: \texttt{id},
+\texttt{name}, \texttt{description} & \texttt{user.manage}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Collections}
+
+\subsubsection*{Import a collection package}
+\begin{itemize}
+  \item \textbf{URL:} \texttt{/\allowbreak{}admin/\allowbreak{}collections/\allowbreak{}import} \quad
+  \textbf{Method:} POST \quad \textbf{Permission:}
+  \texttt{collection.\allowbreak{}manage}
+  \item \textbf{Description:} loads a package from the server's package
+  directory, validates it (Section~\ref{sec:solution-preprocessing}), and
+  replaces the collection's records only if validation succeeds.
+  \item \textbf{Request body:}
+\end{itemize}
+\begin{table}[H]
+\centering
+\reporttableformat
+\begin{tabularx}{\linewidth}{P{0.20\linewidth}P{0.12\linewidth}XP{0.12\linewidth}}
+\toprule
+\textbf{Key} & \textbf{Type} & \textbf{Description} & \textbf{Req.}\\
+\midrule
+\texttt{collection\_id} & String & Collection identifier, e.g.\ \texttt{L29} &
+Yes\\
+\texttt{package} & String & Folder name inside \texttt{PACKAGE\_ROOT}; paths
+leaving that directory are rejected & Yes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+  \item \textbf{Responses:} \texttt{200} with a report (state \texttt{ready},
+  version, number of videos, keyframes, speech segments, and available
+  modes); \texttt{422} with the list of validation errors (state
+  \texttt{failed}, existing data unchanged); \texttt{400} for an invalid
+  identifier or package path.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Other collection endpoints}
+\label{tab:api-collections}
+\begin{tabularx}{\linewidth}{P{0.115\linewidth}P{0.33\linewidth}XP{0.18\linewidth}}
+\toprule
+\textbf{Method} & \textbf{URL} & \textbf{Description} & \textbf{Permission}\\
+\midrule
+GET & \texttt{/collections} & Published collections in the user's
+departments with their search modes & Signed in\\
+GET & \texttt{/\allowbreak{}admin/\allowbreak{}collections} & All collections with state, version,
+modes, errors & \texttt{collection.\allowbreak{}manage}\\
+POST & \texttt{/admin/\allowbreak{}collections/\allowbreak{}\{id\}/\allowbreak{}publish} & Body
+\texttt{department\_id}; requires a grant for that department; 409 if the
+collection is not ready & \texttt{collection.\allowbreak{}manage}\\
+POST & \texttt{/admin/\allowbreak{}collections/\allowbreak{}\{id\}/\allowbreak{}withdraw} & Hides a published
+collection; data are kept & \texttt{collection.\allowbreak{}manage}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Search}
+
+\subsubsection*{Semantic search}
+\begin{itemize}
+  \item \textbf{URL:} \texttt{/\allowbreak{}search/\allowbreak{}collection} \quad \textbf{Method:}
+  POST \quad \textbf{Permission:} \texttt{search}
+  \item \textbf{Description:} encodes the description with the selected model
+  and searches the model's Qdrant collection, restricted to the user's
+  departments.
+  \item \textbf{Request body:}
+\end{itemize}
+\begin{table}[H]
+\centering
+\reporttableformat
+\begin{tabularx}{\linewidth}{P{0.18\linewidth}P{0.11\linewidth}XP{0.12\linewidth}}
+\toprule
+\textbf{Key} & \textbf{Type} & \textbf{Description} & \textbf{Req.}\\
+\midrule
+\texttt{query} & String & Scene description (aliases \texttt{query1},
+\texttt{text}) & Yes\\
+\texttt{model} & String & \texttt{beit3}, \texttt{jina}, or \texttt{pe}
+(default \texttt{beit3}) & No\\
+\texttt{top\_k} & Integer & Number of results, 1--1000 (default 100) & No\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+  \item \textbf{Responses:} \texttt{200} with \texttt{results} (each:
+  \texttt{video\_id}, \texttt{frame\_id}, \texttt{score}, \texttt{path},
+  \texttt{fps}, \texttt{frame\_stamp}, \texttt{video\_url});
+  \texttt{400} for an empty query or an unknown model; \texttt{500} if the
+  vector service fails.
+\end{itemize}
+
+\subsubsection*{Ordered-event retrieval}
+\begin{itemize}
+  \item \textbf{URL:} \texttt{/search/trake} \quad \textbf{Method:} POST
+  \quad \textbf{Permission:} \texttt{search}
+  \item \textbf{Description:} retrieves sequences of keyframes from one video
+  that match the events in order (Section~\ref{sec:solution-temporal}).
+  \item \textbf{Request body:}
+\end{itemize}
+\begin{table}[H]
+\centering
+\reporttableformat
+\begin{tabularx}{\linewidth}{P{0.21\linewidth}P{0.13\linewidth}XP{0.11\linewidth}}
+\toprule
+\textbf{Key} & \textbf{Type} & \textbf{Description} & \textbf{Req.}\\
+\midrule
+\texttt{events} & String[ ] & Visual description per event, in order ($\ge
+2$; may be empty for text-only events) & Yes\\
+\texttt{events\_ocr} & String[ ] & On-screen text per event, aligned with
+\texttt{events} & No\\
+\texttt{events\_asr} & String[ ] & Spoken words per event & No\\
+\texttt{max\_\allowbreak{}event\_\allowbreak{}gap\_\allowbreak{}s} & Number & Maximum gap $\Delta$ between
+consecutive events; empty means no limit & No\\
+\texttt{model} & String & Embedding model & No\\
+\texttt{language} & Boolean & Translate Vietnamese descriptions to English &
+No\\
+\texttt{top\_m}, \texttt{top\_videos}, \texttt{max\_combos} & Integer &
+Candidate budget, candidate videos, returned sequences & No\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+  \item \textbf{Responses:} \texttt{200} with \texttt{per\_video} (for each
+  candidate video: identifier, frame rate, score, ranked sequences of frame
+  identifiers, keyframe paths, per-event scores), the flat list of sequences,
+  and diagnostic fields (stages used, OCR/ASR boosted frames); \texttt{400} if
+  fewer than two events carry a cue; \texttt{503} if Qdrant is unavailable.
+\end{itemize}
+
+\subsubsection*{Other search endpoints}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Evidence, hybrid, and inspection endpoints (all POST unless noted;
+permission \texttt{search})}
+\label{tab:api-search}
+\begin{tabularx}{\linewidth}{P{0.25\linewidth}P{0.30\linewidth}X}
+\toprule
+\textbf{URL} & \textbf{Main parameters} & \textbf{Result}\\
+\midrule
+\texttt{/search/image} & multipart \texttt{image}, \texttt{model},
+\texttt{top\_k} & Keyframes similar to the image\\
+\texttt{/search/ocr} & \texttt{query}, \texttt{k} & Keyframes whose OCR text
+matches (exact first, then fuzzy)\\
+\texttt{/search/asr} & \texttt{query}, \texttt{k} & Speech segments and the
+keyframes inside them\\
+\texttt{/\allowbreak{}search/\allowbreak{}ocr\_\allowbreak{}filter} & \texttt{frames[\{video\_id, frame\_id\}]},
+\texttt{query} & Subset of the frames whose OCR matches, order kept\\
+\texttt{/\allowbreak{}search/\allowbreak{}asr\_\allowbreak{}filter} & \texttt{frames[ ]}, \texttt{query} & Subset of
+the frames inside matching speech segments\\
+\texttt{/\allowbreak{}search/\allowbreak{}frame\_\allowbreak{}detail} & \texttt{video\_id}, \texttt{frame\_id} &
+OCR text and transcript of one keyframe\\
+\texttt{/\allowbreak{}search/\allowbreak{}infoframes} & \texttt{video\_id} (or \texttt{L},
+\texttt{V}), \texttt{idx} or \texttt{frame\_id}, \texttt{window},
+\texttt{full} & Neighbouring keyframes in video order\\
+\texttt{/\allowbreak{}search/\allowbreak{}framerange} & \texttt{video\_id}, \texttt{frame\_start},
+\texttt{frame\_end} & Keyframes inside a frame range\\
+GET \texttt{/search/frame} & \texttt{L}, \texttt{V}, \texttt{frame\_id},
+\texttt{model} & Original video frame (when source videos are mounted)\\
+GET \texttt{/search/health} & -- & Qdrant collections\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every request that names a video explicitly (\texttt{video\_id} or
+\texttt{L}/\texttt{V}) is rejected with \texttt{403 out\_\allowbreak{}of\_\allowbreak{}scope} when the
+video is outside the user's departments, and every JSON response of a
+\texttt{/search} endpoint passes through the response scope filter.
+
+\section{Retrieval implementation}
+
+\subsection{Semantic search and department scope}
+
+The \texttt{SearchEngine} class wraps the Qdrant client and a model registry
+that loads each encoder lazily and keeps a bounded number of models in memory.
+The department scope is turned into a Qdrant payload filter
+(Listing~\ref{lst:scope}); when the user may see every registered collection,
+no filter is added so that the query is as fast as before.
+
+\begin{lstlisting}[language=Python,caption={Department scope as a Qdrant filter (\texttt{app/auth/scope.py})},label={lst:scope}]
+def qdrant_scope_condition():
+    """A Qdrant FieldCondition restricting video_id to the permitted videos."""
+    ids = allowed_video_ids()          # None when unrestricted or auth disabled
+    if ids is None:
+        return None
+    from qdrant_client.http.models import FieldCondition, MatchAny
+    # An empty scope must match nothing; a sentinel id keeps the filter valid.
+    return FieldCondition(key="video_id", match=MatchAny(any=ids or ["__no_access__"]))
+\end{lstlisting}
+
+The same condition is appended to every vector query of the ordered-event
+service, so candidate videos outside the user's departments are never
+considered.
+
+\subsection{Textual evidence}
+
+OCR and ASR search use MongoDB Atlas Search indexes
+(\texttt{ocr\_search}, \texttt{asr\_search}). Each
+search first runs an exact phrase query and then a fuzzy query
+(\texttt{maxEdits}~=~1) to fill the remaining slots; if the search index is not
+available, the controller falls back to a regular-expression query. ASR
+segments are mapped to keyframes by selecting the keyframes of the same video
+with \texttt{frame\_start} $\le$ \texttt{frame\_id} $\le$ \texttt{frame\_end}.
+
+\subsection{Hybrid filtering}
+
+The interface sends the keys of the current semantic results with the filter
+phrase to \texttt{/\allowbreak{}search/\allowbreak{}ocr\_\allowbreak{}filter} or \texttt{/\allowbreak{}search/\allowbreak{}asr\_\allowbreak{}filter}. The
+controller runs the same fuzzy search restricted to the videos of the
+candidates and returns the candidates that match, in their original order;
+when both filters are active, the interface intersects the two answers.
+
+\subsection{Ordered-event retrieval}
+
+\texttt{app/\allowbreak{}services/\allowbreak{}trake\_\allowbreak{}service.\allowbreak{}py} implements the three stages of
+Section~\ref{sec:solution-temporal}. Listing~\ref{lst:dp} shows the dynamic
+programme of stage~1: for each event it keeps, for every candidate frame, the
+best cumulative score of an ordered path ending at that frame, scanning the
+previous layer in frame order.
+
+\begin{lstlisting}[language=Python,caption={Ordered alignment by dynamic programming (simplified)},label={lst:dp}]
+def dp_align(events_sorted):            # events_sorted[j] = [(frame_id, score)] sorted by frame
+    layers = [[(f, s, None) for f, s in events_sorted[0]]]
+    for j in range(1, len(events_sorted)):
+        current = []
+        for f, s in events_sorted[j]:
+            prev = [(pf, pc) for pf, pc, _ in layers[j - 1] if pf < f]   # strictly earlier
+            if prev:
+                pf, pc = max(prev, key=lambda p: p[1])
+                current.append((f, s + pc, pf))
+        if not current:
+            return None                  # no ordered path in this video
+        layers.append(current)
+    return max(layers[-1], key=lambda e: e[1])
+\end{lstlisting}
+
+Stage~2 queries each candidate video with the filter
+\texttt{video\_id = V} and \texttt{frame\_\allowbreak{}id > previous}, multiplies the score of
+frames near an OCR match or inside a matching ASR segment by $(1+\beta)$, and
+injects OCR-matching frames for text-only events. Stage~3 suppresses
+near-duplicates, converts scores to softmax weights, enumerates one candidate
+per event, keeps combinations whose frame numbers increase and whose gaps do not
+exceed $\Delta \cdot \mathit{fps}$ frames, and ranks them by the product of
+weights.
+
+\section{Collection management implementation}
+
+\texttt{app/\allowbreak{}services/\allowbreak{}collection\_\allowbreak{}service.\allowbreak{}py} implements import, validation,
+and publication. The package is read entirely and validated in memory; only
+when validation reports no error are the collection's documents replaced in
+\texttt{ocr\_metadata} and \texttt{asr\_metadata},
+tagged with \texttt{collection\_id}. The collection document records the state
+transitions (\texttt{preparing} $\rightarrow$ \texttt{validating}
+$\rightarrow$ \texttt{ready} or \texttt{failed} $\rightarrow$
+\texttt{published}), the version, the available modes, and the list of video
+identifiers that the scope filter uses. Paths are resolved inside
+\texttt{PACKAGE\_ROOT} so that a request cannot read arbitrary folders. The
+script \texttt{scripts/\allowbreak{}seed\_\allowbreak{}access.\allowbreak{}py} registers the collections already loaded
+in MongoDB, publishes them to the departments of Table~\ref{tab:dataset}, and
+creates the demo accounts of Table~\ref{tab:demo-accounts}.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Demo accounts created by the seed script (passwords are generated and
+stored in a git-ignored file)}
+\label{tab:demo-accounts}
+\begin{tabularx}{\linewidth}{P{0.22\linewidth}P{0.22\linewidth}X}
+\toprule
+\textbf{Username} & \textbf{Role} & \textbf{Departments}\\
+\midrule
+\texttt{admin} & Administrator & none (manages accounts only)\\
+\texttt{archive.\allowbreak{}manager} & Archive manager & News, Sports, Documentary\\
+\texttt{news.editor} & Department user & News\\
+\texttt{sports.editor} & Department user & Sports\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Access-control implementation}
+
+The access layer is a Flask \texttt{before\_request} / \texttt{after\_request}
+pair registered by \texttt{init\_auth} (\texttt{app/\allowbreak{}auth/\allowbreak{}middleware.\allowbreak{}py}).
+Authentication can be disabled with \texttt{AUTH\_\allowbreak{}ENABLED=false}, in which case
+the retrieval services behave exactly as a stand-alone workbench.
+
+\begin{enumerate}
+  \item \textbf{Authenticate.} The token is read from the
+  \texttt{Authorization} header or the session cookie and verified (signature,
+  expiry). The account is reloaded from MongoDB on every request; a missing or
+  disabled account is rejected.
+  \item \textbf{Build the principal.} The user's grants give the departments;
+  the published collections of those departments give the permitted
+  collections and video identifiers. If the policy store cannot be read, the
+  request is denied with \texttt{503}.
+  \item \textbf{Check the permission.} The longest matching path prefix gives
+  the required permission (Table~\ref{tab:path-permissions}).
+  \item \textbf{Check explicit references.} A \texttt{/search} request naming
+  a video outside the scope receives \texttt{403 out\_\allowbreak{}of\_\allowbreak{}scope}.
+  \item \textbf{Filter the response.} After the handler runs, any JSON object
+  with a \texttt{video\_id} outside the scope is removed from every list in the
+  response, and \texttt{count} fields are recomputed.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Required permission by path}
+\label{tab:path-permissions}
+\begin{tabularx}{\linewidth}{P{0.36\linewidth}X}
+\toprule
+\textbf{Path prefix} & \textbf{Required permission}\\
+\midrule
+\texttt{/auth/login}, \texttt{/health/*} & none (public)\\
+\texttt{/auth/me}, \texttt{/auth/logout}, \texttt{/auth/media},
+\texttt{/collections} & any signed-in active user\\
+\texttt{/search/frame} & \texttt{media.view}\\
+\texttt{/search} & \texttt{search}\\
+\texttt{/\allowbreak{}admin/\allowbreak{}collections} & \texttt{collection.\allowbreak{}manage}\\
+\texttt{/\allowbreak{}admin/\allowbreak{}departments} & GET: \texttt{user.manage} or
+\texttt{collection.\allowbreak{}manage}; POST: \texttt{user.manage}\\
+\texttt{/admin} & \texttt{user.manage}\\
+any other path & denied\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Keyframe images are protected at the gateway (Listing~\ref{lst:nginx}). The
+backend and the frame server are bound to \texttt{127.0.0.1} in Docker Compose,
+so browsers can reach them only through the gateway.
+
+\begin{lstlisting}[caption={Media authorization in the Nginx gateway},label={lst:nginx}]
+location = /_media_auth {
+    internal;
+    proxy_pass http://backend-api:5000/auth/media;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header X-Original-URI $request_uri;
+    proxy_set_header Cookie $http_cookie;
+}
+location /frames/ {
+    auth_request /_media_auth;          # 204 -> serve, 401/403 -> refuse
+    proxy_pass http://frame-server:8080/;
+}
+\end{lstlisting}
+
+Passwords are hashed with bcrypt (cost 12); the token is signed with
+\texttt{JWT\_SECRET} from the environment; the sign-in endpoint returns the same
+message for every failure; and administrators cannot remove their own
+administrator role or disable the last active administrator.
+
+\section{User-interface implementation}
+
+Table~\ref{tab:frontend-components} lists the main React components.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Main frontend components}
+\label{tab:frontend-components}
+\begin{tabularx}{\linewidth}{P{0.24\linewidth}X}
+\toprule
+\textbf{Component} & \textbf{Responsibility}\\
+\midrule
+\texttt{App} & Loads the session (\texttt{/auth/me}), shows the sign-in page
+or the application, holds the current page and the user's collections, and
+listens for the \texttt{auth:expired} event\\
+\texttt{Login} & Sign-in form with validation and error message\\
+\texttt{Jobs} (search page) & Query bar, mode chips (disabled when no
+permitted collection supports the mode), advanced options, result grid,
+filters, inspector drawer\\
+\texttt{TrakePanel} & Ordered-event editor (visual, OCR, ASR cue per event,
+maximum gap) and sequence results with per-event nudging\\
+\texttt{Infor}, \texttt{AsrResults} & Neighbouring keyframes; speech segments
+with their keyframes\\
+\texttt{YoutubePlayer} & Plays the source video from the stored timestamp\\
+\texttt{CollectionsPage} & Collection table, import dialog, validation
+report, publish and withdraw\\
+\texttt{AdminPage} & Users, roles, department grants, departments\\
+\texttt{api.js} & Axios client; a response interceptor turns any 401 into the
+\texttt{auth:expired} event\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The token is never stored in JavaScript: the browser keeps it as an
+\texttt{HttpOnly} cookie, which also authorizes keyframe images. The search
+page stays mounted while the user visits the management pages, so its query and
+results are preserved. Competition-specific elements of the original prototype
+(answer submission dialogs and task selectors) were removed, and the interface
+labels were unified in English.
+
+\section{Deployment}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Docker Compose services}
+\label{tab:compose-services}
+\begin{tabularx}{\linewidth}{P{0.17\linewidth}P{0.27\linewidth}P{0.18\linewidth}X}
+\toprule
+\textbf{Service} & \textbf{Image} & \textbf{Port} & \textbf{Volumes and
+health check}\\
+\midrule
+\texttt{frontend} & Nginx + React build & 8088 (public) & Health
+\texttt{/health}\\
+\texttt{backend-api} & Python 3.11 + Gunicorn & 127.0.0.1:5000 &
+Checkpoints, keyframes, metadata, packages (read-only); health
+\texttt{/health/app}\\
+\texttt{frame-server} & Node 22 + Express & 127.0.0.1:8081 & Keyframes
+(read-only); health \texttt{/health}\\
+\texttt{mongodb} & mongodb-atlas-local & 27017 & Data, config, search
+volumes; ping health check\\
+\texttt{qdrant} & qdrant/qdrant & 6333, 6334 & Vector storage\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Configuration is read from environment variables
+(\texttt{AUTH\_ENABLED}, \texttt{JWT\_SECRET}, \texttt{JWT\_\allowbreak{}EXPIRES\_\allowbreak{}HOURS},
+\texttt{MONGO\_\allowbreak{}SEARCH\_\allowbreak{}URI}, \texttt{QDRANT\_URL},
+\texttt{PACKAGE\_ROOT}, model and retrieval parameters); secrets live only in
+the git-ignored \texttt{.env} file. The deployment procedure is:
+
+\begin{enumerate}
+  \item copy \texttt{.env.example} to \texttt{.env}, set the database password,
+  a random \texttt{JWT\_SECRET}, and \texttt{AUTH\_\allowbreak{}ENABLED=true};
+  \item \texttt{docker compose up -d --build};
+  \item import the metadata (\texttt{scripts/\allowbreak{}import\_\allowbreak{}ocr\_\allowbreak{}asr.\allowbreak{}py}) and
+  build the Qdrant collections;
+  \item run \texttt{scripts/\allowbreak{}seed\_\allowbreak{}access.\allowbreak{}py} to create departments,
+  collections, and demo accounts;
+  \item open the gateway at port 8088 and sign in.
+\end{enumerate}
+
+The Jenkins pipeline builds the images and runs the test stage of the backend
+image (\texttt{pytest}) on every change.
+
+\section{Testing}
+
+\subsection{Description}
+
+Testing has two levels. \emph{Automated tests} (pytest) exercise the API
+through the Flask test client; MongoDB is replaced by an in-memory
+implementation (mongomock), and the vector engine by fakes, so the
+tests run without GPUs or external services. \emph{System test scenarios} are
+executed manually on the deployed stack with the evaluation archive and the demo
+accounts; their results are reported in Chapter~\ref{ch:evaluation}.
+
+\subsection{Related data}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Data used by the tests}
+\label{tab:test-data}
+\begin{tabularx}{\linewidth}{P{0.26\linewidth}X}
+\toprule
+\textbf{Data} & \textbf{Content}\\
+\midrule
+\texttt{users}, \texttt{grants} & Five test accounts covering the three roles,
+a multi-department user, and a disabled account\\
+\texttt{departments}, \texttt{collections} & News (L21), Sports (L23),
+Documentary (L27), all published\\
+Collection packages & Temporary folders with valid and invalid
+\texttt{ocr/} and \texttt{asr/} records\\
+Search fakes & Fixed result lists with videos from several departments\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Automated test results}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Automated test suite (53 tests, run on Python 3.11)}
+\label{tab:test-suite}
+\begin{tabularx}{\linewidth}{P{0.32\linewidth}P{0.08\linewidth}X}
+\toprule
+\textbf{File} & \textbf{Tests} & \textbf{Scope}\\
+\midrule
+\texttt{test\_auth.py} & 36 & Sign-in, tokens, disabled accounts, scope
+filtering, out-of-scope requests, media check, administration, collection
+import, validation, publication\\
+\texttt{test\_\allowbreak{}mongo\_\allowbreak{}search\_\allowbreak{}controller.\allowbreak{}py} & 7 & OCR and ASR search
+controllers\\
+\texttt{test\_\allowbreak{}qdrant\_\allowbreak{}controller.\allowbreak{}py} & 6 & Semantic search validation and
+responses\\
+\texttt{test\_health.py} & 4 & Health checks, conditional routes,
+neighbouring keyframes\\
+\midrule
+\textbf{Total} & \textbf{60} & 59 passed, 1 skipped (Qdrant client not
+installed in the test environment), 0 failed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Test scenarios}
+
+Table~\ref{tab:test-cases} lists the test scenarios in the format of the
+requirement checks. ``Auto'' marks a scenario covered by the automated suite;
+``System'' marks a scenario run on the deployed system in
+Chapter~\ref{ch:evaluation}.
+
+\begingroup
+\reporttableformat
+\begin{longtable}{L{1.1cm}L{3.3cm}L{4.0cm}L{4.0cm}L{1.4cm}}
+\caption{Test scenarios}\label{tab:test-cases}\\
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Input} & \textbf{Expected result} &
+\textbf{Type}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Input} & \textbf{Expected result} &
+\textbf{Type}\\
+\midrule
+\endhead
+A01 & Sign in & Valid username and password & 200, token, cookie, scope of
+the user & Auto\\
+A02 & Sign-in failures & Wrong password; unknown user; disabled account & 401
+with one generic message & Auto\\
+A03 & Missing or invalid token & Request without token; forged token & 401 &
+Auto\\
+A04 & Disabled during a session & Account disabled after sign-in & Next
+request 401 & Auto\\
+A05 & Department filtering & News user; results from News, Sports,
+Documentary & Only News results; count updated & Auto\\
+A06 & Revoked grant & Grant removed after sign-in & Next search returns
+nothing from that department & Auto\\
+A07 & Direct out-of-scope request & \texttt{video\_id} or \texttt{L}/\texttt{V}
+of another department & 403 \texttt{out\_of\_scope} & Auto\\
+A08 & Administrator without grant & Administrator searches & No footage
+returned & Auto\\
+A09 & Withdrawn collection & Collection withdrawn; user with all departments
+& Its results disappear & Auto\\
+A10 & Keyframe media check & Path of a permitted / other-department keyframe
+& 204 / 403 & Auto\\
+A11 & Permission by role & Department user calls \texttt{/admin/users} & 403
+& Auto\\
+A12 & Create user & Valid data with departments & 201; password stored as
+bcrypt hash & Auto\\
+A13 & Invalid user data & Short name, short password, unknown role or
+department, duplicate & 400 or 409 & Auto\\
+A14 & Self-lockout & Administrator removes own role & 409 & Auto\\
+C01 & Import valid package & Package with keyframes and speech & 200, state
+ready, modes listed & Auto\\
+C02 & Import invalid package & Duplicate frames, decreasing timestamps,
+foreign video, bad ASR interval & 422, all errors listed, old data kept &
+Auto\\
+C03 & Path traversal & \texttt{package = "../\allowbreak{}../\allowbreak{}etc"} & 400 & Auto\\
+C04 & Publish without grant & Archive manager, department not granted & 403
+& Auto\\
+S01 & Semantic search & Description of a known scene & Relevant keyframe in
+top 10 with timestamp & System\\
+S02 & OCR search with recognition error & Phrase with a missing diacritic &
+Fuzzy match returned & System\\
+S03 & ASR search & Spoken phrase & Segment and its keyframes & System\\
+S04 & Hybrid OCR filter & Visual query + OCR phrase & Only matching frames, in
+semantic order & System\\
+S05 & Ordered events & Three events, one OCR-only & Sequence from one video,
+increasing timestamps & System\\
+S06 & Maximum gap & Same query with small $\Delta$ & No sequence violates
+$\Delta$ & System\\
+S07 & Playback & Open video from a result & Player starts at the timestamp &
+System\\
+S08 & Unavailable mode & Collection without OCR & OCR chip disabled & System\\
+S09 & Image without session & Keyframe URL in a private window & 401 from the
+gateway & System\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Chapter summary}
+
+The system is implemented as a Flask API with an access layer, retrieval
+services on Qdrant and MongoDB, an Express media server behind an Nginx gateway,
+and a React interface, all deployed with Docker Compose. The API exposes
+authentication, administration, collection management, and search endpoints
+with a uniform error model. Department scope is enforced in the vector queries,
+on explicit references, on JSON responses, and on keyframe images. The automated
+suite of 53 tests passes; the system scenarios are evaluated in the next
+chapter.

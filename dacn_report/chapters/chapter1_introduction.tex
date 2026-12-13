@@ -1,0 +1,348 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+This chapter introduces the problem of searching large organizational video
+archives, explains why a multimodal and temporally aware retrieval product is
+needed, and defines the objectives, scope, and contributions of the project.
+It ends with an outline of the remaining chapters.
+
+\section{Context: organizational video archives}
+\label{sec:context}
+
+\subsection{The growth of video archives}
+
+Television stations, newspapers with video desks, and public-sector media
+units produce video every day. News bulletins, sports commentary, educational
+programmes, cooking shows, and documentaries are broadcast once and then
+stored. Over time these recordings form an archive that is worth
+re-using: an editor preparing a retrospective may need a shot of a flooded
+street from last year, a sports producer may need the moment a cyclist crossed
+the finish line, and a fact-checker may need the exact frame in which a
+caption or a name appeared on screen.
+
+The difficulty is that most archived videos carry only coarse metadata, such
+as a programme title, a broadcast date, and occasionally a short description.
+The content that users remember (what was shown, what was written on
+screen, what was said, and in which order things happened) is not available
+as a searchable field. Finding a moment therefore often means opening candidate
+recordings and scrubbing through them manually, which does not scale when an
+archive contains hundreds of hours of material.
+
+\subsection{Organizational structure of an archive}
+
+In a broadcasting organization, videos are not a single shared pool. They are
+produced and owned by departments such as \emph{News}, \emph{Sports},
+\emph{Education}, \emph{Entertainment}, or \emph{Documentary}. Each department
+is responsible for its own material, and access to unpublished or licensed
+footage is often restricted. A user from the Sports department should be able
+to search the sports archive but not necessarily the internal news archive,
+while an archive manager may need access to several departments at once.
+
+A practical retrieval product for such an organization must therefore solve
+two problems together: it must find the right moment using the evidence users
+remember, and it must return only content that the authenticated user is
+allowed to see. These two requirements shape the whole design of the system
+described in this report.
+
+\section{The video-retrieval problem}
+\label{sec:retrieval-problem}
+
+\subsection{Video as multimodal evidence}
+
+Video retrieval aims to identify the relevant video \emph{and} the specific
+moment that matches a user query. Unlike a text document, a video carries
+several kinds of evidence distributed over time:
+
+\begin{itemize}
+  \item \textbf{visual content}: scenes, people, objects, actions, and
+  colours;
+  \item \textbf{on-screen text}: captions, titles, signs, scoreboards, and
+  slides, which can be read with Optical Character Recognition (OCR);
+  \item \textbf{speech}: narration, interviews, and commentary, which can be
+  transcribed with Automatic Speech Recognition (ASR); and
+  \item \textbf{temporal structure}: the order in which events happen within
+  one recording.
+\end{itemize}
+
+A common way to make this evidence searchable is to divide each video into
+shots, select representative \emph{keyframes}, and attach to every keyframe
+its video identifier, frame number, and timestamp. Vision--language models
+such as CLIP \cite{radford2021clip} and BEiT-3 \cite{beit3} map keyframes and
+natural-language queries into a shared embedding space, so a user can describe
+a scene in words and retrieve visually similar frames without knowing any
+filename or tag.
+
+Visual similarity alone is not sufficient. Two frames may look alike while
+only one of them shows the exact name or phrase that the user is looking for.
+A useful system therefore combines visual retrieval with textual evidence
+(OCR, ASR) and presents the
+result together with a timestamp so that the user can verify it in the source
+video.
+
+\subsection{Single-moment and ordered-event queries}
+
+A \emph{single-moment query} asks for one relevant moment, for example
+``a reporter standing in front of a flooded street''. The expected output is
+a ranked list of keyframes, each linked to a video and a timestamp.
+
+An \emph{ordered-event query} describes several events that must happen in a
+given order within the same video. Formally, the user supplies a sequence
+$Q=\langle q_1,q_2,\ldots,q_N\rangle$ and the system must return a video $V$
+and keyframes $\langle f_1,f_2,\ldots,f_N\rangle$ from $V$ such that
+\[
+  t(f_1) < t(f_2) < \cdots < t(f_N),
+\]
+where $t(f)$ is the timestamp of frame $f$. Optionally, consecutive events must
+be no more than $\Delta$ seconds apart.
+
+This problem is harder than answering $N$ independent queries. Independent
+retrieval can return frames from different videos or in the wrong order. In
+addition, different events in one sequence are often best described by
+different kinds of evidence. For example, the proposal for this project
+describes a sequence in which (1) a person enters a building, (2) a specific
+object appears, and (3) a particular word becomes visible. The first two
+events are visual, and the third can only be found reliably through OCR. Supporting such \emph{cross-modal} ordered-event queries is the
+main research focus of this project
+\cite{heller2022temporal,vo2025enhanced}.
+
+\section{Motivation}
+\label{sec:motivation}
+
+\subsection{Limitations of conventional video search}
+
+Conventional archive search relies on filenames, manually assigned labels,
+and a few metadata fields. These approaches fail in four common situations:
+
+\begin{enumerate}
+  \item \textbf{Content is remembered, labels are not.} A user may remember
+  that a bus passed a pedestrian crossing, or that a banner showed a certain
+  slogan, while none of this is written in the metadata.
+  \item \textbf{Evidence is scattered across tools.} When OCR text and
+  transcripts exist, they are often exposed through separate tools.
+  The user must repeat the query several times and manually check whether the
+  results refer to the same video and moment.
+  \item \textbf{Locating the moment is slow.} Even when the right video is
+  known, finding a scene inside a 20-minute bulletin requires sequential
+  viewing unless the system returns an exact timestamp.
+  \item \textbf{Sequences cannot be expressed.} A query such as ``first the
+  anchor introduces the story, then a map appears, then the word
+  \emph{flood warning} is shown'' cannot be expressed as a single keyword
+  search.
+\end{enumerate}
+
+Organizational archives also require access control. A search tool
+that indexes all departments together, but filters results only in the user
+interface, may still expose protected keyframes or videos through direct
+requests.
+
+\subsection{Benefits of a multimodal, temporally aware product}
+
+Combining several retrieval signals in one product lets users search with
+whichever evidence they recall. Semantic retrieval captures the general
+meaning of a scene; OCR and ASR capture exact words that are displayed or
+spoken. Temporal reasoning connects these signals across events so
+that a complete sequence is returned from one video and in the correct order.
+
+From the user's point of view, the main benefit is a single workflow: enter a
+query, scan candidate keyframes, inspect the evidence that explains each
+result, and jump to the exact timestamp in the source video. All of this stays within the
+departments that the user is authorized to access.
+
+\section{Technical foundation}
+\label{sec:foundation}
+
+The project builds on a multimodal video-retrieval system developed by our
+research group, presented at the International Symposium on Information and
+Communication Technology (SOICT 2025) and published by Springer in the
+Communications in Computer and Information Science series
+\cite{vo2025enhanced}. The first author of this report (Nguyen Minh Khoi) is a
+co-first author of that paper. That work contributed:
+
+\begin{itemize}
+  \item an adaptive scene-boundary threshold, \emph{Kernel Density Gaussian
+  Mixture Thresholding} (KDE-GMM), applied to the scores of the TransNetV2 shot
+  detector \cite{soucek2020transnetv2};
+  \item representative keyframe selection using K-Means clustering on
+  MobileNetV2 features \cite{sandler2018mobilenetv2};
+  \item semantic retrieval with CLIP and BEiT-3, OCR text retrieval, and
+  Reciprocal Rank Fusion (RRF) of several ranked lists \cite{cormack2009rrf};
+  and
+  \item a first cross-modal temporal event retrieval method.
+\end{itemize}
+
+The present project turns this research prototype into an organizational
+product. It adds speech (ASR) retrieval, hybrid filtering of semantic results
+by OCR and ASR evidence, additional embedding models, an improved ordered-event retrieval method based
+on dynamic programming, and an organizational layer with authentication,
+role-based access control, and department-scoped collections. The
+organizational layer is what makes the system usable in practice.
+
+\section{Project objectives}
+\label{sec:objectives}
+
+The objectives follow the project proposal approved by the supervisor. The
+project aims to:
+
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+  \item develop a video preprocessing pipeline for scene segmentation and
+  keyframe extraction;
+  \item implement semantic retrieval using CLIP and BEiT-3, and text
+  retrieval using OCR and ASR;
+  \item develop a multimodal ranking mechanism that combines results from
+  different retrieval methods;
+  \item design a Cross-modal Temporal Event Retrieval mechanism for
+  identifying ordered sequences of events;
+  \item implement user authentication and role-based access control (RBAC)
+  for department-based video access; and
+  \item develop an interface for searching videos, viewing keyframes, and
+  navigating directly to relevant timestamps.
+\end{enumerate}
+
+Table~\ref{tab:objective-traceability} links every objective to the
+components that realize it and to the evidence presented later in the report.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Traceability of project objectives}
+\label{tab:objective-traceability}
+\begin{tabularx}{\linewidth}{P{0.07\linewidth}P{0.30\linewidth}X}
+\toprule
+\textbf{Obj.} & \textbf{Main components} & \textbf{Where it is addressed}\\
+\midrule
+O1 & Offline preprocessing pipeline; collection import and publication &
+Sections~\ref{sec:bg-preprocessing}, \ref{sec:solution-preprocessing};
+Chapter~\ref{ch:implementation-testing}\\
+O2 & Semantic search (CLIP, BEiT-3, Jina, PE); OCR and ASR search &
+Sections~\ref{sec:bg-vlm}--\ref{sec:bg-text};
+Chapter~\ref{ch:implementation-testing}; Chapter~\ref{ch:evaluation}\\
+O3 & Hybrid filtering and Reciprocal Rank Fusion &
+Sections~\ref{sec:bg-fusion}, \ref{sec:solution-ranking}\\
+O4 & Ordered-event retrieval with multimodal evidence &
+Section~\ref{sec:solution-temporal}; Chapter~\ref{ch:evaluation}\\
+O5 & Authentication, RBAC, department scope & Sections~\ref{sec:bg-security},
+\ref{sec:security-design}; Chapter~\ref{ch:evaluation}\\
+O6 & Search interface, result inspector, timestamp navigation &
+Section~\ref{sec:ui-design}; Chapter~\ref{ch:implementation-testing}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Project scope}
+\label{sec:scope}
+
+\subsection{In scope}
+
+The system is a working prototype for searching a prepared archive of
+Vietnamese broadcast video. Its scope includes:
+
+\begin{itemize}
+  \item importing prepared collections (keyframes, embeddings, OCR, and ASR),
+  validating them, assigning them to a department,
+  and publishing them for search;
+  \item semantic text and image search over keyframes with a selectable
+  embedding model;
+  \item OCR and ASR search;
+  \item hybrid filtering and rank fusion across modalities;
+  \item ordered-event retrieval in which each event may use visual, OCR, or
+  ASR evidence;
+  \item result inspection with neighbouring keyframes and playback at the
+  stored timestamp; and
+  \item sign-in, roles, and department-scoped access to search results and
+  media.
+\end{itemize}
+
+\subsection{Evaluation dataset}
+
+The prototype is evaluated on an archive of 873 videos (about 131 hours,
+317\,961 keyframes) of Vietnamese broadcast and online programmes, taken from
+the video corpus of the Ho Chi Minh City AI Challenge 2026 \cite{aichallenge2026}. The
+archive is organized into departments according to programme type: News,
+Sports, Education, Lifestyle \& Entertainment, and Documentary. The
+details are given in Section~\ref{sec:dataset}.
+
+\subsection{Phasing and out-of-scope items}
+
+This specialized project (CO4029) is the first phase of a two-phase project
+that continues in the capstone project. In this phase, the retrieval
+functions are implemented and evaluated; the organizational access-control
+layer is fully designed and demonstrated with a working prototype. The
+following items are deliberately left for the capstone phase or excluded:
+
+\begin{itemize}
+  \item \textbf{Capstone phase:} running the preprocessing pipeline from the
+  web interface on newly uploaded videos, audit logging, and large-scale load
+  testing.
+  \item \textbf{Excluded:} training new foundation models, live-stream
+  ingestion, and public (anonymous) access.
+\end{itemize}
+
+The heavy preprocessing steps (shot detection, embedding, OCR, and ASR) run
+offline on GPU hardware. The web application consumes
+their output as a \emph{collection package}. This separation is a deliberate
+design choice explained in Section~\ref{sec:solution-preprocessing}.
+
+\section{Contributions}
+
+The main contributions of this project are:
+
+\begin{enumerate}
+  \item an integrated retrieval product that unifies visual, on-screen text,
+  and spoken evidence over a shared keyframe identifier
+  $(\mathit{video\_id}, \mathit{frame\_id})$;
+  \item a cross-modal ordered-event retrieval workflow in which each event can
+  be described by a different modality, with explicit same-video,
+  chronological-order, and maximum-gap constraints;
+  \item an organizational access-control design in which roles define
+  \emph{what} a user may do and department grants define \emph{which}
+  collections the user may do it on, enforced on both search results and
+  media requests; and
+  \item an evaluation of the product that combines retrieval quality,
+  latency, access-control tests, and functional test scenarios.
+\end{enumerate}
+
+The project does not claim a new state-of-the-art model. Its value lies in
+the analysis, design, and integration of existing and previously published
+techniques into a usable and secure product.
+
+\section{Report organization}
+
+Table~\ref{tab:report-structure} summarizes the structure of the report.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Report structure}
+\label{tab:report-structure}
+\begin{tabularx}{\linewidth}{P{0.13\linewidth}X}
+\toprule
+\textbf{Chapter} & \textbf{Content}\\
+\midrule
+1 & Context, problem, motivation, objectives, scope, and contributions.\\
+2 & Technical background: preprocessing, vision--language models, vector
+search, OCR, ASR, rank fusion,
+temporal retrieval, and the application stack.\\
+3 & Survey of existing video-analysis and video-search products and the
+requirements derived from it.\\
+4 & Proposed system: stakeholders, users, modules, functional,
+non-functional, and data requirements.\\
+5 & Analysis and design: business processes, use cases, interaction
+diagrams, technical solutions, architecture, database, class, and interface
+design.\\
+6 & Implementation and testing: technology stack, API, retrieval modules,
+application, deployment, and test scenarios.\\
+7 & System evaluation: retrieval quality, ordered-event retrieval,
+performance, and access control.\\
+8 & Conclusion, limitations, and the plan for the capstone phase.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter summary}
+
+This chapter described the need to search organizational video archives by
+content rather than by filename, and the additional requirement that results
+respect departmental boundaries. It distinguished single-moment from
+ordered-event queries, introduced the 2025 foundation work, and stated the
+six objectives, the scope, and the contributions of the project. The next
+chapter presents the technologies on which the system is built.

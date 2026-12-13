@@ -103,6 +103,11 @@ def _qdrant_query(engine, model, vector, limit, video_id=None, frame_gt=None):
         must.append(FieldCondition(key="video_id", match=MatchValue(value=video_id)))
     if frame_gt is not None:
         must.append(FieldCondition(key="frame_id", range=Range(gt=frame_gt)))
+    from ..auth.scope import qdrant_scope_condition
+
+    scope_condition = qdrant_scope_condition()  # department scope (None = unrestricted)
+    if scope_condition is not None:
+        must.append(scope_condition)
     qfilter = Filter(must=must) if must else None
 
     collection = engine.collection_name(model)
@@ -568,7 +573,7 @@ def qwen_rerank_tier2(candidates_per_event, path_map, events_text, keyframes_roo
 
 def tier3_globally_ready():
     if not Config.TRAKE_TIER3_ENABLED:
-        return False, "TRAKE_TIER3_ENABLED=false -> case 2 (no refinement)"
+        return False, "frame refinement off: keyframe resolution"
     if not Config.VIDEO_ROOT or not os.path.isdir(Config.VIDEO_ROOT):
         return False, f"VIDEO_ROOT not found: {Config.VIDEO_ROOT!r}"
     try:

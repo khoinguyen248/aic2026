@@ -1,0 +1,316 @@
+\chapter{Survey of Existing Systems}
+\label{ch:market}
+
+\section{Chapter overview}
+
+This chapter surveys four commercial video-analysis and video-retrieval
+systems: Google Cloud Video Intelligence, Azure AI Video Indexer, Amazon
+Rekognition Video, and TwelveLabs. The purpose of the survey is to understand
+how existing products process video evidence, localize relevant moments,
+support application integration, and manage access to video resources.
+
+The comparison focuses on documented capabilities rather than feature count
+alone. It distinguishes provider-level services from functions that a
+separate application must implement, such as unified query presentation,
+department-based access control, result inspection, and ordered multi-event
+retrieval. The survey does not treat any vendor as a universal reference or
+claim that the proposed system is superior.
+
+\section{Comparison criteria}
+
+The comparison uses the needs of an organizational video archive as its
+context. The following criteria are used to examine each system:
+
+\begin{itemize}
+  \item \textbf{Query form:} whether the system accepts feature-specific
+  analysis requests, keywords, natural-language text, images, or combinations
+  of these inputs.
+
+  \item \textbf{Evidence types:} whether the system can process visual labels,
+  objects, on-screen text, speech, transcripts, scenes, shots, or other
+  metadata.
+
+  \item \textbf{Result localization:} whether results identify videos,
+  segments, frames, keyframes, timestamps, or time offsets.
+
+  \item \textbf{Temporal retrieval:} whether the documented product supports
+  multiple events in a required order within one video. If the documentation
+  does not define such a contract, the capability is marked as unspecified
+  rather than unsupported.
+
+  \item \textbf{Review and integration:} whether the system provides an API,
+  SDK, player, viewer, widget, or other mechanism for application integration
+  and result inspection.
+
+  \item \textbf{Pipeline control:} whether indexing, model selection, and
+  ranking are controlled by the provider or by the application using the
+  service.
+
+  \item \textbf{Identity and resource scope:} how provider credentials and
+  service roles differ from application-level users, roles, and
+  department-based access policies.
+
+  \item \textbf{Operational conditions:} storage requirements, indexing
+  workflows, service dependencies, and deployment considerations.
+\end{itemize}
+
+The descriptions below summarize the cited vendor documentation. If a cited
+source does not specify a capability, this report does not infer that the
+product cannot provide it through another feature or through an application
+built on its API.
+
+\section{Google Cloud Video Intelligence}
+
+Google Cloud Video Intelligence is a developer-facing service for extracting
+structured annotations from video. Its documented capabilities include label
+detection, object tracking, shot-change detection, speech transcription, and
+text detection. Text results can be associated with video time offsets and
+frame locations, while object tracking can provide labels, bounding boxes,
+and time segments \cite{googleVIOverview,googleVIFeatures,googleVIText}.
+
+The service is useful when an application needs to obtain structured evidence
+from a video collection. However, the documented API primarily describes
+annotation operations rather than a complete internal archive-search product.
+A separate application would still need to store the annotations, connect
+them to stable video identifiers, rank or filter results, render keyframes,
+and provide a synchronized review workflow.
+
+The service also separates annotation permissions from the access policy of
+the consuming application. Provider credentials can authorize an annotation
+request, but they do not automatically define which internal user may view a
+particular video or frame. An application would therefore need to implement
+its own user, role, department, and media-access rules.
+
+Google Cloud Video Intelligence is therefore a useful reference for
+annotation-oriented processing and timestamped evidence. It is less directly
+comparable to a complete internal retrieval product unless the surrounding
+search, storage, interface, and authorization layers are also considered.
+
+\section{Azure AI Video Indexer}
+
+Azure AI Video Indexer analyzes audio and visual content and produces
+structured insights such as transcripts, OCR, labels, objects, scenes, shots,
+and keyframes. Insight instances contain time ranges, and shot information
+may include representative keyframes. Its documented search functionality
+allows users to find moments in an account library and navigate to relevant
+insights in a player \cite{azureVIInsights,azureVISearch}.
+
+Azure AI Video Indexer is a direct reference for timestamped review because
+it combines video analysis, searchable insights, and a user-facing inspection
+workflow. It also provides integration points for applications that need to
+retrieve insights or embed review functionality.
+
+The documented account and resource roles authorize operations within the
+service. An application using the platform would still need to map its own
+department assignments to permitted videos, insights, or collections. The
+application would also need to protect any media that it serves outside the
+provider interface.
+
+The cited search documentation describes keyword and insight-based search,
+but it does not define an ordered multi-event query contract. Therefore, the
+survey does not claim that Azure AI Video Indexer cannot support related
+workflows; it only distinguishes documented search behavior from temporal
+sequence retrieval that must be designed at the application level
+\cite{azureVIRBAC,azureVISearch}.
+
+\section{Amazon Rekognition Video}
+
+Amazon Rekognition Video provides feature-specific analysis APIs for stored
+video. Label detection and text detection can operate through asynchronous
+jobs. The caller starts an analysis task, monitors its completion, and
+retrieves the resulting records. Label results may include confidence values,
+bounding boxes, timestamps, and segment intervals. Text-detection results may
+include detected text, confidence values, bounding boxes, and timestamps
+\cite{awsRekognitionLabels,awsRekognitionText}.
+
+This API model is suitable for an application that already manages its video
+archive and can coordinate storage, asynchronous jobs, notification
+handling, and result retrieval. The returned annotations provide useful
+evidence, but the application remains responsible for connecting those
+annotations to internal video records and presenting them in a search
+workflow.
+
+AWS service permissions and IAM roles authorize service operations. They do
+not automatically replace the end-user access decision for each internal
+video or keyframe. A separate application must therefore apply its own
+department and resource-scope policy before returning search results or
+media \cite{awsRekognitionIAM}.
+
+Amazon Rekognition Video is consequently a reference for asynchronous
+annotation pipelines and timestamped detection results. Its documented
+feature-specific APIs do not by themselves constitute a unified,
+multimodal, ordered-event archive-search interface.
+
+\section{TwelveLabs}
+
+TwelveLabs documents a managed video-understanding platform that supports
+natural-language, image, and combined text-image search. Its search
+interface can use visual, audio, and transcription-related modalities.
+Results identify the relevant video and localized clip boundaries, together
+with relevance information. The platform also documents API, SDK, index, and
+Playground workflows \cite{twelvelabsSearch,twelvelabsModels,twelvelabsIndexes}.
+
+Compared with annotation-oriented services, TwelveLabs presents a more
+direct reference for content-based video search. A user can express a query
+in natural language or by using an image, and the system returns a localized
+video result that can be inspected.
+
+The documented search request is associated with an index. An application
+that separates an archive into department-specific collections would need to
+map user permissions to the permitted index or indexes. It may also need to
+coordinate results across indexes if the product requirements allow
+cross-department search.
+
+The cited documentation does not define a specific ordered multi-event query
+contract. Therefore, multi-event alignment, department policy, result
+presentation, and media authorization would remain application-level design
+responsibilities unless explicitly provided by another documented feature.
+
+\section{Comparison of commercial systems}
+
+The following table compares the four surveyed commercial systems. The table
+summarizes documented product behavior and does not rank the vendors.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\setlength{\tabcolsep}{5pt}
+\caption{Comparison of commercial video-analysis and retrieval systems}
+\label{tab:market-comparison}
+\begin{tabularx}{\linewidth}{P{0.17\linewidth}XXXX}
+\toprule
+\textbf{Aspect} &
+\textbf{Google Video Intelligence} &
+\textbf{Azure Video Indexer} &
+\textbf{Amazon Rekognition Video} &
+\textbf{TwelveLabs}\\
+\midrule
+Primary role &
+Video annotation API &
+Video analysis, insights, and searchable review &
+Feature-specific video analysis APIs &
+Managed video-understanding and search platform\\
+Query form &
+Feature-specific analysis requests &
+Keyword and insight-based search &
+Feature-specific analysis jobs &
+Natural-language, image, and combined queries\\
+Evidence &
+Labels, objects, OCR, speech, and shot information &
+Transcripts, OCR, objects, scenes, shots, and keyframes &
+Labels, detected text, confidence, and timestamps &
+Visual, audio, transcription, and multimodal search evidence\\
+Time localization &
+Frame locations, offsets, and segments &
+Time-ranged insights and keyframes &
+Millisecond timestamps and segment intervals &
+Localized clips with start and end times\\
+Temporal event sequence &
+Application-level sequence logic &
+Not specified in the cited search documentation &
+Application-level sequence logic &
+Not specified in the cited search documentation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\setlength{\tabcolsep}{5pt}
+\caption{Application integration and access responsibilities of surveyed systems}
+\label{tab:market-integration-comparison}
+\begin{tabularx}{\linewidth}{P{0.17\linewidth}XXXX}
+\toprule
+\textbf{Aspect} &
+\textbf{Google Video Intelligence} &
+\textbf{Azure Video Indexer} &
+\textbf{Amazon Rekognition Video} &
+\textbf{TwelveLabs}\\
+\midrule
+Review and integration &
+Annotation API; application supplies the review workflow &
+Search interface, insights, player, and integration options &
+Asynchronous APIs; application supplies the review workflow &
+API, SDK, index, and Playground workflow\\
+Indexing control &
+Provider-managed analysis with application-side storage if needed &
+Provider-managed indexing and insights &
+Provider-managed analysis jobs and application-side storage &
+Provider-managed indexing and models\\
+Access scope &
+Provider identity; application maps user scope &
+Account or resource roles; application maps department scope &
+IAM service permissions; application maps user scope &
+Index-scoped search; application maps user grants\\
+Main application responsibility &
+Search, ranking, inspection, and authorization &
+Custom policy and cross-collection workflow &
+Archive management and asynchronous orchestration &
+Custom policy, result workflow, and sequence logic\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implications for the proposed product}
+
+The survey identifies two broad categories of commercial systems. Google Cloud
+Video Intelligence and Amazon Rekognition Video primarily expose
+feature-specific annotation services. Azure AI Video Indexer combines
+timestamped insights with a searchable review experience. TwelveLabs
+provides a more direct reference for natural-language video search and
+localized clip retrieval.
+
+The proposed product should therefore be evaluated as an application
+integration problem rather than as a direct replacement for every capability
+of the surveyed platforms. Its design should address the following
+requirements:
+
+\begin{itemize}
+  \item provide one query interface for the approved retrieval modes;
+  \item preserve stable video, frame, and timestamp references;
+  \item present evidence in a form that users can inspect and verify;
+  \item support hybrid conditions when multiple evidence types are available;
+  \item define ordered-event behavior explicitly if temporal retrieval is in
+  scope;
+  \item apply user, role, and department policies to both search results and
+  media requests; and
+  \item separate provider or model capabilities from functions implemented by
+  the application itself.
+\end{itemize}
+
+The survey also shows that timestamp localization is important for a usable
+video-retrieval product. A system that only returns a label or text match
+still requires an application layer that connects the result to a frame,
+time interval, player position, or inspectable media item.
+
+Ordered multi-event retrieval is not treated as a standard capability across
+the surveyed products because the cited documentation does not consistently
+define a query contract for multiple events that must occur in sequence.
+Consequently, if this capability is approved for the proposed product, its
+input format, temporal constraints, result format, and evaluation criteria
+must be specified explicitly in the proposed-system and analysis chapters.
+
+The survey does not establish that the proposed product is cheaper, faster,
+more accurate, or more complete than any commercial system. Such claims would
+require a common dataset, workload, deployment configuration, and evaluation
+protocol. The purpose of this chapter is to identify relevant design
+requirements and integration boundaries.
+
+\section{Chapter summary}
+
+This chapter surveyed four commercial video-analysis and video-retrieval
+systems: Google Cloud Video Intelligence, Azure AI Video Indexer, Amazon
+Rekognition Video, and TwelveLabs. The systems differ in their primary role,
+query form, evidence types, timestamp localization, indexing control, review
+workflow, and access model.
+
+The comparison shows that annotation services and managed video-search
+platforms provide useful building blocks, but a specialized organizational
+product still needs an application layer for unified query interaction,
+metadata integration, timestamp inspection, ordered-event behavior, and
+department-based access control.
+
+The technical foundation of the project and the internal research drafts are
+not treated as commercial market systems in this chapter. They are discussed
+separately in the technical-background and proposed-system chapters.
