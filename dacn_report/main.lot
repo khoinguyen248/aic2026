@@ -1,70 +1,75 @@
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {1.1}{\ignorespaces Traceability of project objectives}}{6}{table.caption.6}%
-\contentsline {table}{\numberline {1.2}{\ignorespaces Report structure}}{8}{table.caption.7}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces Traceability of project objectives}}{6}{table.caption.5}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Report structure}}{8}{table.caption.6}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Embedding models indexed by the system}}{13}{table.caption.8}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Technologies used in the system}}{19}{table.caption.9}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Embedding models indexed by the system}}{13}{table.caption.7}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Technologies used in the system}}{19}{table.caption.8}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Feature comparison of surveyed products and the proposed system}}{28}{table.caption.14}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Gaps identified in the survey and resulting requirements}}{29}{table.caption.15}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Feature comparison of surveyed products and the proposed system}}{28}{table.caption.13}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Gaps identified in the survey and resulting requirements}}{29}{table.caption.14}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Stakeholders of the system}}{31}{table.caption.16}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Non-functional requirements: performance}}{37}{table.caption.17}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Non-functional requirements: scalability and reliability}}{37}{table.caption.18}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Non-functional requirements: security}}{38}{table.caption.19}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Non-functional requirements: usability, maintainability, and compatibility}}{38}{table.caption.20}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Retrieval and media data requirements}}{39}{table.caption.21}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces Access-control data requirements}}{39}{table.caption.22}%
-\contentsline {table}{\numberline {4.8}{\ignorespaces Collections and departments of the evaluation archive}}{40}{table.caption.23}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Stakeholders of the system}}{31}{table.caption.15}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Non-functional requirements: performance}}{37}{table.caption.16}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Non-functional requirements: scalability and reliability}}{37}{table.caption.17}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Non-functional requirements: security}}{38}{table.caption.18}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Non-functional requirements: usability, maintainability, and compatibility}}{39}{table.caption.19}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Retrieval and media data requirements}}{40}{table.caption.20}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Access-control data requirements}}{40}{table.caption.21}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Collections and departments of the evaluation archive}}{41}{table.caption.22}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Use-case catalogue}}{48}{table.caption.28}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Use-case specification: UC-03 Search by visual description}}{50}{table.caption.30}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces Use-case specification: UC-04 Search on-screen text}}{51}{table.caption.31}%
-\contentsline {table}{\numberline {5.4}{\ignorespaces Use-case specification: UC-05 Search speech}}{52}{table.caption.32}%
-\contentsline {table}{\numberline {5.5}{\ignorespaces Use-case specification: UC-06 Filter semantic results by evidence}}{53}{table.caption.33}%
-\contentsline {table}{\numberline {5.6}{\ignorespaces Use-case specification: UC-07 Retrieve ordered events}}{54}{table.caption.34}%
-\contentsline {table}{\numberline {5.7}{\ignorespaces Use-case specification: UC-08 Inspect a result and its neighbours}}{56}{table.caption.36}%
-\contentsline {table}{\numberline {5.8}{\ignorespaces Use-case specification: UC-09 Play the video at the timestamp}}{57}{table.caption.37}%
-\contentsline {table}{\numberline {5.9}{\ignorespaces Use-case specification: UC-10 Import and validate a collection}}{58}{table.caption.39}%
-\contentsline {table}{\numberline {5.10}{\ignorespaces Use-case specification: UC-11 Publish or withdraw a collection}}{59}{table.caption.40}%
-\contentsline {table}{\numberline {5.11}{\ignorespaces Use-case specification: UC-01 Sign in}}{60}{table.caption.42}%
-\contentsline {table}{\numberline {5.12}{\ignorespaces Use-case specification: UC-12 Manage users, roles, and grants}}{61}{table.caption.43}%
-\contentsline {table}{\numberline {5.13}{\ignorespaces Collection package contract}}{68}{table.caption.50}%
-\contentsline {table}{\numberline {5.14}{\ignorespaces Hybrid filtering compared with Reciprocal Rank Fusion}}{69}{table.caption.51}%
-\contentsline {table}{\numberline {5.15}{\ignorespaces Parameters of ordered-event retrieval (default values)}}{72}{table.caption.53}%
-\contentsline {table}{\numberline {5.16}{\ignorespaces Baseline and proposed ordered-event retrieval}}{72}{table.caption.54}%
-\contentsline {table}{\numberline {5.17}{\ignorespaces MongoDB collection \texttt {ocr\_metadata} (one document per keyframe)}}{76}{table.caption.58}%
-\contentsline {table}{\numberline {5.18}{\ignorespaces MongoDB collection \texttt {asr\_metadata} (one document per speech segment)}}{76}{table.caption.59}%
-\contentsline {table}{\numberline {5.19}{\ignorespaces Qdrant collections (one per embedding model)}}{76}{table.caption.60}%
-\contentsline {table}{\numberline {5.20}{\ignorespaces Access-policy collections}}{77}{table.caption.61}%
-\contentsline {table}{\numberline {5.21}{\ignorespaces Permission matrix}}{82}{table.caption.65}%
-\contentsline {table}{\numberline {5.22}{\ignorespaces Traceability from requirements to design}}{90}{table.caption.76}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Use-case catalogue}}{48}{table.caption.27}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Use-case specification: UC-03 Search by visual description}}{50}{table.caption.29}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Use-case specification: UC-04 Search on-screen text}}{51}{table.caption.30}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Use-case specification: UC-05 Search speech}}{52}{table.caption.31}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Use-case specification: UC-06 Filter semantic results by evidence}}{53}{table.caption.32}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Use-case specification: UC-07 Retrieve ordered events}}{54}{table.caption.33}%
+\contentsline {table}{\numberline {5.7}{\ignorespaces Use-case specification: UC-08 Inspect a result and its neighbours}}{56}{table.caption.35}%
+\contentsline {table}{\numberline {5.8}{\ignorespaces Use-case specification: UC-09 Play the video at the timestamp}}{57}{table.caption.36}%
+\contentsline {table}{\numberline {5.9}{\ignorespaces Use-case specification: UC-10 Import and validate a collection}}{58}{table.caption.38}%
+\contentsline {table}{\numberline {5.10}{\ignorespaces Use-case specification: UC-11 Publish or withdraw a collection}}{59}{table.caption.39}%
+\contentsline {table}{\numberline {5.11}{\ignorespaces Use-case specification: UC-01 Sign in}}{60}{table.caption.41}%
+\contentsline {table}{\numberline {5.12}{\ignorespaces Use-case specification: UC-12 Manage users, roles, and grants}}{61}{table.caption.42}%
+\contentsline {table}{\numberline {5.13}{\ignorespaces Design problems, solutions compared, and decisions}}{67}{table.caption.48}%
+\contentsline {table}{\numberline {5.14}{\ignorespaces Solutions for processing new videos}}{68}{table.caption.49}%
+\contentsline {table}{\numberline {5.15}{\ignorespaces Collection package contract}}{69}{table.caption.51}%
+\contentsline {table}{\numberline {5.16}{\ignorespaces Solutions for using several encoders}}{70}{table.caption.52}%
+\contentsline {table}{\numberline {5.17}{\ignorespaces Solutions for combining visual and textual evidence}}{71}{table.caption.53}%
+\contentsline {table}{\numberline {5.18}{\ignorespaces Solutions for building ordered sequences ($M=150$ candidates per event)}}{73}{table.caption.54}%
+\contentsline {table}{\numberline {5.19}{\ignorespaces Parameters of ordered-event retrieval (default values)}}{75}{table.caption.56}%
+\contentsline {table}{\numberline {5.20}{\ignorespaces Baseline and proposed ordered-event retrieval}}{76}{table.caption.57}%
+\contentsline {table}{\numberline {5.21}{\ignorespaces Solutions for limiting search to departments}}{77}{table.caption.58}%
+\contentsline {table}{\numberline {5.22}{\ignorespaces Solutions for protecting keyframe images}}{78}{table.caption.59}%
+\contentsline {table}{\numberline {5.23}{\ignorespaces MongoDB collection \texttt {ocr\_metadata} (one document per keyframe)}}{81}{table.caption.63}%
+\contentsline {table}{\numberline {5.24}{\ignorespaces MongoDB collection \texttt {asr\_metadata} (one document per speech segment)}}{81}{table.caption.64}%
+\contentsline {table}{\numberline {5.25}{\ignorespaces Qdrant collections (one per embedding model)}}{82}{table.caption.65}%
+\contentsline {table}{\numberline {5.26}{\ignorespaces Access-policy collections}}{82}{table.caption.66}%
+\contentsline {table}{\numberline {5.27}{\ignorespaces Permission matrix}}{87}{table.caption.70}%
+\contentsline {table}{\numberline {5.28}{\ignorespaces Traceability from requirements to design}}{95}{table.caption.81}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Repository structure}}{91}{table.caption.77}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Implemented software components and versions}}{92}{table.caption.78}%
-\contentsline {table}{\numberline {6.3}{\ignorespaces Status codes and error codes}}{93}{table.caption.79}%
-\contentsline {table}{\numberline {6.4}{\ignorespaces Authentication endpoints}}{94}{table.caption.81}%
-\contentsline {table}{\numberline {6.5}{\ignorespaces Administration endpoints}}{94}{table.caption.82}%
-\contentsline {table}{\numberline {6.6}{\ignorespaces Other collection endpoints}}{95}{table.caption.84}%
-\contentsline {table}{\numberline {6.7}{\ignorespaces Evidence, hybrid, and inspection endpoints (all POST unless noted; permission \texttt {search})}}{98}{table.caption.87}%
-\contentsline {table}{\numberline {6.8}{\ignorespaces Demo accounts created by the seed script (passwords are generated and stored in a git-ignored file)}}{101}{table.caption.88}%
-\contentsline {table}{\numberline {6.9}{\ignorespaces Required permission by path}}{102}{table.caption.89}%
-\contentsline {table}{\numberline {6.10}{\ignorespaces Main frontend components}}{103}{table.caption.90}%
-\contentsline {table}{\numberline {6.11}{\ignorespaces Docker Compose services}}{104}{table.caption.91}%
-\contentsline {table}{\numberline {6.12}{\ignorespaces Data used by the tests}}{105}{table.caption.92}%
-\contentsline {table}{\numberline {6.13}{\ignorespaces Automated test suite (53 tests, run on Python 3.11)}}{105}{table.caption.93}%
-\contentsline {table}{\numberline {6.14}{\ignorespaces Test scenarios}}{106}{table.6.14}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Repository structure}}{96}{table.caption.82}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Implemented software components and versions}}{97}{table.caption.83}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Status codes and error codes}}{98}{table.caption.84}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Authentication endpoints}}{99}{table.caption.86}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces Administration endpoints}}{99}{table.caption.87}%
+\contentsline {table}{\numberline {6.6}{\ignorespaces Other collection endpoints}}{100}{table.caption.89}%
+\contentsline {table}{\numberline {6.7}{\ignorespaces Evidence, hybrid, and inspection endpoints (all POST unless noted; permission \texttt {search})}}{103}{table.caption.92}%
+\contentsline {table}{\numberline {6.8}{\ignorespaces Demo accounts created by the seed script (passwords are generated and stored in a git-ignored file)}}{106}{table.caption.93}%
+\contentsline {table}{\numberline {6.9}{\ignorespaces Required permission by path}}{107}{table.caption.94}%
+\contentsline {table}{\numberline {6.10}{\ignorespaces Main frontend components}}{108}{table.caption.95}%
+\contentsline {table}{\numberline {6.11}{\ignorespaces Docker Compose services}}{109}{table.caption.96}%
+\contentsline {table}{\numberline {6.12}{\ignorespaces Data used by the tests}}{110}{table.caption.97}%
+\contentsline {table}{\numberline {6.13}{\ignorespaces Automated test suite (53 tests, run on Python 3.11)}}{110}{table.caption.98}%
+\contentsline {table}{\numberline {6.14}{\ignorespaces Test scenarios}}{111}{table.6.14}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces Evaluation configuration}}{109}{table.caption.94}%
-\contentsline {table}{\numberline {7.2}{\ignorespaces Access-control evaluation (automated suite: 35 passed, 1 skipped, 0 failed)}}{110}{table.caption.95}%
-\contentsline {table}{\numberline {7.3}{\ignorespaces Access control on the deployed stack, through the gateway}}{111}{table.caption.96}%
-\contentsline {table}{\numberline {7.4}{\ignorespaces Ordered-event results on the annotated queries (4 queries, 15 events)}}{112}{table.caption.97}%
-\contentsline {table}{\numberline {7.5}{\ignorespaces Stage-1 recall: share of events with a correct frame among the top-$K$ candidates}}{112}{table.caption.98}%
-\contentsline {table}{\numberline {7.6}{\ignorespaces Ordered-event latency per query, CPU (seconds)}}{113}{table.caption.99}%
-\contentsline {table}{\numberline {7.7}{\ignorespaces End-to-end latency through the gateway (CPU, after warm-up)}}{114}{table.caption.100}%
-\contentsline {table}{\numberline {7.8}{\ignorespaces Status of the non-functional requirements}}{115}{table.caption.101}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces Evaluation configuration}}{114}{table.caption.99}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Access-control evaluation (automated suite: 35 passed, 1 skipped, 0 failed)}}{115}{table.caption.100}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Access control on the deployed stack, through the gateway}}{116}{table.caption.101}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Ordered-event results on the annotated queries (4 queries, 15 events)}}{117}{table.caption.102}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Stage-1 recall: share of events with a correct frame among the top-$K$ candidates}}{117}{table.caption.103}%
+\contentsline {table}{\numberline {7.6}{\ignorespaces Ordered-event latency per query, CPU (seconds)}}{118}{table.caption.104}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces End-to-end latency through the gateway (CPU, after warm-up)}}{119}{table.caption.105}%
+\contentsline {table}{\numberline {7.8}{\ignorespaces Status of the non-functional requirements}}{120}{table.caption.106}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Achievement of the project objectives}}{118}{table.caption.102}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces Capstone plan}}{119}{table.8.2}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Achievement of the project objectives}}{123}{table.caption.107}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Assignment by work package}}{121}{table.caption.103}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Assignment by work package}}{129}{table.caption.109}%

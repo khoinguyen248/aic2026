@@ -21,7 +21,7 @@ During this project the team:
   method, a layered architecture, the data model, classes, the security design,
   and the user interface;
   \item implemented and integrated the retrieval product: semantic search with
-  four encoders, OCR and ASR search, hybrid filtering,
+  three encoders, OCR and ASR search, hybrid filtering,
   ordered-event retrieval, result inspection, and playback at
   the timestamp;
   \item implemented the organizational layer: sign-in, roles, department
@@ -47,9 +47,11 @@ objectives of the proposal.
 O1 Preprocessing pipeline (scene segmentation, keyframes) & Achieved,
 offline & KDE-GMM and keyframe selection (Section~\ref{sec:bg-preprocessing});
 import and validation in the product (Table~\ref{tab:api-collections})\\
-O2 Semantic and text retrieval & Achieved & Four encoders, OCR and ASR search
+O2 Semantic and text retrieval & Achieved & Three encoders (BEiT-3,
+Jina, and PE in place of CLIP), OCR and ASR search
 (Table~\ref{tab:api-search})\\
-O3 Multimodal ranking & Achieved & Hybrid filtering and RRF
+O3 Multimodal ranking & Achieved & Hybrid filtering; OCR/ASR score boost in
+ordered events
 (Section~\ref{sec:solution-ranking})\\
 O4 Cross-modal temporal event retrieval & Achieved; full evaluation
 pending & Three-stage method (Section~\ref{sec:solution-temporal});
@@ -101,45 +103,138 @@ O6 Search, keyframe, and timestamp interface & Achieved & React interface
 \end{itemize}
 
 \section{Plan for the capstone phase}
+\label{sec:capstone}
 
-The capstone project continues this work for about 15 weeks.
-Table~\ref{tab:capstone-plan} lists the planned tasks and owners.
+The capstone project continues this work for 15 weeks.
+Figure~\ref{fig:capstone-plan} shows the schedule. The tasks below give the
+goal of each task, its subtasks with their owners, and the deliverable. As in
+this phase (Appendix~\ref{app:assignment}), Khoi owns the retrieval work and
+Thai the application and operations work; shared tasks are divided at the
+level of subtasks.
 
-\begingroup
-\reporttableformat
-\begin{longtable}{L{1.4cm}L{6.9cm}L{2.3cm}L{2.6cm}}
-\caption{Capstone plan}\label{tab:capstone-plan}\\
-\toprule
-\textbf{Weeks} & \textbf{Task} & \textbf{Owner} & \textbf{Deliverable}\\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Weeks} & \textbf{Task} & \textbf{Owner} & \textbf{Deliverable}\\
-\midrule
-\endhead
-1--2 & Complete the internal query sets and the full evaluation of
-Chapter~\ref{ch:evaluation}; error analysis & Khoi, Thai & Evaluation
-report\\
-2--4 & Background ingestion: run shot detection, keyframe selection,
-embedding, OCR, and ASR as a job queue from the Collections page &
-Khoi & Upload-to-search pipeline\\
-3--5 & Audit log, token revocation, account lockout after failed sign-ins &
-Thai & Security release\\
-5--7 & Text-aware stage 1 and learned fusion for ordered events; reranking of
-top candidates & Khoi & Improved method + ablation\\
-8--9 & Translation for every mode; Vietnamese interface
-option & Khoi, Thai & Multilingual UI\\
-9--10 & Monitoring (metrics, health dashboard), backups, GPU deployment
-profile & Thai & Operations guide\\
-10--12 & Usability study with archive users; interface improvements & Khoi,
-Thai & Usability report\\
-12--13 & Load and scalability tests; performance tuning & Thai & Performance
-report\\
-13--15 & Final report, user manual, presentation, demonstration & Khoi, Thai &
-Capstone thesis\\
-\bottomrule
-\end{longtable}
-\endgroup
+\begin{figure}[H]
+\centering
+\reportfig{Figures/17_capstone_plan.png}{\linewidth}{Gantt chart of the
+capstone plan, weeks 1--15, task owners inside the bars.}
+\caption{Overall plan of the capstone phase}
+\label{fig:capstone-plan}
+\end{figure}
+
+% One task of the plan: heading, goal, deliverable, and subtask table, kept on one page.
+\newenvironment{capstonetask}[3]{%
+  \par\medskip\noindent\minipage{\linewidth}
+  \textbf{#1}\par\smallskip\noindent\textbf{Goal:} #2\par\noindent
+  \textbf{Deliverable:} #3\par\smallskip\noindent
+  \begingroup\reporttableformat
+  \tabularx{\linewidth}{L{0.8cm}XL{2.4cm}}\toprule
+  \textbf{No.} & \textbf{Subtask} & \textbf{Owner}\\\midrule}{%
+  \bottomrule\endtabularx\endgroup\endminipage\par\medskip}
+
+\begin{capstonetask}{Task 1: Full evaluation and error analysis (weeks 1--2)}
+{measure single-moment and ordered-event retrieval on complete query sets,
+so that every later change is compared against the same baseline.}
+{evaluation report.}
+1 & Annotate the single-moment query set with its ground-truth frames &
+Khoi\\
+2 & Extend the ordered-event query set beyond the four preliminary queries &
+Khoi\\
+3 & Run every model and method on both sets; report Recall@K and MRR per
+department & Khoi\\
+4 & Implement rank fusion (FR-10) and compare it with filtering & Khoi\\
+5 & Script the evaluation so that it runs in the backend container and keeps
+the results of each run & Thai\\
+6 & Classify the failures by cause: encoder miss, OCR or ASR error, time gap
+& Khoi, Thai\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 2: Background ingestion pipeline (weeks 2--4)}
+{an archive manager uploads a video and it becomes searchable without
+offline processing.}
+{upload-to-search pipeline.}
+1 & Job queue and worker service for ingestion & Khoi\\
+2 & Shot detection and keyframe selection as job steps & Khoi\\
+3 & Embedding with BEiT-3, Jina, and PE, OCR, and ASR as job steps, writing to
+Qdrant and MongoDB & Khoi\\
+4 & Progress and error reporting on the Collections page & Khoi\\
+5 & Incremental update of an existing collection & Khoi\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 3: Security and account management (weeks 3--5)}
+{make access auditable and let users manage their own credentials.}
+{security release.}
+1 & Audit log of searches and administrative changes & Thai\\
+2 & Server-side token revocation & Thai\\
+3 & Account lockout after repeated failed sign-ins & Thai\\
+4 & Self-service password change, and a forced change at the first sign-in &
+Thai\\
+5 & Enforce on the server the reassignment rule that the interface already
+applies: the manager must hold a grant for both the source and the target
+department & Thai\\
+6 & Automated tests for every new rule & Thai\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 4: Improved ordered-event method (weeks 5--7)}
+{raise the stage-1 recall of ordered-event retrieval, the weakest point found
+in Chapter~\ref{ch:evaluation}.}
+{improved method and ablation study.}
+1 & Use OCR and ASR evidence when selecting candidate videos in stage~1 &
+Khoi\\
+2 & Learn the fusion weights from the annotated queries & Khoi\\
+3 & Rerank the top candidates with a visual-language model & Khoi\\
+4 & Ablation against the method of this phase on the query sets of Task~1 &
+Khoi\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 5: Translation and Vietnamese interface (weeks 8--9)}
+{Vietnamese queries work in every mode, and staff can use the interface in
+Vietnamese.}
+{multilingual interface.}
+1 & Apply query translation to visual search, not only to ordered events &
+Khoi\\
+2 & Compare translated and untranslated queries for each encoder & Khoi\\
+3 & Vietnamese interface text and a language switch & Thai\\
+4 & Translation option in the \emph{Advanced} popover & Thai\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 6: Monitoring, backups, and GPU profile (weeks 9--10)}
+{the system can be run by staff who did not develop it.}
+{operations guide.}
+1 & Metrics and a health dashboard: latency, errors, model loads & Thai\\
+2 & Scheduled backups of MongoDB and Qdrant, with a tested restore & Thai\\
+3 & Deployment profile for servers with a GPU & Thai\\
+4 & Operations guide & Thai\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 7: Usability study and interface fixes (weeks 10--12)}
+{test the product with archive staff and fix the problems they meet.}
+{usability report.}
+1 & Prepare search tasks and a questionnaire & Thai\\
+2 & Run the sessions; record task time and success & Khoi, Thai\\
+3 & Analyse the results and rank the problems found & Khoi, Thai\\
+4 & Fix the interface problems & Thai\\
+5 & Fix the retrieval problems behind failed tasks & Khoi\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 8: Load and scalability tests (weeks 12--13)}
+{find how many concurrent users one server supports, with and without a
+GPU.}
+{performance report.}
+1 & Load-test scripts for search and keyframe requests through the gateway &
+Thai\\
+2 & Measure latency and error rate at increasing concurrency & Thai\\
+3 & Tune the model cache, the number of workers, and the Qdrant settings &
+Thai\\
+\end{capstonetask}
+
+\begin{capstonetask}{Task 9: Thesis, user manual, and defence (weeks 13--15)}
+{deliver the capstone thesis and demonstrate the system.}
+{capstone thesis, user manual, presentation.}
+1 & Retrieval and evaluation chapters & Khoi\\
+2 & Application, security, and operations chapters & Thai\\
+3 & User manual & Thai\\
+4 & Presentation and demonstration script & Khoi, Thai\\
+5 & Rehearse the defence & Khoi, Thai\\
+\end{capstonetask}
 
 \section{Final statement}
 

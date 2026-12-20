@@ -148,9 +148,10 @@ Yupan Huang, Tengchao Lv, Lei Cui, Yutong Lu, and Furu Wei.
 
 \bibitem{jinaEmbeddingsModel}
 {Jina AI}.
-\newblock jina-embeddings-v5-omni-small: Model card.
+\newblock {jina-embeddings-v5-omni-small: Multi-Task Omni Embedding Base
+  (Small)}.
 \newblock \url{https://huggingface.co/jinaai/jina-embeddings-v5-omni-small}.
-\newblock [TODO: verify model name and access date].
+\newblock Model card; accessed 2026-12-18.
 
 \bibitem{rfc7519jwt}
 Michael~B. Jones, John Bradley, and Nat Sakimura.

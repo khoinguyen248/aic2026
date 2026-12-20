@@ -13,7 +13,7 @@ docker compose exec backend-api python -m app.eval.eval_trake \
 
 - `--runs all` hoặc chọn: `run1_greedy,run2_dp,run3_mm,run4_tier3_argmax,run5_tier3_peak,run6_full`
 - `--tol-frames` : cửa sổ dung sai khung hình để tính "đúng" (mặc định ±25f ≈ 1s@25fps).
-- Kết quả ghi ở `app/eval/out/` → trên host là `backendAIC2025/app/eval/out/`.
+- Kết quả ghi ở `app/eval/out/` → trên host là `backend/app/eval/out/`.
 
 ## 2. Định dạng ground-truth (GT)
 

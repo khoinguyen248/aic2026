@@ -104,10 +104,11 @@ product, which vector databases compute efficiently.
 CLIP \cite{radford2021clip} trains an image encoder and a text encoder with a
 contrastive objective on hundreds of millions of image--text pairs. Matching
 pairs in a batch are pulled together and non-matching pairs are pushed apart.
-The resulting model performs zero-shot retrieval on unseen categories. The
-system uses the OpenCLIP ViT-L/14 model trained on LAION-2B
-\cite{cherti2023openclip} as the baseline encoder inherited from the 2025
-system.
+The resulting model performs zero-shot retrieval on unseen categories. CLIP
+was one of the two encoders of the 2025 system. The present system no longer
+indexes it; the Perception Encoder described below, also trained
+contrastively on image--text pairs and loaded through the OpenCLIP library
+\cite{cherti2023openclip}, takes its place.
 
 \subsection{BEiT-3}
 
@@ -139,7 +140,6 @@ Table~\ref{tab:vlm-comparison} compares the encoders.
 \toprule
 \textbf{Model} & \textbf{Checkpoint} & \textbf{Query language} & \textbf{Role in the system}\\
 \midrule
-CLIP & ViT-L/14, LAION-2B & English & Baseline encoder of the 2025 system\\
 BEiT-3 & BEiT-3 Large, 224\,px & English & Main encoder for compositional descriptions\\
 Jina & jina-embeddings-v5-omni-small & Vietnamese, English & Native Vietnamese queries; covers all collections\\
 PE-Core & PE-Core-bigG-14-448 & English & High-capacity encoder for difficult scenes\\
@@ -245,7 +245,9 @@ diacritic. Exact matches are ranked before fuzzy matches.
 \label{sec:bg-fusion}
 
 When several retrieval methods are used for one query, their results must be
-combined. The system uses two complementary strategies.
+combined. Two strategies are described here;
+Section~\ref{sec:solution-ranking} compares them and explains why the system
+uses filtering.
 
 \paragraph{Filtering.}
 A primary ranked list (usually semantic) is restricted to items that satisfy a
@@ -353,7 +355,7 @@ local deployment image \texttt{mongodb-atlas-local}
 for metadata retrieval and, in the access-control design, for users, roles,
 departments, and grants.
 
-\section{Deployment: Docker Compose and Jenkins}
+\section{Deployment: Docker Compose}
 \label{sec:bg-deployment}
 
 Docker packages each service with its runtime dependencies into an image.
@@ -364,10 +366,6 @@ variables, ports, volumes, networks, and health checks
 started with a single command: the frontend, the backend API, the frame
 server, MongoDB, and Qdrant. Persistent volumes hold the databases, vector
 collections, keyframes, and model checkpoints.
-
-Jenkins is an automation server used for continuous integration. A Jenkins
-pipeline builds the Docker images and runs the automated tests on every
-change, so that a broken build is detected before deployment.
 
 \section{Authentication and authorization}
 \label{sec:bg-security}
@@ -419,14 +417,14 @@ and their versions.
 \textbf{Technology} & \textbf{Version} & \textbf{Role}\\
 \midrule
 TransNetV2, KDE-GMM, MobileNetV2 & -- & Offline shot detection and keyframe selection\\
-OpenCLIP, BEiT-3, Jina, PE-Core & open-clip-torch 2.32, timm, Transformers & Text and image encoders\\
+BEiT-3, Jina, PE-Core & open-clip-torch 2.32, timm, Transformers & Text and image encoders\\
 OCR and ASR models & see Section~\ref{sec:bg-text} & Offline text and speech extraction\\
 Python, Flask, Gunicorn & 3.11, 3.0.3, 23.0 & Backend API and retrieval orchestration\\
 Qdrant & qdrant-client 1.15.1 & Vector search\\
 MongoDB Atlas Local & PyMongo 4.14 & Metadata, full-text search, access-policy records\\
 React, Vite, Ant Design & 19, 6, 5 & Web interface\\
 Node.js, Express & 22, 5.1 & Keyframe media server\\
-Docker Compose, Jenkins & -- & Deployment and continuous integration\\
+Docker Compose & -- & Deployment of the five services\\
 \bottomrule
 \end{tabularx}
 \end{table}

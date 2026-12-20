@@ -3,7 +3,7 @@ services:
     image: "${BACKEND_IMAGE:-aic2026-backend}:${IMAGE_TAG:-local}"
 
     build:
-      context: ./backendAIC2025
+      context: ./backend
       dockerfile: Dockerfile
       target: "${BACKEND_BUILD_TARGET:-production}"
       args:
@@ -61,8 +61,8 @@ services:
       - "${VIDEO_HOST_PATH:-./runtime-data/videos}:/data/videos:ro"
       - "${PACKAGE_HOST_PATH:-./runtime-data/packages}:/data/packages:ro"
       # Mount code từ host -> sửa code chỉ cần `docker compose restart backend-api`, KHỎI rebuild.
-      - "./backendAIC2025/app:/app/app"
-      - "./backendAIC2025/search_engine:/app/search_engine"
+      - "./backend/app:/app/app"
+      - "./backend/search_engine:/app/search_engine"
       - huggingface_cache:/root/.cache/huggingface
       - torch_cache:/root/.cache/torch
 
@@ -85,7 +85,7 @@ services:
     image: "${FRAME_SERVER_IMAGE:-aic2026-frame-server}:${IMAGE_TAG:-local}"
 
     build:
-      context: ./backend-framesAIC2025
+      context: ./backend-frames
       dockerfile: Dockerfile
 
     restart: unless-stopped

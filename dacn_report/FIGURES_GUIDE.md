@@ -44,6 +44,7 @@ Các PNG cũ còn nội dung cuộc thi (DRES, "proposed") đã được chuyể
 | `07_sequence_inspection.drawio` | `07_sequence_inspection.png` | PNG đã có. Nên thêm bước authorize ở frame server |
 | `12_sequence_authentication.drawio` | `12_sequence_authentication.png` | Đã bỏ chữ "proposed" |
 | `13_sequence_authorization.drawio` | `13_sequence_authorization.png` | Đã bỏ chữ "proposed" |
+| `17_capstone_plan_v2.drawio` | `17_capstone_plan.png` | Gantt kế hoạch 15 tuần ở Ch.8 §8.4 (Hình 8.1). PNG đã có. Nếu đổi lịch, sửa cả hình lẫn các bảng Task 1–9 |
 
 ### C2. Sơ đồ phải sửa nhiều hoặc vẽ mới
 Claude có thể tạo sẵn file `.drawio` cho các hình này để bạn chỉ việc xuất PNG. Nếu muốn, hãy nói "tạo drawio".
@@ -68,7 +69,7 @@ Claude có thể tạo sẵn file `.drawio` cho các hình này để bạn ch�
 **Cách chụp đã dùng:**
 1. Chạy hệ thống bằng `docker compose up -d` ở thư mục gốc repo. Mở frontend qua gateway tại http://localhost:8088. Phải chụp qua gateway, vì chỉ ở đó ảnh keyframe mới được cấp quyền hiển thị.
 2. Cửa sổ trình duyệt 1440 × 900 (CSS px), device scale 2, nên ảnh rộng 2880 px.
-3. Đăng nhập bằng tài khoản demo trong `backendAIC2025/scripts/demo_accounts.local.json`. Đây là file bị git bỏ qua; không chép mật khẩu ra ngoài.
+3. Đăng nhập bằng tài khoản demo trong `backend/scripts/demo_accounts.local.json`. Đây là file bị git bỏ qua; không chép mật khẩu ra ngoài.
 4. Lần tìm kiếm đầu tiên sau khi đổi model mất 13–53 giây để nạp model. Cứ chờ, không phải lỗi.
 
 | Tên PNG | Tài khoản | Trạng thái chụp |

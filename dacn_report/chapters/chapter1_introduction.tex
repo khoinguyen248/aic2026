@@ -180,7 +180,7 @@ organizational layer is what makes the system usable in practice.
 \section{Project objectives}
 \label{sec:objectives}
 
-The objectives follow the project proposal approved by the supervisor. The
+The objectives are based on the project proposal approved by the supervisor. The
 project aims to:
 
 \begin{enumerate}[label=\textbf{O\arabic*.}]
@@ -198,6 +198,11 @@ project aims to:
   navigating directly to relevant timestamps.
 \end{enumerate}
 
+Objective O2 names CLIP, the encoder used by the 2025 system. In the
+implemented system, the Perception Encoder (PE), a newer model trained with
+the same contrastive approach, takes the place of CLIP, and Jina is added to
+accept Vietnamese queries directly (Section~\ref{sec:bg-vlm}).
+
 Table~\ref{tab:objective-traceability} links every objective to the
 components that realize it and to the evidence presented later in the report.
 
@@ -213,10 +218,10 @@ components that realize it and to the evidence presented later in the report.
 O1 & Offline preprocessing pipeline; collection import and publication &
 Sections~\ref{sec:bg-preprocessing}, \ref{sec:solution-preprocessing};
 Chapter~\ref{ch:implementation-testing}\\
-O2 & Semantic search (CLIP, BEiT-3, Jina, PE); OCR and ASR search &
+O2 & Semantic search (BEiT-3, Jina, PE); OCR and ASR search &
 Sections~\ref{sec:bg-vlm}--\ref{sec:bg-text};
 Chapter~\ref{ch:implementation-testing}; Chapter~\ref{ch:evaluation}\\
-O3 & Hybrid filtering and Reciprocal Rank Fusion &
+O3 & Hybrid filtering of semantic results by OCR and ASR evidence &
 Sections~\ref{sec:bg-fusion}, \ref{sec:solution-ranking}\\
 O4 & Ordered-event retrieval with multimodal evidence &
 Section~\ref{sec:solution-temporal}; Chapter~\ref{ch:evaluation}\\
@@ -243,7 +248,7 @@ Vietnamese broadcast video. Its scope includes:
   \item semantic text and image search over keyframes with a selectable
   embedding model;
   \item OCR and ASR search;
-  \item hybrid filtering and rank fusion across modalities;
+  \item hybrid filtering of semantic results by OCR and ASR evidence;
   \item ordered-event retrieval in which each event may use visual, OCR, or
   ASR evidence;
   \item result inspection with neighbouring keyframes and playback at the

@@ -142,7 +142,7 @@ Theo mẫu, mỗi công nghệ cần: **khái niệm → kiến trúc hoặc hì
 9. **Bảo mật**: JWT/session, bcrypt, RBAC (NIST). Viết ngắn gọn.
 10. Bảng tổng hợp "Công nghệ – vai trò – phiên bản".
 
-Lấy phiên bản từ `backendAIC2025/requirements*.txt`, `frontend-final/vite-project/package.json`, `backend-framesAIC2025/package.json` và `compose.yaml`.
+Lấy phiên bản từ `backend/requirements*.txt`, `frontend-final/vite-project/package.json`, `backend-frames/package.json` và `compose.yaml`.
 
 ### Chương 3 – Survey (≈ chương 2 trong note của GV)
 - Mỗi sản phẩm: thêm **1 hình chụp** (trang demo hoặc tài liệu chính thức, ghi nguồn), thêm đoạn **Ưu điểm / Hạn chế** ở cuối.
@@ -200,7 +200,7 @@ Lấy phiên bản từ `backendAIC2025/requirements*.txt`, `frontend-final/vite
 
 ### Chương 7 – Evaluation
 Không cần chờ code mới, vì đã có nguồn số liệu thật:
-- **Retrieval**: dùng framework `backendAIC2025/app/eval/eval_trake.py` (đã có các chỉ số R@K, MRR, MATE, Kendall τ, latency breakdown). `TRAKE_EVAL_RESULTS.md` hiện mới có **3 truy vấn có ground truth**, quá ít. Nhóm cần **tự soạn bộ truy vấn nội bộ** theo §8.3 và gọi là *"internal benchmark"*, không dùng tên hay truy vấn của BTC.
+- **Retrieval**: dùng framework `backend/app/eval/eval_trake.py` (đã có các chỉ số R@K, MRR, MATE, Kendall τ, latency breakdown). `TRAKE_EVAL_RESULTS.md` hiện mới có **3 truy vấn có ground truth**, quá ít. Nhóm cần **tự soạn bộ truy vấn nội bộ** theo §8.3 và gọi là *"internal benchmark"*, không dùng tên hay truy vấn của BTC.
 - **Single-event**: tự soạn khoảng 40 truy vấn có ground truth, rải đều các phòng ban. Đo R@1/R@5/R@10/MRR cho BEiT-3, Jina, PE, CLIP (baseline), +Gemini expansion, +RRF.
 - **Hiệu năng**: script gọi mỗi endpoint 50–100 lần, ghi p50/p95, cold và warm, cấu hình máy. `TRAKE_EVAL_RESULTS.md` đã có mẫu bảng latency theo tầng (encode/tier1/tier2) để tái dùng.
 - **RBAC (demo)**: ma trận allow/deny chạy thật trên code demo, xem §8.2.

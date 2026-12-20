@@ -6,11 +6,11 @@ of events) is not available as searchable metadata. This project
 develops a self-hosted multimodal video retrieval system for such archives.
 Videos are segmented into shots with TransNetV2 and an adaptive KDE-GMM
 threshold, represented by keyframes, and indexed with several
-vision--language models (CLIP, BEiT-3, Jina, and Perception Encoder) together
+vision--language models (BEiT-3, Jina, and Perception Encoder) together
 with OCR text and speech transcripts. Users can
 search by natural-language description or example image, on-screen text,
 speech, or combinations of these signals; hybrid
-filtering and Reciprocal Rank Fusion combine the evidence.
+filtering combines the evidence.
 
 The main focus is cross-modal ordered-event retrieval: the user describes
 several events in chronological order, each with a different kind of
@@ -26,5 +26,5 @@ semantic search answers in under 0.5\,s and an ordered-event query in about
 results and keyframe images.
 
 \noindent\textbf{Keywords:} multimodal video retrieval, temporal event
-retrieval, vision--language models, OCR, ASR, rank fusion,
+retrieval, vision--language models, OCR, ASR, hybrid filtering,
 role-based access control.

@@ -10,7 +10,7 @@ The repo was built for a video-retrieval competition. It is being turned into a 
 **specialized project (CO4029, two students)**: a product for searching organizational video
 archives, with department-based RBAC. Two deliverables:
 1. LaTeX report in `dacn_report/` (8 chapters, structure modelled on the reference report `DACN___HK241.pdf`).
-2. A working demo of the product (code in `backendAIC2025/`, `frontend-final/vite-project/`, `backend-framesAIC2025/`).
+2. A working demo of the product (code in `backend/`, `frontend-final/vite-project/`, `backend-frames/`).
 
 ## 2. Decisions already made (read these, do not re-ask)
 
@@ -39,19 +39,19 @@ archives, with department-based RBAC. Two deliverables:
 - Original report backed up at `dacn_report_backup_20261129/` (outside the report folder).
 
 ### Code (uncommitted, see `git status`)
-- New access layer `backendAIC2025/app/auth/` (JWT + bcrypt, roles, department grants, middleware with
+- New access layer `backend/app/auth/` (JWT + bcrypt, roles, department grants, middleware with
   scope pre-filter for Qdrant, explicit-reference check, response filter, `/auth/media` for the Nginx
   `auth_request`). Routes: `app/routes/{auth,admin,collection}_routes.py`. Import/validate/publish:
   `app/services/collection_service.py`. Gemini expansion wired into `/search/collection`:
   `app/services/query_expansion.py` + `app/controllers/qdrant_controller.py`.
-- Seed script `backendAIC2025/scripts/seed_access.py` (departments, collections, 4 demo accounts;
-  passwords go to the git-ignored `backendAIC2025/scripts/demo_accounts.local.json`).
-- Eval scripts: `backendAIC2025/app/eval/eval_single.py` (+ `queries_single.template.json`),
-  existing `app/eval/eval_trake.py`, `backendAIC2025/scripts/benchmark_http.py` (latency + access matrix via gateway).
+- Seed script `backend/scripts/seed_access.py` (departments, collections, 4 demo accounts;
+  passwords go to the git-ignored `backend/scripts/demo_accounts.local.json`).
+- Eval scripts: `backend/app/eval/eval_single.py` (+ `queries_single.template.json`),
+  existing `app/eval/eval_trake.py`, `backend/scripts/benchmark_http.py` (latency + access matrix via gateway).
 - Frontend: competition UI removed (SubmissionModal, dresApi, Ansbox*), new `Login.jsx`,
   `CollectionsPage.jsx`, `AdminPage.jsx`, `App.jsx` shell, labels in English. `nginx.conf` has the
   media `auth_request`. `compose.yaml` binds backend/frame-server to 127.0.0.1 and passes auth env vars.
-- Tests: `backendAIC2025/tests/` — 60 tests, 59 pass, 1 skipped (needs `qdrant_client`).
+- Tests: `backend/tests/` — 60 tests, 59 pass, 1 skipped (needs `qdrant_client`).
   `tests/conftest.py` pins env flags so the local `.env` does not leak into tests.
 - The local git-ignored `.env` already has `AUTH_ENABLED=true` and a generated `JWT_SECRET`
   (never print or commit it). `GEMINI_API_KEY` is empty.

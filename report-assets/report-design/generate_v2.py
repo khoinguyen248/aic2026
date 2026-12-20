@@ -97,7 +97,7 @@ def uc_search():
     uc05 = d.usecase(c1, r[3], W, 70, "UC-04 Search on-screen text")
     uc06 = d.usecase(c1, r[4], W, 70, "UC-05 Search speech")
     uc09 = d.usecase(c1, r[5], W, 70, "UC-07 Retrieve ordered\nevents")
-    rrf = d.usecase(c2, r[2], W, 70, "Fuse ranked lists (RRF)")
+    rrf = d.usecase(c2, r[2], W, 70, "Combine OCR and ASR filters")
     E(d, img, uc03, "extend", ex=(0.5, 1), en=(0.5, 0))
     E(d, uc08, uc03, "include", ex=(0.5, 0), en=(0.5, 1))
     E(d, rrf, uc08, "extend", ex=(0, 0.5), en=(1, 0.5))
@@ -343,8 +343,7 @@ def class_services():
             ["+ searchOcr(text, scope)", "+ searchAsr(text, scope)"])
     reg = C(40, 860, "ModelRegistry", ["- models : Map<String, Encoder>"],
             ["+ encodeText(text, model) : Vector", "+ encodeImage(image, model) : Vector"], "")
-    hyb = C(1160, 860, "HybridRanker", [], ["+ filter(candidates, filters) : List<SearchResult>",
-                                            "+ fuse(lists, k = 60) : List<SearchResult>"])
+    hyb = C(1160, 860, "HybridRanker", [], ["+ filter(candidates, filters) : List<SearchResult>"])
     h_mw, h_pol = cls_h([], ["a"] * 3, "c"), cls_h(["a"], ["m"] * 3, "s")
     E(d, mw, pol, "dep", ex=(1, 80 / h_mw), en=(0, 80 / h_pol))
     E(d, med, pol, "dep", ex=(0, 80 / h_mw), en=(1, 80 / h_pol))

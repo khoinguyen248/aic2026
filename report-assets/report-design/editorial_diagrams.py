@@ -395,11 +395,11 @@ def d09() -> tuple[str, str]:
            ["/auth · /admin", "/collections", "/admin/collections", "/search/*"], "backend")
 
     services = [
-        ("SemanticSearchService", ["BEiT-3 · Jina · PE · CLIP"]),
+        ("SemanticSearchService", ["BEiT-3 · Jina · PE"]),
         ("EvidenceSearchService", ["OCR · ASR"]),
         ("MediaResolver", ["keyframe → media URL"]),
         ("CollectionService", ["import · validate · publish"]),
-        ("HybridRanker", ["filter · RRF"]),
+        ("HybridRanker", ["OCR · ASR filter"]),
         ("OrderedEventService", ["DP · localization"]),
     ]
     for y, (name, subs) in zip(rows, services):
@@ -498,7 +498,7 @@ def d15() -> tuple[str, str]:
     g.node(ca[2], 72, w, 56, "Keyframe selection", ["MobileNetV2 + K-Means", "K = 3 per shot"], "backend")
     g.node(ca[3], 72, w, 56, "Keyframes", ["+ timestamps"], "store", shape="box")
     extractors = [
-        ("Embeddings", ["BEiT-3 · Jina · PE · CLIP"]),
+        ("Embeddings", ["BEiT-3 · Jina · PE"]),
         ("OCR", ["multi-stage OCR"]),
         ("ASR segments", ["Whisper family"]),
     ]

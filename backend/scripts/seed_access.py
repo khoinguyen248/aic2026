@@ -3,7 +3,7 @@
 Run from the host after the metadata has been imported (Mongo in Docker on localhost):
 
     $env:MONGO_SEARCH_URI="mongodb://<user>:<password>@localhost:27017/?authSource=admin&directConnection=true"
-    python backendAIC2025/scripts/seed_access.py
+    python backend/scripts/seed_access.py
 
 What it does (idempotent):
 1. creates the departments of the evaluation archive;

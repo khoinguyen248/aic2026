@@ -6,7 +6,7 @@ Chapter~\ref{ch:proposed-system}. It covers three aspects: access control,
 both in the automated suite and on the deployed stack; ordered-event retrieval
 on the annotated queries; and performance. A full evaluation of retrieval
 quality on larger annotated query sets is planned for the capstone phase
-(Table~\ref{tab:capstone-plan}).
+(Figure~\ref{fig:capstone-plan}, Task~1).
 
 \section{Evaluation setup}
 
@@ -225,6 +225,7 @@ the OCR/ASR evidence another 0.5\,s. The complete cross-modal method takes
 3.7\,s per query on average, within the 10\,s target of NFR-P4.
 
 \subsection{End-to-end latency}
+\label{sec:eval-latency}
 
 Table~\ref{tab:performance-results} reports the latency measured from the
 client through the Nginx gateway, signed in as a News user, so it includes
@@ -293,8 +294,8 @@ NFR-SEC3 & Met & Tokens expire after 8 hours (configuration)\\
 NFR-SEC5 & Met & Secrets only in the git-ignored \texttt{.env}\\
 NFR-U1, U2 & Met by design & Playback from a card in one click; every
 result shows its timestamp and matched evidence\\
-NFR-M1, M3 & Met & One \texttt{docker compose} command; tests in the Jenkins
-pipeline\\
+NFR-M1, M3 & Met & One \texttt{docker compose} command; one \texttt{pytest}
+command (Table~\ref{tab:test-suite})\\
 NFR-M2 & Met & One Qdrant collection and one registry entry per model\\
 \bottomrule
 \end{tabularx}

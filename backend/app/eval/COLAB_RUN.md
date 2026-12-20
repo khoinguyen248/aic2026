@@ -30,7 +30,7 @@ Phải thấy `cuda True`. (Colab đã cài sẵn torch CUDA — KHÔNG cài l�
 
 ## Cell 3 — Cài phụ thuộc (giữ nguyên torch CUDA của Colab)
 ```bash
-%cd /content/aic2026/backendAIC2025
+%cd /content/aic2026/backend
 # core + search, BỎ torch/torchvision (đã có sẵn CUDA trên Colab)
 !pip -q install flask==3.0.3 python-dotenv==1.0.1 numpy==1.26.4 scipy==1.15.1 \
   Pillow==11.3.0 einops==0.8.1 timm==0.4.12 opencv-python-headless \
@@ -102,14 +102,14 @@ gt = [{
   "max_event_gap_s": None,
   "gt": {"video_id": "L25_V025", "frame_ids": [111, 222, 333], "fps": 25}
 }]
-import os; os.makedirs("/content/aic2026/backendAIC2025/app/eval/out", exist_ok=True)
-json.dump(gt, open("/content/aic2026/backendAIC2025/app/eval/queries_gt.json","w"), ensure_ascii=False, indent=2)
+import os; os.makedirs("/content/aic2026/backend/app/eval/out", exist_ok=True)
+json.dump(gt, open("/content/aic2026/backend/app/eval/queries_gt.json","w"), ensure_ascii=False, indent=2)
 print("saved GT")
 ```
 
 ## Cell 7 — Chạy harness Run 2/4/5/6 (Qwen bật, có GPU)
 ```bash
-%cd /content/aic2026/backendAIC2025
+%cd /content/aic2026/backend
 %env QDRANT_URL=http://localhost:6333
 %env SEARCH_DEVICE=cuda
 %env VIDEO_ROOT=/content/videos
@@ -124,7 +124,7 @@ print("saved GT")
 ```
 Xem kết quả:
 ```python
-print(open("/content/aic2026/backendAIC2025/app/eval/out/eval_results.md", encoding="utf-8").read())
+print(open("/content/aic2026/backend/app/eval/out/eval_results.md", encoding="utf-8").read())
 ```
 
 Harness sẽ in `tier3_globally_ready=True` (có video) và `qwen_globally_ready=True` (có CUDA). Nếu Qwen OOM (T4 16GB thường không, nhưng nếu dùng 7B), đổi `QWEN_MODEL_PATH=Qwen/Qwen2-VL-2B-Instruct` (2B, nhẹ).

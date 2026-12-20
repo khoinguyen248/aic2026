@@ -40,7 +40,7 @@ pipeline {
                     docker build \
                         --target test \
                         --tag "aic2026-backend-test:${BUILD_NUMBER}" \
-                        ./backendAIC2025
+                        ./backend
 
                     docker run --rm \
                         "aic2026-backend-test:${BUILD_NUMBER}"

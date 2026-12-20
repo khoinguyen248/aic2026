@@ -21,7 +21,7 @@ Bỏ qua bước nạp metadata nếu Mongo và Qdrant đã có dữ liệu từ
 
 ```powershell
 $env:MONGO_SEARCH_URI="mongodb://aicadmin:<MẬT_KHẨU>@localhost:27017/?authSource=admin&directConnection=true"
-python backendAIC2025/scripts/seed_access.py
+python backend/scripts/seed_access.py
 ```
 
 Script seed sẽ:
@@ -29,7 +29,7 @@ Script seed sẽ:
 - đăng ký các collection L21…L30 và publish chúng vào đúng phòng ban;
 - tạo 4 tài khoản demo: `admin`, `archive.manager`, `news.editor`, `sports.editor`.
 
-Mật khẩu được sinh ngẫu nhiên và ghi vào `backendAIC2025/scripts/demo_accounts.local.json` (file này **không được commit**).
+Mật khẩu được sinh ngẫu nhiên và ghi vào `backend/scripts/demo_accounts.local.json` (file này **không được commit**).
 
 ## 4. Dùng thử
 
@@ -45,7 +45,7 @@ Mở http://localhost:8088 và đăng nhập bằng từng tài khoản để ki
 
 ```powershell
 # Độ trễ và ma trận phân quyền qua gateway -> bench_out/latency.md, access.md
-python backendAIC2025/scripts/benchmark_http.py --accounts backendAIC2025/scripts/demo_accounts.local.json
+python backend/scripts/benchmark_http.py --accounts backend/scripts/demo_accounts.local.json
 
 # Truy vấn một khoảnh khắc (sau khi soạn app/eval/queries_single.json từ file template)
 docker compose exec backend-api python -m app.eval.eval_single --queries app/eval/queries_single.json --expand
@@ -63,7 +63,7 @@ Xem `dacn_report/FIGURES_GUIDE.md`, mục C3. Ba màn hình đăng nhập, Colle
 ## 7. Chạy test backend (không cần Docker)
 
 ```powershell
-cd backendAIC2025
+cd backend
 pip install -r requirements-test.txt flask flask-cors flask-pymongo pymongo python-dotenv PyJWT bcrypt
 python -m pytest -q tests
 ```

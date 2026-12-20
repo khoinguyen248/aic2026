@@ -169,11 +169,11 @@ Script này:
 Mật khẩu chỉ được ghi trong container. Chép file ra máy rồi mở xem:
 
 ```powershell
-docker compose cp backend-api:/app/scripts/demo_accounts.local.json backendAIC2025/scripts/demo_accounts.local.json
+docker compose cp backend-api:/app/scripts/demo_accounts.local.json backend/scripts/demo_accounts.local.json
 ```
 
 ```powershell
-notepad backendAIC2025\scripts\demo_accounts.local.json
+notepad backend\scripts\demo_accounts.local.json
 ```
 
 File này nằm trong `.gitignore`. Mật khẩu trên máy bạn khác mật khẩu trên máy Khôi.

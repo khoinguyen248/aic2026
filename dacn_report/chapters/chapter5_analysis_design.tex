@@ -264,8 +264,8 @@ it (OCR text match within the frame; frame inside a matching ASR
 segment).\newline
 3. The system keeps the candidates that satisfy all filters.\newline
 4. The system displays them with the matched text highlighted.}
-\ucfield{Alternative flow}{3a. The user selects \emph{fusion} instead of
-filtering: the lists are merged with Reciprocal Rank Fusion.}
+\ucfield{Alternative flow}{1a. The user activates both the OCR and the ASR
+filter: a candidate is kept only if it satisfies both.}
 \uclast{Exception flow}{2a. A filter service fails: the system reports which
 filter failed and does not show a partially filtered list.\newline
 3a. No candidate satisfies all filters: empty state with a hint to relax a
@@ -564,6 +564,40 @@ the authorization check on the frame server.}
 \section{Technical solutions}
 \label{sec:solutions}
 
+Six design problems decide how well the product works. For each one, this
+section compares several solutions, states the one chosen, and gives the
+reason. Table~\ref{tab:decisions} summarizes the decisions. Where a measurement
+from Chapter~\ref{ch:evaluation} supports a choice, it is quoted; where none
+exists, the argument rests on the requirements and this is said explicitly.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Design problems, solutions compared, and decisions}
+\label{tab:decisions}
+\begin{tabularx}{\linewidth}{P{0.19\linewidth}XP{0.27\linewidth}P{0.10\linewidth}}
+\toprule
+\textbf{Problem} & \textbf{Solutions compared} & \textbf{Chosen} & \textbf{Section}\\
+\midrule
+Where to process video & On upload; background queue; offline pipeline &
+Offline pipeline with a validated package &
+\ref{sec:solution-preprocessing}\\
+Which encoder answers & One encoder; ensemble; user's choice & User's choice,
+one model in memory & \ref{sec:solution-encoder}\\
+Combining text and visual evidence & Weighted sum; RRF; filtering &
+Filtering that keeps the semantic order & \ref{sec:solution-ranking}\\
+Building event sequences & Pivot and window; greedy; enumeration; dynamic
+programming & Dynamic programming with OCR/ASR evidence &
+\ref{sec:solution-temporal}\\
+Limiting search to departments & Index per department; filter after search;
+filter inside the query & Filter inside the vector query, response filter as a
+second check & \ref{sec:solution-scope}\\
+Protecting keyframe images & Serve from the backend; signed links; gateway
+check & Gateway check on every image & \ref{sec:solution-scope}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Collection preparation and packaging}
 \label{sec:solution-preprocessing}
 
@@ -572,10 +606,37 @@ the authorization check on the frame server.}
 Processing one hour of video requires running a shot detector on every frame
 and several large neural networks on every keyframe. For the evaluation
 archive (about 131 hours and 317\,961 keyframes, three embedding models) this
-amounts to many GPU-hours. Running such work inside the web application
-would block the server and would require GPU hardware on the application
-host. The system therefore separates ingestion into two tiers
-(Figure~\ref{fig:preprocessing-pipeline}):
+amounts to many GPU-hours. Table~\ref{tab:options-ingestion} compares three
+places to run this work.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Solutions for processing new videos}
+\label{tab:options-ingestion}
+\begin{tabularx}{\linewidth}{P{0.23\linewidth}XX}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+Process on upload, inside the web request & One step for the manager; no extra
+component & Blocks the server for hours; needs a GPU on the application host\\
+Background job queue in the product & One step for the manager; the server
+stays responsive & Adds a queue, workers, and recovery of failed jobs; still
+needs a GPU host connected to the product\\
+\textbf{Offline pipeline and package (chosen)} & The application runs without a
+GPU; a faulty package is rejected before it reaches search & The manager cannot
+upload a raw video; two separate steps\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The offline pipeline is chosen because an organization starts with a large
+existing archive, which is processed once in bulk, and because it lets the
+product run on an ordinary server: the whole evaluation in
+Chapter~\ref{ch:evaluation} runs on a laptop CPU. The job queue is the better
+solution for daily uploads. It is planned as Task~2 of the capstone phase and
+can produce the same package, so the import side does not change. Ingestion is
+therefore separated into two tiers (Figure~\ref{fig:preprocessing-pipeline}):
 
 \begin{itemize}
   \item \textbf{Tier A -- offline preprocessing.} A batch pipeline on GPU
@@ -644,6 +705,42 @@ $t_{\text{start}}<t_{\text{end}}$ and the frame range lies within the video;
 target model. Modes whose data are missing are recorded as unavailable rather
 than treated as errors.
 
+\subsection{Encoder selection}
+\label{sec:solution-encoder}
+
+The three encoders of Section~\ref{sec:bg-vlm} have different strengths, and a
+query that fails with one may succeed with another.
+Table~\ref{tab:options-encoder} compares three ways to use them.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Solutions for using several encoders}
+\label{tab:options-encoder}
+\begin{tabularx}{\linewidth}{P{0.23\linewidth}XX}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+One encoder for every query & Least memory; one vector index; never waits for a
+model to load & No second attempt when the encoder misses a scene\\
+Ensemble: run all encoders and merge & Can recover a frame that one encoder
+misses & Three encodings per query and three models in memory; the merged order
+is hard to explain\\
+\textbf{The user selects the encoder (chosen)} & A second attempt is one click
+away; memory for one model & The first query after a switch waits for the model
+to load\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The user's choice is selected because the product must run on one server
+without a GPU. Once a model is loaded, a query takes 0.3--1.1\,s on the CPU.
+The cost is the switch: 13\,s for Jina and 53\,s for PE-Core
+(Section~\ref{sec:eval-latency}). A server with more memory can keep several
+models loaded by changing one setting. The accuracy of the three encoders has
+not been compared on annotated queries yet, so no encoder is presented to the
+user as the best one.
+
 \subsection{Multimodal ranking}
 \label{sec:solution-ranking}
 
@@ -660,32 +757,47 @@ phrase (exact or within one edit per term). For ASR, $f\in M_{\text{ASR}}$ if
 $f$ lies in a matching segment:
 $\mathit{frame\_start}\le\mathit{frame\_id}(f)\le\mathit{frame\_end}$.
 
-\subsubsection{Reciprocal Rank Fusion}
+\subsubsection{Comparison with score and rank fusion}
 
-When the user prefers ranking over filtering, the lists of the query
-components are merged with RRF (Section~\ref{sec:bg-fusion}) with $k=60$.
-Table~\ref{tab:filter-vs-rrf} compares the two strategies.
+Filtering is one of three common ways to combine a visual description with an
+on-screen or spoken phrase. Table~\ref{tab:filter-vs-rrf} compares it with a
+weighted sum of the scores and with Reciprocal Rank Fusion
+(Section~\ref{sec:bg-fusion}), which the 2025 system used.
 
 \begin{table}[H]
 \centering
 \reporttableformat
-\caption{Hybrid filtering compared with Reciprocal Rank Fusion}
+\caption{Solutions for combining visual and textual evidence}
 \label{tab:filter-vs-rrf}
-\begin{tabularx}{\linewidth}{P{0.22\linewidth}XX}
+\begin{tabularx}{\linewidth}{P{0.17\linewidth}XXX}
 \toprule
-\textbf{Aspect} & \textbf{Hybrid filtering} & \textbf{RRF}\\
+\textbf{Aspect} & \textbf{Weighted sum} & \textbf{RRF} & \textbf{Filtering (chosen)}\\
 \midrule
-Semantics & Every result satisfies all conditions & Results satisfying more
-lists rank higher\\
-Order & Semantic order preserved & New fused order\\
-Recall & Lower: an OCR error removes a relevant frame & Higher: a frame can
-rank well from one list\\
-Explainability & High: highlight the matched text & Medium\\
-Best use & User is sure about the text & Text is uncertain or
-partially remembered\\
+What it needs & Scores on one scale and a weight per source & Only ranks and a
+constant $k$ & Nothing to tune\\
+Guarantee & None: a strong visual score can hide missing text & None: a frame
+can rank well from one list & Every result satisfies every condition\\
+Order & New order & New order & Semantic order kept\\
+Effect of an OCR or ASR error & Lowers the score & Lowers the rank & Removes
+the frame\\
+Explaining a result & Hard & Moderate & Easy: show the matched text\\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Filtering is chosen for two reasons. First, a user who types a phrase seen on
+screen expects every result to contain it, and neither fusion method guarantees
+this. Second, a weighted sum needs weights learned from annotated queries, and
+the project has only four. The price is recall: a frame whose text was
+misrecognized is lost. Fuzzy matching within one edit per term reduces this
+loss, and the user can remove a filter without typing the query again. The
+filter adds 0.5--0.7\,s to a query (Table~\ref{tab:performance-results}).
+
+Ordered-event retrieval makes the opposite choice. There, an OCR or ASR match
+raises the score of a frame instead of removing the others
+(Section~\ref{sec:solution-temporal}), because losing one event would lose the
+whole sequence. Rank fusion remains a candidate (FR-10) and will be compared
+with filtering once the larger query set exists (Section~\ref{sec:capstone}).
 
 \subsection{Cross-modal ordered-event retrieval}
 \label{sec:solution-temporal}
@@ -718,6 +830,43 @@ This method lets each scene use a different modality, but it has three
 limitations: it depends on all events being retrieved globally in each top-$K$
 list, the fixed window $w$ does not correspond to a time limit chosen by the
 user, and the pivot must be found by the first event.
+
+\subsubsection{Choice of the sequence algorithm}
+
+Table~\ref{tab:options-temporal} compares the baseline with three other ways to
+build a sequence from the candidate frames of each event.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Solutions for building ordered sequences ($M=150$ candidates per event)}
+\label{tab:options-temporal}
+\begin{tabularx}{\linewidth}{P{0.20\linewidth}XXP{0.20\linewidth}}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages} &
+\textbf{Cost or result}\\
+\midrule
+Pivot and window (2025) & Simple; each event can use its own modality & Three
+events only; fails when the first event is missed & Not re-run in this
+project\\
+Greedy: best frame per event & Fastest & Frames are often in the wrong order &
+1.6\,s; Kendall $\tau=0.33$\\
+Enumerate every combination & Finds the best ordered sequence & Grows as $M^N$
+& Up to $5\times10^8$ combinations for 4 events\\
+\textbf{Dynamic programming (chosen)} & Finds the same best sum of scores;
+order guaranteed & Needs a candidate for every visual event & At most
+67\,500 comparisons for 4 events; 3.3\,s; $\tau=1$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dynamic programming is chosen because it is the only solution that guarantees
+the order and stays cheap as events are added: its cost grows as $(N-1)M^2$
+instead of $M^N$. The choice does not rest on accuracy. On the four annotated
+queries the greedy variant and dynamic programming reach the same recall
+(Table~\ref{tab:temporal-prelim}), because both depend on the same first-stage
+candidates. The remaining weakness, an event without any visual candidate, is
+the reason for adding OCR and ASR evidence to the method.
 
 \subsubsection{Proposed method}
 
@@ -844,6 +993,78 @@ If no candidate video contains a relevant frame for a visual event within the
 top $M$, stage 1 cannot select the right video; textual evidence mitigates but
 does not remove this problem. OCR and ASR errors can cause both missed and
 false boosts. These effects are measured in Chapter~\ref{ch:evaluation}.
+
+\subsection{Department-scoped search and media}
+\label{sec:solution-scope}
+
+\subsubsection{Limiting search to permitted collections}
+
+All departments share one archive, but a user may only see the collections of
+the departments granted to them. Table~\ref{tab:options-scope} compares three
+ways to enforce this.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Solutions for limiting search to departments}
+\label{tab:options-scope}
+\begin{tabularx}{\linewidth}{P{0.23\linewidth}XX}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+Separate index per department & Strongest isolation & 15 vector collections for
+5 departments and 3 models; a user with several grants needs several queries
+and a merge; moving a collection means copying its vectors\\
+Filter the results after the search & One place in the code; works for every
+endpoint & Returns fewer results than requested\\
+\textbf{Filter inside the query (chosen)} & Full result list; a changed grant
+applies to the next request; one index per model & Every vector query must carry
+the filter\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The size of the problem with filtering afterwards can be estimated from
+Table~\ref{tab:dataset}: the News department holds 72\,542 of the 317\,961
+keyframes, or 23\,\%. If the results were spread evenly over the archive, a
+News user asking for 100 frames would receive about 23. The filter inside the
+query avoids this, so it is used for every vector query. Filtering the response
+is kept as a second check on all search endpoints, so a query that forgets the
+filter still does not expose another department's frames. The OCR and ASR
+endpoints currently rely on this second check alone and can therefore return
+short lists (Chapter~\ref{ch:evaluation}).
+
+\subsubsection{Protecting keyframe images}
+
+Hiding a result is not enough if its image can still be opened by typing the
+URL. Table~\ref{tab:options-media} compares three ways to protect the images.
+
+\begin{table}[H]
+\centering
+\reporttableformat
+\caption{Solutions for protecting keyframe images}
+\label{tab:options-media}
+\begin{tabularx}{\linewidth}{P{0.23\linewidth}XX}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+Serve images from the backend & Reuses the existing access check & Every image
+occupies a worker that search requests also need\\
+Signed links that expire & No check when the image is loaded & A copied link
+works for anyone, and a revoked user keeps access, until it expires\\
+\textbf{Check at the gateway (chosen)} & Every image is checked against the
+current grants; a separate server delivers the file & One extra internal request
+per image\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The gateway check is chosen because a revoked grant must take effect
+immediately, which rules out signed links, and because one result page loads
+many images, and sending them would keep the backend's workers busy. The extra request is
+affordable: a keyframe arrives in 21\,ms at the 95th percentile, check included
+(Table~\ref{tab:performance-results}). Section~\ref{sec:security-design} gives
+the details.
 
 \section{Design}
 \label{sec:design}
@@ -1108,8 +1329,7 @@ Domain classes hold data; service classes implement behaviour.
   \item \textbf{SearchQuery} and \textbf{EventQuery}
   \begin{itemize}
     \item \texttt{SearchQuery}: \texttt{text}, \texttt{image}, \texttt{model},
-    \texttt{topK}, \texttt{filters:
-    List<EvidenceFilter>}.
+    \texttt{topK}, \texttt{filters:}\allowbreak{} \texttt{List<\allowbreak{}EvidenceFilter>}.
     \item \texttt{EventQuery}: \texttt{events: List<EventCue>},
     \texttt{maxGapSeconds}; \texttt{EventCue}: \texttt{visual}, \texttt{ocr},
     \texttt{asr}.
@@ -1136,8 +1356,7 @@ Domain classes hold data; service classes implement behaviour.
     to obtain the encoder and the Qdrant collection of the selected model.
     \item \texttt{EvidenceSearchService}: methods \texttt{searchOcr} and
     \texttt{searchAsr}, each taking a query and a scope.
-    \item \texttt{HybridRanker}: methods \texttt{filter(candidates, filters)}
-    and \texttt{fuse(lists, k)}.
+    \item \texttt{HybridRanker}: method \texttt{filter(candidates, filters)}.
   \end{itemize}
   \item \textbf{OrderedEventService}
   \begin{itemize}
@@ -1231,9 +1450,10 @@ The policy is enforced at three points (Figure~\ref{fig:sequence-authorization})
 \begin{enumerate}
   \item \textbf{Search scope.} Before any retrieval, the policy evaluator
   computes the permitted collections. Qdrant queries receive a payload filter
-  \texttt{collection\_id} $\in$ permitted; MongoDB queries receive the
-  corresponding match condition. Out-of-scope records are therefore never
-  read, which also prevents leaking result counts.
+  \texttt{video\_id} $\in$ permitted videos, so out-of-scope vectors are never
+  returned to the backend. Every JSON response of the search endpoints,
+  including OCR and ASR search, then passes through a filter that removes
+  out-of-scope records and corrects the result count.
   \item \textbf{Resource requests.} Frame details, neighbouring keyframes,
   and playback references are looked up by key; the backend checks the
   collection of the key before responding.
@@ -1396,7 +1616,8 @@ FR-05, FR-06 & UC-03 & \texttt{SemanticSearchService}, Qdrant collections,
 Figure~\ref{fig:sequence-visual}\\
 FR-07, FR-08 & UC-04, UC-05 & \texttt{EvidenceSearchService}, MongoDB
 collections, Figure~\ref{fig:sequence-metadata}\\
-FR-09, FR-10 & UC-06 & \texttt{HybridRanker}, Table~\ref{tab:filter-vs-rrf}\\
+FR-09 & UC-06 & \texttt{HybridRanker}, Table~\ref{tab:filter-vs-rrf}\\
+FR-10 & -- & Deferred, Section~\ref{sec:solution-ranking}\\
 FR-11 & UC-07 & \texttt{OrderedEventService},
 Section~\ref{sec:solution-temporal}\\
 FR-12, FR-13 & UC-08, UC-09 & \texttt{MediaResolver}, inspector,
@@ -1412,9 +1633,9 @@ FR-18 & all & Feedback states of the interface\\
 
 This chapter modelled the collection, search, and administration processes,
 specified twelve use cases, and described the main interactions with
-sequence diagrams. It presented the technical solutions for two-tier
-ingestion, multimodal ranking, and cross-modal
-ordered-event retrieval. Finally, it designed the layered architecture, the
+sequence diagrams. It compared several solutions for ingestion, encoder
+selection, multimodal ranking, ordered-event retrieval, and department scope,
+and justified the ones chosen. Finally, it designed the layered architecture, the
 deployment, the database, the classes, the security mechanisms, and the user
 interface. The next chapter describes how the design is implemented and
 tested.

@@ -2,7 +2,7 @@
 
 > Bản nháp phần **Method** cho paper, mô tả thuật toán **TRAKE** (truy hồi chuỗi sự kiện theo thời gian trong cùng một video). Gồm: phát biểu bài toán, ký hiệu, tổng quan pipeline 3 tầng, **mã giả (pseudocode)** từng bước, phân tích độ phức tạp và ghi chú trung thực.
 >
-> Bám sát cài đặt thực tế: `backendAIC2025/app/services/trake_service.py` (hàm `run_trake`) và `trake_controller.py`. Thuật ngữ toán học ở đây ánh xạ 1–1 với hàm trong code (nêu tên hàm trong ngoặc để dễ đối chiếu khi viết paper).
+> Bám sát cài đặt thực tế: `backend/app/services/trake_service.py` (hàm `run_trake`) và `trake_controller.py`. Thuật ngữ toán học ở đây ánh xạ 1–1 với hàm trong code (nêu tên hàm trong ngoặc để dễ đối chiếu khi viết paper).
 
 ---
 

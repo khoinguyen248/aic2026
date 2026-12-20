@@ -71,7 +71,7 @@ There are two ways to view the frontend:
 - **Production build, behind the Nginx gateway.** Run `docker compose build frontend` and then `docker compose up -d frontend`. The app is at http://localhost:8088.
   - Check the final result here. Media authorization (`/frames/*` → `auth_request`) only exists behind the gateway.
 
-**Demo accounts** are in `backendAIC2025/scripts/demo_accounts.local.json`. The file is git-ignored.
+**Demo accounts** are in `backend/scripts/demo_accounts.local.json`. The file is git-ignored.
 - **Credentials:** use them to sign in, but never print them, paste them into chat, or commit them.
 - **Accounts:**
   - `admin`: administrator, no departments;

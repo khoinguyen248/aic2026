@@ -122,7 +122,7 @@ functions.
   \begin{itemize}
     \item Filters semantic candidates by OCR and ASR conditions while
     preserving the semantic order.
-    \item Fuses several ranked lists with Reciprocal Rank Fusion.
+    \item Requires a result to satisfy every active filter.
   \end{itemize}
   \item \textbf{Ordered-event retrieval module}
   \begin{itemize}
@@ -215,10 +215,11 @@ conditions and preserves their semantic order. The interface shows which
 filters are active. A successful filter with no match produces a
 ``no results'' state, which differs from a failure of the filter.
 
-\paragraph{FR-10 -- Fuse ranked lists (Should).}
+\paragraph{FR-10 -- Fuse ranked lists (Should, deferred).}
 When a query has several components (for example, a visual description and
 an OCR phrase), the system can merge the ranked lists with Reciprocal Rank
-Fusion instead of filtering.
+Fusion instead of filtering. This requirement is deferred to the capstone
+phase; Section~\ref{sec:solution-ranking} gives the reason.
 
 \subsection{Ordered-event retrieval}
 
@@ -362,7 +363,7 @@ NFR-U3 & Language & Vietnamese and English queries; English interface\\
 NFR-M1 & Deployment & Whole system started with one Docker Compose command\\
 NFR-M2 & Model replacement & A new embedding model is added as a new vector
 collection and a configuration entry\\
-NFR-M3 & Automated tests & Unit and API tests run in the CI pipeline\\
+NFR-M3 & Automated tests & Unit and API tests run with one command, without a GPU or external services\\
 NFR-C1 & Browser support & Latest Chrome, Edge, and Firefox on desktop
 screens of at least 1366\,px width\\
 \bottomrule

@@ -10,7 +10,7 @@ The source is divided into:
 
 main.tex
 preamble.tex
-frontmatter/ (cover, commitment, abstract)
+frontmatter/ (cover, abstract)
 chapters/ (chapters 1 to 8, following the DACN_HK241 report structure)
 appendices/ (schedule and task assignment)
 references.bib

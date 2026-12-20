@@ -3,8 +3,8 @@
 Runs against the gateway, signs in with the demo accounts created by seed_access.py,
 and writes Markdown tables.
 
-    python backendAIC2025/scripts/benchmark_http.py --base http://localhost:8088 \
-        --accounts backendAIC2025/scripts/demo_accounts.local.json --repeat 30 --out bench_out
+    python backend/scripts/benchmark_http.py --base http://localhost:8088 \
+        --accounts backend/scripts/demo_accounts.local.json --repeat 30 --out bench_out
 
 Latency is measured end to end through the gateway (including JSON encoding), with
 one warm-up call per operation; p50/p95 are reported in seconds.

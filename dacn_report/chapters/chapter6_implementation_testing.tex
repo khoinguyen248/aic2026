@@ -21,25 +21,24 @@ Table~\ref{tab:repo-structure} lists the main parts of the repository.
 \toprule
 \textbf{Path} & \textbf{Content}\\
 \midrule
-\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}auth/\allowbreak{}} & Password hashing, tokens, roles and
+\texttt{backend/\allowbreak{}app/\allowbreak{}auth/\allowbreak{}} & Password hashing, tokens, roles and
 permissions, policy store, middleware, department scope helpers\\
-\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}routes/\allowbreak{}} & Flask blueprints: \texttt{auth},
+\texttt{backend/\allowbreak{}app/\allowbreak{}routes/\allowbreak{}} & Flask blueprints: \texttt{auth},
 \texttt{admin}, \texttt{collections}, \texttt{search}, \texttt{qdrant},
 \texttt{temporal}\\
-\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}controllers/\allowbreak{}} & Request handlers for semantic,
+\texttt{backend/\allowbreak{}app/\allowbreak{}controllers/\allowbreak{}} & Request handlers for semantic,
 OCR, ASR, hybrid, ordered-event, and inspection endpoints\\
-\texttt{backendAIC2025/\allowbreak{}app/\allowbreak{}services/\allowbreak{}} & Ordered-event retrieval,
+\texttt{backend/\allowbreak{}app/\allowbreak{}services/\allowbreak{}} & Ordered-event retrieval,
 collection import and validation, MongoDB search helpers\\
-\texttt{backendAIC2025/\allowbreak{}search\_\allowbreak{}engine/\allowbreak{}} & Model registry (BEiT-3, Jina, PE,
-CLIP), Qdrant client, collection builder\\
-\texttt{backendAIC2025/\allowbreak{}scripts/\allowbreak{}} & Metadata import and access-control seed
+\texttt{backend/\allowbreak{}search\_\allowbreak{}engine/\allowbreak{}} & Model registry (BEiT-3, Jina,
+PE), Qdrant client, collection builder\\
+\texttt{backend/\allowbreak{}scripts/\allowbreak{}} & Metadata import and access-control seed
 scripts\\
-\texttt{backendAIC2025/\allowbreak{}tests/\allowbreak{}} & Automated tests (pytest)\\
-\texttt{backend-framesAIC2025/\allowbreak{}} & Express keyframe server\\
+\texttt{backend/\allowbreak{}tests/\allowbreak{}} & Automated tests (pytest)\\
+\texttt{backend-frames/\allowbreak{}} & Express keyframe server\\
 \texttt{frontend-final/\allowbreak{}vite-project/\allowbreak{}} & React application and Nginx gateway
 configuration\\
-\texttt{compose.yaml}, \texttt{Jenkinsfile} & Deployment and continuous
-integration\\
+\texttt{compose.yaml} & Deployment of the five services\\
 \texttt{report-assets/\allowbreak{}report-design/\allowbreak{}} & Diagram sources and the diagram
 generator used for this report\\
 \bottomrule
@@ -63,12 +62,12 @@ Access control & PyJWT 2.9, bcrypt 4.2 & HS256 tokens, 8-hour expiry\\
 Vector search & Qdrant (server), qdrant-client 1.15.1 & Collections
 \texttt{beit3}, \texttt{jina}, \texttt{pe}\\
 Encoders & open-clip-torch 2.32, timm 1.0.28, Transformers & BEiT-3 Large,
-Jina v5 omni small, PE-Core-bigG-14-448, CLIP ViT-L/14\\
+Jina v5 omni small, PE-Core-bigG-14-448\\
 Metadata store & MongoDB Atlas Local, PyMongo 4.14 & Atlas Search indexes for
 OCR and ASR\\
 Frontend & React 19, Vite 6, Ant Design 5, Axios & Served by Nginx\\
 Media server & Node.js 22, Express 5.1 & Keyframe images\\
-Deployment & Docker Compose, Jenkins & Five services\\
+Deployment & Docker Compose & Five services\\
 Testing & pytest 8.4, mongomock 4.3 & In-memory MongoDB for API tests\\
 \bottomrule
 \end{tabularx}
@@ -633,8 +632,8 @@ the git-ignored \texttt{.env} file. The deployment procedure is:
   \item open the gateway at port 8088 and sign in.
 \end{enumerate}
 
-The Jenkins pipeline builds the images and runs the test stage of the backend
-image (\texttt{pytest}) on every change.
+The backend \texttt{Dockerfile} also defines a test stage whose default command
+is \texttt{pytest}.
 
 \section{Testing}
 
@@ -690,7 +689,7 @@ responses\\
 \texttt{test\_health.py} & 4 & Health checks, conditional routes,
 neighbouring keyframes\\
 \midrule
-\textbf{Total} & \textbf{60} & 59 passed, 1 skipped (Qdrant client not
+\textbf{Total} & \textbf{53} & 52 passed, 1 skipped (Qdrant client not
 installed in the test environment), 0 failed\\
 \bottomrule
 \end{tabularx}

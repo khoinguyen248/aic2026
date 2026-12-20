@@ -65,7 +65,7 @@ All nine `dacn_report/Figures/ui_*.png` files are stale. There is no `ui_06`.
 
 **Setup**
 - Match the current files: a 1440 × 900 CSS-pixel viewport at device scale 2, giving a 2880 px wide PNG.
-- Sign in with the demo accounts in `backendAIC2025/scripts/demo_accounts.local.json`. Use the credentials only to sign in: never print them, paste them into chat, write them into a file, or commit them.
+- Sign in with the demo accounts in `backend/scripts/demo_accounts.local.json`. Use the credentials only to sign in: never print them, paste them into chat, write them into a file, or commit them.
 - The first search after switching model takes 13–53 s while the backend loads it; wait for the results.
 
 **Each figure.** The instruction text in the `\reportfig{…}{…}{SCREENSHOT: …}` call of each figure (Chapter 5, §Interface design) names what the picture must show. Step 2 updates two of those texts; capture what the updated text says.

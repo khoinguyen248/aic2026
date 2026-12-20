@@ -7,7 +7,7 @@ Reallocating 'name_of_file' (item size: 1) to 11 items.
 Database file #1: references.bib
 You've used 59 entries,
             2118 wiz_defined-function locations,
-            797 strings with 15157 characters,
+            797 strings with 15177 characters,
 and the built_in function-call counts, 19551 in all, are:
 = -- 1872
 > -- 987

@@ -1,5 +1,4 @@
-\contentsline {chapter}{Declaration}{i}{chapter*.1}%
-\contentsline {chapter}{Abstract}{ii}{chapter*.2}%
+\contentsline {chapter}{Abstract}{i}{chapter*.1}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Context: organizational video archives}{1}{section.1.1}%
 \contentsline {subsection}{\numberline {1.1.1}The growth of video archives}{1}{subsection.1.1.1}%
@@ -32,7 +31,7 @@
 \contentsline {subsection}{\numberline {2.2.4}Additional encoders: Jina and Perception Encoder}{13}{subsection.2.2.4}%
 \contentsline {section}{\numberline {2.3}Vector search}{13}{section.2.3}%
 \contentsline {subsection}{\numberline {2.3.1}Approximate nearest-neighbour search}{13}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}FAISS}{14}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.2}FAISS}{13}{subsection.2.3.2}%
 \contentsline {subsection}{\numberline {2.3.3}Qdrant}{14}{subsection.2.3.3}%
 \contentsline {section}{\numberline {2.4}Textual evidence: OCR and ASR}{14}{section.2.4}%
 \contentsline {subsection}{\numberline {2.4.1}Optical Character Recognition}{14}{subsection.2.4.1}%
@@ -46,14 +45,14 @@
 \contentsline {section}{\numberline {2.8}Frontend: React, Vite, and Ant Design}{17}{section.2.8}%
 \contentsline {section}{\numberline {2.9}Media server: Node.js and Express}{17}{section.2.9}%
 \contentsline {section}{\numberline {2.10}Databases: MongoDB and Atlas Search}{17}{section.2.10}%
-\contentsline {section}{\numberline {2.11}Deployment: Docker Compose and Jenkins}{18}{section.2.11}%
+\contentsline {section}{\numberline {2.11}Deployment: Docker Compose}{18}{section.2.11}%
 \contentsline {section}{\numberline {2.12}Authentication and authorization}{18}{section.2.12}%
 \contentsline {paragraph}{Password storage.}{18}{section.2.12}%
 \contentsline {paragraph}{Token-based sessions.}{18}{section.2.12}%
-\contentsline {paragraph}{Role-based access control.}{19}{section.2.12}%
+\contentsline {paragraph}{Role-based access control.}{18}{section.2.12}%
 \contentsline {paragraph}{Department scope.}{19}{section.2.12}%
 \contentsline {section}{\numberline {2.13}Technology summary}{19}{section.2.13}%
-\contentsline {section}{\numberline {2.14}Chapter summary}{20}{section.2.14}%
+\contentsline {section}{\numberline {2.14}Chapter summary}{19}{section.2.14}%
 \contentsline {chapter}{\numberline {3}Survey of Existing Systems}{21}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Comparison criteria}{21}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Google Cloud Video Intelligence}{22}{section.3.2}%
@@ -96,7 +95,7 @@
 \contentsline {paragraph}{FR-08 -- Search speech (Must).}{35}{subsection.4.2.3}%
 \contentsline {subsection}{\numberline {4.2.4}Multimodal ranking}{35}{subsection.4.2.4}%
 \contentsline {paragraph}{FR-09 -- Filter semantic results by evidence (Must).}{35}{subsection.4.2.4}%
-\contentsline {paragraph}{FR-10 -- Fuse ranked lists (Should).}{35}{subsection.4.2.4}%
+\contentsline {paragraph}{FR-10 -- Fuse ranked lists (Should, deferred).}{35}{subsection.4.2.4}%
 \contentsline {subsection}{\numberline {4.2.5}Ordered-event retrieval}{35}{subsection.4.2.5}%
 \contentsline {paragraph}{FR-11 -- Retrieve ordered events in one video (Must).}{35}{subsection.4.2.5}%
 \contentsline {subsection}{\numberline {4.2.6}Result inspection and playback}{35}{subsection.4.2.6}%
@@ -111,9 +110,9 @@
 \contentsline {section}{\numberline {4.3}Non-functional requirements}{36}{section.4.3}%
 \contentsline {section}{\numberline {4.4}Data requirements}{39}{section.4.4}%
 \contentsline {subsection}{\numberline {4.4.1}Retrieval and media data}{39}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Access-control data}{39}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.2}Access-control data}{40}{subsection.4.4.2}%
 \contentsline {subsection}{\numberline {4.4.3}Evaluation dataset and department organization}{40}{subsection.4.4.3}%
-\contentsline {section}{\numberline {4.5}Chapter summary}{40}{section.4.5}%
+\contentsline {section}{\numberline {4.5}Chapter summary}{41}{section.4.5}%
 \contentsline {chapter}{\numberline {5}Analysis and Design}{42}{chapter.5}%
 \contentsline {section}{\numberline {5.1}Analysis}{43}{section.5.1}%
 \contentsline {subsection}{\numberline {5.1.1}Business process modelling}{43}{subsection.5.1.1}%
@@ -128,85 +127,90 @@
 \contentsline {subsubsection}{\numberline {5.1.2.5}Access use cases}{59}{subsubsection.5.1.2.5}%
 \contentsline {subsubsection}{\numberline {5.1.2.6}Sequence diagrams}{61}{subsubsection.5.1.2.6}%
 \contentsline {paragraph}{Semantic search (UC-03).}{61}{subsubsection.5.1.2.6}%
-\contentsline {paragraph}{Evidence search (UC-04, UC-05).}{62}{figure.caption.44}%
-\contentsline {paragraph}{Hybrid filtering (UC-06).}{63}{figure.caption.45}%
-\contentsline {paragraph}{Ordered-event retrieval (UC-07).}{64}{figure.caption.46}%
-\contentsline {paragraph}{Inspection and playback (UC-08, UC-09).}{65}{figure.caption.47}%
+\contentsline {paragraph}{Evidence search (UC-04, UC-05).}{62}{figure.caption.43}%
+\contentsline {paragraph}{Hybrid filtering (UC-06).}{63}{figure.caption.44}%
+\contentsline {paragraph}{Ordered-event retrieval (UC-07).}{64}{figure.caption.45}%
+\contentsline {paragraph}{Inspection and playback (UC-08, UC-09).}{65}{figure.caption.46}%
 \contentsline {section}{\numberline {5.2}Technical solutions}{66}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Collection preparation and packaging}{66}{subsection.5.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.1.1}Two-tier ingestion}{66}{subsubsection.5.2.1.1}%
-\contentsline {subsubsection}{\numberline {5.2.1.2}Collection package contract}{67}{subsubsection.5.2.1.2}%
-\contentsline {subsubsection}{\numberline {5.2.1.3}Validation rules}{68}{subsubsection.5.2.1.3}%
-\contentsline {subsection}{\numberline {5.2.2}Multimodal ranking}{68}{subsection.5.2.2}%
-\contentsline {subsubsection}{\numberline {5.2.2.1}Rank-preserving hybrid filtering}{68}{subsubsection.5.2.2.1}%
-\contentsline {subsubsection}{\numberline {5.2.2.2}Reciprocal Rank Fusion}{69}{subsubsection.5.2.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Cross-modal ordered-event retrieval}{69}{subsection.5.2.3}%
-\contentsline {subsubsection}{\numberline {5.2.3.1}Problem statement}{69}{subsubsection.5.2.3.1}%
-\contentsline {subsubsection}{\numberline {5.2.3.2}Baseline: pivot and window}{69}{subsubsection.5.2.3.2}%
-\contentsline {subsubsection}{\numberline {5.2.3.3}Proposed method}{70}{subsubsection.5.2.3.3}%
-\contentsline {paragraph}{Stage 1 -- candidate videos.}{70}{figure.caption.52}%
-\contentsline {paragraph}{Stage 2 -- event localization within a video.}{71}{figure.caption.52}%
-\contentsline {paragraph}{Stage 3 -- sequence construction and ranking.}{71}{figure.caption.52}%
-\contentsline {subsubsection}{\numberline {5.2.3.4}Parameters}{72}{subsubsection.5.2.3.4}%
-\contentsline {subsubsection}{\numberline {5.2.3.5}Comparison with the baseline}{72}{subsubsection.5.2.3.5}%
-\contentsline {subsubsection}{\numberline {5.2.3.6}Limitations}{72}{subsubsection.5.2.3.6}%
-\contentsline {section}{\numberline {5.3}Design}{73}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}System architecture}{73}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}Deployment design}{74}{subsection.5.3.2}%
-\contentsline {subsection}{\numberline {5.3.3}Database design}{75}{subsection.5.3.3}%
-\contentsline {subsubsection}{\numberline {5.3.3.1}Retrieval data}{75}{subsubsection.5.3.3.1}%
-\contentsline {subsubsection}{\numberline {5.3.3.2}Access-policy data}{77}{subsubsection.5.3.3.2}%
-\contentsline {subsection}{\numberline {5.3.4}Detailed class design}{77}{subsection.5.3.4}%
-\contentsline {subsection}{\numberline {5.3.5}Security design}{81}{subsection.5.3.5}%
-\contentsline {subsubsection}{\numberline {5.3.5.1}Authentication and session lifecycle}{81}{subsubsection.5.3.5.1}%
-\contentsline {subsubsection}{\numberline {5.3.5.2}Authorization policy}{81}{subsubsection.5.3.5.2}%
-\contentsline {subsubsection}{\numberline {5.3.5.3}Enforcement points}{83}{subsubsection.5.3.5.3}%
-\contentsline {subsection}{\numberline {5.3.6}Interface design}{84}{subsection.5.3.6}%
-\contentsline {section}{\numberline {5.4}Design traceability}{90}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Chapter summary}{90}{section.5.5}%
-\contentsline {chapter}{\numberline {6}Implementation and Testing}{91}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Code organization and technology stack}{91}{section.6.1}%
-\contentsline {subsection}{\numberline {6.1.1}Repository structure}{91}{subsection.6.1.1}%
-\contentsline {subsection}{\numberline {6.1.2}Technology stack}{92}{subsection.6.1.2}%
-\contentsline {section}{\numberline {6.2}API design}{92}{section.6.2}%
-\contentsline {subsection}{\numberline {6.2.1}Authentication}{93}{subsection.6.2.1}%
-\contentsline {subsection}{\numberline {6.2.2}Administration}{94}{subsection.6.2.2}%
-\contentsline {subsection}{\numberline {6.2.3}Collections}{95}{subsection.6.2.3}%
-\contentsline {subsection}{\numberline {6.2.4}Search}{96}{subsection.6.2.4}%
-\contentsline {section}{\numberline {6.3}Retrieval implementation}{98}{section.6.3}%
-\contentsline {subsection}{\numberline {6.3.1}Semantic search and department scope}{98}{subsection.6.3.1}%
-\contentsline {subsection}{\numberline {6.3.2}Textual evidence}{99}{subsection.6.3.2}%
-\contentsline {subsection}{\numberline {6.3.3}Hybrid filtering}{99}{subsection.6.3.3}%
-\contentsline {subsection}{\numberline {6.3.4}Ordered-event retrieval}{100}{subsection.6.3.4}%
-\contentsline {section}{\numberline {6.4}Collection management implementation}{100}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Access-control implementation}{101}{section.6.5}%
-\contentsline {section}{\numberline {6.6}User-interface implementation}{102}{section.6.6}%
-\contentsline {section}{\numberline {6.7}Deployment}{104}{section.6.7}%
-\contentsline {section}{\numberline {6.8}Testing}{105}{section.6.8}%
-\contentsline {subsection}{\numberline {6.8.1}Description}{105}{subsection.6.8.1}%
-\contentsline {subsection}{\numberline {6.8.2}Related data}{105}{subsection.6.8.2}%
-\contentsline {subsection}{\numberline {6.8.3}Automated test results}{105}{subsection.6.8.3}%
-\contentsline {subsection}{\numberline {6.8.4}Test scenarios}{106}{subsection.6.8.4}%
-\contentsline {section}{\numberline {6.9}Chapter summary}{108}{section.6.9}%
-\contentsline {chapter}{\numberline {7}System Evaluation}{109}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Evaluation setup}{109}{section.7.1}%
-\contentsline {subsection}{\numberline {7.1.1}Annotated queries}{109}{subsection.7.1.1}%
-\contentsline {section}{\numberline {7.2}Functional and access-control evaluation}{110}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Ordered-event retrieval}{111}{section.7.3}%
-\contentsline {subsection}{\numberline {7.3.1}Protocol}{111}{subsection.7.3.1}%
-\contentsline {subsection}{\numberline {7.3.2}Results}{111}{subsection.7.3.2}%
-\contentsline {section}{\numberline {7.4}Performance}{113}{section.7.4}%
-\contentsline {subsection}{\numberline {7.4.1}Ordered-event latency}{113}{subsection.7.4.1}%
-\contentsline {subsection}{\numberline {7.4.2}End-to-end latency}{113}{subsection.7.4.2}%
-\contentsline {section}{\numberline {7.5}Compliance with the non-functional requirements}{115}{section.7.5}%
-\contentsline {section}{\numberline {7.6}Discussion and observed limitations}{115}{section.7.6}%
-\contentsline {section}{\numberline {7.7}Chapter summary}{116}{section.7.7}%
-\contentsline {chapter}{\numberline {8}Conclusion}{117}{chapter.8}%
-\contentsline {section}{\numberline {8.1}Achieved results}{117}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Limitations}{118}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Future development}{119}{section.8.3}%
-\contentsline {section}{\numberline {8.4}Plan for the capstone phase}{119}{section.8.4}%
-\contentsline {section}{\numberline {8.5}Final statement}{120}{section.8.5}%
-\contentsline {chapter}{\numberline {A}Task Assignment}{121}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Assignment principles}{121}{section.A.1}%
-\contentsline {section}{\numberline {A.2}Cross-review checklist}{121}{section.A.2}%
+\contentsline {subsection}{\numberline {5.2.1}Collection preparation and packaging}{67}{subsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.1.1}Two-tier ingestion}{67}{subsubsection.5.2.1.1}%
+\contentsline {subsubsection}{\numberline {5.2.1.2}Collection package contract}{69}{subsubsection.5.2.1.2}%
+\contentsline {subsubsection}{\numberline {5.2.1.3}Validation rules}{70}{subsubsection.5.2.1.3}%
+\contentsline {subsection}{\numberline {5.2.2}Encoder selection}{70}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Multimodal ranking}{71}{subsection.5.2.3}%
+\contentsline {subsubsection}{\numberline {5.2.3.1}Rank-preserving hybrid filtering}{71}{subsubsection.5.2.3.1}%
+\contentsline {subsubsection}{\numberline {5.2.3.2}Comparison with score and rank fusion}{71}{subsubsection.5.2.3.2}%
+\contentsline {subsection}{\numberline {5.2.4}Cross-modal ordered-event retrieval}{72}{subsection.5.2.4}%
+\contentsline {subsubsection}{\numberline {5.2.4.1}Problem statement}{72}{subsubsection.5.2.4.1}%
+\contentsline {subsubsection}{\numberline {5.2.4.2}Baseline: pivot and window}{72}{subsubsection.5.2.4.2}%
+\contentsline {subsubsection}{\numberline {5.2.4.3}Choice of the sequence algorithm}{73}{subsubsection.5.2.4.3}%
+\contentsline {subsubsection}{\numberline {5.2.4.4}Proposed method}{73}{subsubsection.5.2.4.4}%
+\contentsline {paragraph}{Stage 1 -- candidate videos.}{74}{figure.caption.55}%
+\contentsline {paragraph}{Stage 2 -- event localization within a video.}{74}{figure.caption.55}%
+\contentsline {paragraph}{Stage 3 -- sequence construction and ranking.}{75}{figure.caption.55}%
+\contentsline {subsubsection}{\numberline {5.2.4.5}Parameters}{75}{subsubsection.5.2.4.5}%
+\contentsline {subsubsection}{\numberline {5.2.4.6}Comparison with the baseline}{76}{subsubsection.5.2.4.6}%
+\contentsline {subsubsection}{\numberline {5.2.4.7}Limitations}{76}{subsubsection.5.2.4.7}%
+\contentsline {subsection}{\numberline {5.2.5}Department-scoped search and media}{76}{subsection.5.2.5}%
+\contentsline {subsubsection}{\numberline {5.2.5.1}Limiting search to permitted collections}{76}{subsubsection.5.2.5.1}%
+\contentsline {subsubsection}{\numberline {5.2.5.2}Protecting keyframe images}{77}{subsubsection.5.2.5.2}%
+\contentsline {section}{\numberline {5.3}Design}{78}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}System architecture}{78}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Deployment design}{79}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Database design}{80}{subsection.5.3.3}%
+\contentsline {subsubsection}{\numberline {5.3.3.1}Retrieval data}{80}{subsubsection.5.3.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.3.2}Access-policy data}{82}{subsubsection.5.3.3.2}%
+\contentsline {subsection}{\numberline {5.3.4}Detailed class design}{83}{subsection.5.3.4}%
+\contentsline {subsection}{\numberline {5.3.5}Security design}{86}{subsection.5.3.5}%
+\contentsline {subsubsection}{\numberline {5.3.5.1}Authentication and session lifecycle}{86}{subsubsection.5.3.5.1}%
+\contentsline {subsubsection}{\numberline {5.3.5.2}Authorization policy}{86}{subsubsection.5.3.5.2}%
+\contentsline {subsubsection}{\numberline {5.3.5.3}Enforcement points}{88}{subsubsection.5.3.5.3}%
+\contentsline {subsection}{\numberline {5.3.6}Interface design}{89}{subsection.5.3.6}%
+\contentsline {section}{\numberline {5.4}Design traceability}{95}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Chapter summary}{95}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Implementation and Testing}{96}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Code organization and technology stack}{96}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Repository structure}{96}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Technology stack}{97}{subsection.6.1.2}%
+\contentsline {section}{\numberline {6.2}API design}{97}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Authentication}{98}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Administration}{99}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Collections}{100}{subsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.2.4}Search}{101}{subsection.6.2.4}%
+\contentsline {section}{\numberline {6.3}Retrieval implementation}{103}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Semantic search and department scope}{103}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Textual evidence}{104}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Hybrid filtering}{104}{subsection.6.3.3}%
+\contentsline {subsection}{\numberline {6.3.4}Ordered-event retrieval}{105}{subsection.6.3.4}%
+\contentsline {section}{\numberline {6.4}Collection management implementation}{105}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Access-control implementation}{106}{section.6.5}%
+\contentsline {section}{\numberline {6.6}User-interface implementation}{107}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Deployment}{109}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Testing}{110}{section.6.8}%
+\contentsline {subsection}{\numberline {6.8.1}Description}{110}{subsection.6.8.1}%
+\contentsline {subsection}{\numberline {6.8.2}Related data}{110}{subsection.6.8.2}%
+\contentsline {subsection}{\numberline {6.8.3}Automated test results}{110}{subsection.6.8.3}%
+\contentsline {subsection}{\numberline {6.8.4}Test scenarios}{111}{subsection.6.8.4}%
+\contentsline {section}{\numberline {6.9}Chapter summary}{113}{section.6.9}%
+\contentsline {chapter}{\numberline {7}System Evaluation}{114}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Evaluation setup}{114}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Annotated queries}{114}{subsection.7.1.1}%
+\contentsline {section}{\numberline {7.2}Functional and access-control evaluation}{115}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Ordered-event retrieval}{116}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Protocol}{116}{subsection.7.3.1}%
+\contentsline {subsection}{\numberline {7.3.2}Results}{116}{subsection.7.3.2}%
+\contentsline {section}{\numberline {7.4}Performance}{118}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Ordered-event latency}{118}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}End-to-end latency}{118}{subsection.7.4.2}%
+\contentsline {section}{\numberline {7.5}Compliance with the non-functional requirements}{120}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Discussion and observed limitations}{120}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Chapter summary}{121}{section.7.7}%
+\contentsline {chapter}{\numberline {8}Conclusion}{122}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Achieved results}{122}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Limitations}{123}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Future development}{124}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Plan for the capstone phase}{124}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Final statement}{128}{section.8.5}%
+\contentsline {chapter}{\numberline {A}Task Assignment}{129}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Assignment principles}{129}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Cross-review checklist}{129}{section.A.2}%

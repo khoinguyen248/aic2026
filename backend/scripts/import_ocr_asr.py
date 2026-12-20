@@ -5,7 +5,7 @@ Chạy TỪ HOST (Mongo chạy trong Docker ở localhost:27017). Cần MONGO_SE
 Ví dụ (PowerShell):
     $env:MONGO_SEARCH_URI="mongodb://aicadmin:PASSWORD@localhost:27017/?authSource=admin&directConnection=true"
     $env:MONGO_SEARCH_DB="aic2026"
-    python backendAIC2025/scripts/import_ocr_asr.py "C:\\Users\\...\\aic2026-main\\ocr" "C:\\Users\\...\\aic2026-main\\asr"
+    python backend/scripts/import_ocr_asr.py "C:\\Users\\...\\aic2026-main\\ocr" "C:\\Users\\...\\aic2026-main\\asr"
 
 - OCR/*.json  -> ocr_metadata  (mỗi file là list keyframe doc: idx, video_id, frame_id, ocr_text, path, ...)
 - ASR/*.json  -> asr_metadata  (mỗi file là list segment: video_id, t_start, t_end, frame_start, frame_end, text)
